@@ -5,6 +5,9 @@ on:
     branches: [main, develop]
   push:
     branches: [main, develop]
+  # Daily run against the newest engine snapshot.
+  schedule:
+    - cron: '0 3 * * *'
 
 permissions:
   contents: read
@@ -14,17 +17,22 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    name: test
-    # The client module ships FFmpeg natives for windows-x86_64 only.
-    runs-on: windows-latest
-    timeout-minutes: 60
+  tests:
+    name: test (${{ matrix.os }})
+    # The build, the pack check and the simulated game need no display; they run on every supported platform.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
     steps:
       # Keeps the line endings of the repository on the Windows runner.
       - name: Keep line endings
+        if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
 
       - name: Check out
@@ -33,7 +41,7 @@ jobs:
       - name: Set up the JDK
         uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: microsoft
           java-version: 25
 
       - name: Set up Gradle
@@ -49,3 +57,23 @@ jobs:
 
       - name: Play a game of computer players
         run: ./gradlew run --args="--task simulate -- --ticks 6000"
+
+      - name: Upload the reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ matrix.os }}
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The required check: passes only when the tests passed on every platform.
+  test:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the platform tests
+        run: test "${{ needs.tests.result }}" = success
