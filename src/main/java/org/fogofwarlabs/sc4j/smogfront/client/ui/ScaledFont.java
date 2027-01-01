@@ -106,6 +106,6 @@ public final class ScaledFont implements Font {
      * @return the scaled style
      */
     public @NotNull TextStyle scale(@NotNull TextStyle style) {
-        return TextStyle.builder(style).setScale(style.getScale() * this.scale).build();
+        return new TextStyle.Builder(style).setScale(style.getScale() * this.scale).build();
     }
 }

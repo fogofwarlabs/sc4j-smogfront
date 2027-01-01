@@ -207,7 +207,7 @@ public final class SmogfrontSounds implements AutoCloseable {
             this.cues[priority] = SoundCue.of(priority);
         }
 
-        this.wind = new SoundLoop(mixer, this.ambienceBus, wind);
+        this.wind = new SoundLoop(mixer, this.ambienceBus, client.getWork().getBackground(), wind);
 
         client.bindVolume(this.interfaceBus, new SettingVolume(options, SmogfrontOptions.INTERFACE_VOLUME));
         client.bindVolume(this.ambienceBus, new SettingVolume(options, SmogfrontOptions.AMBIENCE_VOLUME));
@@ -350,7 +350,7 @@ public final class SmogfrontSounds implements AutoCloseable {
             throw Exceptions.newIllegalArgumentException("The pack has no sound loop {0}.", name);
         }
 
-        return new SoundLoop(this.client.getAudio(), this.worldBus, clip);
+        return new SoundLoop(this.client.getAudio(), this.worldBus, this.client.getWork().getBackground(), clip);
     }
 
     /**

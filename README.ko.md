@@ -19,7 +19,7 @@
 
 ![스모그 속 스택 주변의 파베르 기계](docs/images/smog.png)
 
-스모그프론트는 [SC4J](https://github.com/fogofwarlabs/sc4j/blob/main/README.ko.md)에서 실행되는 실시간 전략 게임입니다. 모드 id는 `smogfront`, jar는 `smogfront.jar`입니다. 다른 게임은 필요 없습니다.
+스모그프론트는 [SC4J](https://github.com/fogofwarlabs/sc4j/blob/main/README.ko.md)에서 실행되며 다른 게임은 필요 없습니다. 모드 id는 `smogfront`, jar는 `smogfront.jar`입니다.
 
 - [게임](#게임)
 - [설치](#설치)
@@ -33,7 +33,7 @@
 
 ## 게임
 
-스택이 맵에 스모그를 뿜습니다. 스모그 안에서는 유닛의 시야가 줄고, 스택을 끄면 주변 공기가 맑아집니다.
+스택과 벤트가 맵에 스모그를 퍼뜨립니다. 스모그는 가까이 있지 않은 적에게서 지상 유닛을 가리고, 세렌 유닛은 스모그 안에서 시야가 절반이 됩니다. 스택을 끄면 그 스모그가 물러갑니다.
 
 | 진영 | 특징 |
 |---|---|
@@ -47,7 +47,7 @@
 | 전투 | 2~8인용 맵 일곱 개에서 컴퓨터와 대전 |
 | 멀티플레이 | LAN과 Beacon.Link 방. 팀, 컴퓨터 플레이어, 관전자 지원 |
 | 커스텀 게임 | 자체 규칙이 있는 맵 다섯 개 |
-| 맵 편집기 | 지형, 오브젝트, 구역, 트리거, 텍스트 편집 |
+| 맵 편집기 | 맵의 지형, 오브젝트, 지역, 트리거, 텍스트 편집 |
 
 영어와 한국어를 지원합니다.
 
@@ -70,14 +70,14 @@ cd sc4j-smogfront
 | 명령 | 결과 |
 |---|---|
 | `.\gradlew.bat jar` | `build/libs/smogfront.jar` |
-| `.\gradlew.bat run` | `build/sc4j-run/`의 사용자 데이터로 게임 실행 |
+| `.\gradlew.bat run` | `build/sc4j-run/`의 사용자 데이터로 게임 실행. `-Psc4j.install=<폴더>`를 주면 그 SC4J 설치본의 사용자 데이터 사용 |
 | `.\gradlew.bat installMod -Psc4j.install=<폴더>` | `smogfront.jar`를 SC4J 설치본의 `mods/`에 복사 |
 
 ## 테스트
 
 | 명령 | 실행 |
 |---|---|
-| `.\gradlew.bat run --args="--tool check-pack"` | 팩의 모든 리소스를 읽고 캠페인을 검사 |
+| `.\gradlew.bat run --args="--tool check-pack"` | 팩의 스프라이트, 타일, 그림을 읽고 유닛의 총구와 캠페인을 검사 |
 | `.\gradlew.bat run --args="--task simulate -- --ticks 6000"` | 창 없이 컴퓨터 플레이어끼리 한 게임 |
 | `.\gradlew.bat run --args="--task scenario -- --name <시나리오>"` | 창 없이 게임 규칙 시나리오 하나. `--name`이 없으면 전부 |
 
@@ -89,8 +89,8 @@ cd sc4j-smogfront
 | `src/main/resources/smogfront/pack` | 스프라이트, 타일, 인터페이스, 소리, 음악, 콘텐츠 표(`content.json`) |
 | `src/main/resources/smogfront/maps`, `campaigns` | 맵과 캠페인 |
 | `src/main/resources/smogfront/text` | 영어와 한국어 텍스트 |
-| `assets/` | 모델, 원본 그림, 게임의 그림과 글꼴과 커스텀 맵을 만드는 스크립트 |
-| `docs/` | 에셋 스크립트, 런처 그림 |
+| `assets/` | 모델, 원본 그림, 게임의 그림, 글꼴, 일부 맵을 만드는 스크립트 |
+| `docs/` | 에셋 안내, 런처 그림, 스크린숏 |
 | `licenses/` | 서드파티 라이선스 전문 |
 
 ## 문서

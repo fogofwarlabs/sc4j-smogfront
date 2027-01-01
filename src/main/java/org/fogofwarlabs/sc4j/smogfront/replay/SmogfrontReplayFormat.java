@@ -10,6 +10,7 @@ import org.fogofwarlabs.sc4j.engine.game.PlayerSlot;
 import org.fogofwarlabs.sc4j.engine.map.MapSource;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.replay.EngineReplayFormat;
+import org.fogofwarlabs.sc4j.engine.simulation.StatePart;
 import org.fogofwarlabs.sc4j.smogfront.content.SmogfrontContent;
 import org.fogofwarlabs.sc4j.smogfront.game.SmogfrontGames;
 import org.jetbrains.annotations.NotNull;
@@ -77,6 +78,16 @@ public final class SmogfrontReplayFormat implements GameFileFormat<GameFileSumma
             this.recordedTime = recordedTime;
             this.mapName      = mapName;
             this.names        = names;
+        }
+
+        /**
+         * Saves the current values, between two ticks.
+         *
+         * @return the saved values of the engine's recording
+         */
+        @Override
+        public StatePart.@NotNull SavedValues saveValues() {
+            return this.recording.saveValues();
         }
 
         /**

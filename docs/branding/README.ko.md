@@ -27,16 +27,16 @@
 
 `python assets/2d/cut.py`가 런처 배너를 씁니다([에셋](../assets.ko.md)).
 
-아이콘은 SVG에서 내보냅니다. SVG는 필터를 쓰므로 ImageMagick의 내장 SVG 렌더러가 아니라 브라우저 엔진으로 렌더합니다.
+아이콘은 `icon.svg`에서 1024와 512 크기로 내보냅니다. SVG는 필터를 쓰므로 ImageMagick의 내장 SVG 렌더러가 아니라 브라우저 엔진으로 렌더합니다.
 
-1. 크기 `W x H`마다, SVG 옆에 그 크기로 보여 주는 페이지를 씁니다.
+1. SVG 옆에 SVG를 크기 `S`로 보여 주는 페이지를 씁니다.
 
    ```html
-   <!doctype html><html><body style="margin:0;background:transparent"><img src="<image>.svg" width="W" height="H" style="display:block"></body></html>
+   <!doctype html><html><body style="margin:0;background:transparent"><img src="icon.svg" width="S" height="S" style="display:block"></body></html>
    ```
 
 2. Chromium 기반 브라우저(Chrome, Chromium, Edge)를 헤드리스 모드로 실행해 투명 스크린숏을 찍습니다.
 
    ```text
-   <browser> --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --default-background-color=00000000 --window-size=W,H --screenshot=<out>.png <page>.html
+   <browser> --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --default-background-color=00000000 --window-size=S,S --screenshot=<out>.png <page>.html
    ```

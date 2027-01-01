@@ -173,7 +173,7 @@ public final class SlotCardSource implements CommandCardSource {
                 return;
             }
 
-            CommandButton.Builder builder = CommandButton.builder(label, action).setIcon(icon);
+            CommandButton.Builder builder = new CommandButton.Builder(label, action).setIcon(icon);
 
             if (!tip.isEmpty()) {
                 builder.setDescription(StyledText.of(tip));

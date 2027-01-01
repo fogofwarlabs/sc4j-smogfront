@@ -4,7 +4,7 @@ import org.fogofwarlabs.sc4j.base.exception.Exceptions;
 import org.fogofwarlabs.sc4j.base.exception.IgnoreException;
 import org.fogofwarlabs.sc4j.base.log.Logger;
 import org.fogofwarlabs.sc4j.engine.app.SceneClient;
-import org.fogofwarlabs.sc4j.engine.app.scene.SceneSession;
+import org.fogofwarlabs.sc4j.engine.app.scene.ShownSession;
 import org.fogofwarlabs.sc4j.engine.client.game.GameScreen;
 import org.fogofwarlabs.sc4j.engine.client.hud.WaitingDialog;
 import org.fogofwarlabs.sc4j.engine.command.CommandSink;
@@ -24,6 +24,7 @@ import org.fogofwarlabs.sc4j.engine.net.room.RoomSession;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.session.GameSession;
 import org.fogofwarlabs.sc4j.engine.session.ReplayPlayer;
+import org.fogofwarlabs.sc4j.engine.session.SimulationEnd;
 import org.fogofwarlabs.sc4j.engine.session.SimulationPacer;
 import org.fogofwarlabs.sc4j.smogfront.client.SmogfrontClient;
 import org.fogofwarlabs.sc4j.smogfront.client.text.GameText;
@@ -44,7 +45,8 @@ import java.util.List;
  * The first update reports this machine as ready; the ticks run once every machine is. A person who is gone, by leaving or by a connection
  * that ended, shows as a notice; the rules defeat the person's side on every machine ({@link PlayerDepartedEvent}). A person who leaves gives
  * up first ({@link #leave}), so that the game is decided on every machine before this machine goes. A state hash that does not match another
- * machine's, and a network that fails, end the run with a failure.
+ * machine's, and a network that fails, end the run with a failure. The scene's holder gets the end of a decided and of a failed game
+ * ({@link ShownSession#end}).
  */
 public final class NetworkRun implements GameRun {
     private static final @NotNull Logger LOGGER = Logger.of(NetworkRun.class);
@@ -55,6 +57,7 @@ public final class NetworkRun implements GameRun {
     private final @NotNull RoomSession<?> room;
     private final @NotNull GameChat chat;
 
+    private @Nullable ShownSession holder;
     private @Nullable Game game;
     private @Nullable GameSession session;
     private @Nullable SimulationPacer pacer;
@@ -83,6 +86,7 @@ public final class NetworkRun implements GameRun {
         this.room   = room;
         this.chat   = room.createChat();
 
+        this.holder  = null;
         this.game    = null;
         this.session = null;
         this.pacer   = null;
@@ -99,8 +103,8 @@ public final class NetworkRun implements GameRun {
         this.finished = false;
         this.closed   = false;
 
-        room.getNetworkGame().addDepartureListener((departure, tick) -> this.noteDeparture(departure));
-        room.getNetworkGame().addDesyncListener((mismatch, tick, mismatchCount) -> this.failOutOfSync(tick));
+        room.getNetworkGame().getEvents().addDepartureListener((departure, tick) -> this.noteDeparture(departure));
+        room.getNetworkGame().getEvents().addDesyncListener((mismatch, tick, desyncCount) -> this.failOutOfSync(tick));
     }
 
     /**
@@ -237,7 +241,7 @@ public final class NetworkRun implements GameRun {
      * @throws IOException if the room's game has not started
      */
     @Override
-    public void open(@NotNull SceneClient client, @NotNull SceneSession holder) throws IOException {
+    public void open(@NotNull SceneClient client, @NotNull ShownSession holder) throws IOException {
         NetworkGame<?> networkGame = this.room.getNetworkGame();
         NetworkGameStart<?> start = networkGame.findStart();
         Game started = networkGame.findGame();
@@ -251,6 +255,7 @@ public final class NetworkRun implements GameRun {
         holder.openShared(startedSession, startedPacer);
         startedSession.getSimulation().addTickListener(this.hashes);
 
+        this.holder  = holder;
         this.game    = started;
         this.session = startedSession;
         this.pacer   = startedPacer;
@@ -303,10 +308,16 @@ public final class NetworkRun implements GameRun {
         } catch (IOException | UncheckedIOException exception) {
             LOGGER.warning("NETWORK GAME FAILED: {0}", exception.getMessage());
 
-            this.failure = this.shared.getTexts().get(GameText.NETWORK_CONNECTION_LOST);
+            this.fail(GameText.NETWORK_CONNECTION_LOST, SimulationEnd.ofFailure(exception));
         }
 
         this.takeChat(current);
+
+        if (current.getOutcome().isGameOver()) {
+            Player local = this.person;
+
+            this.endShown(SimulationEnd.ofOutcome(local == null ? null : current.getOutcome().getOutcome(local)));
+        }
     }
 
     /**
@@ -328,7 +339,28 @@ public final class NetworkRun implements GameRun {
         if (this.failure == null) {
             LOGGER.warning("NETWORK GAME OUT OF SYNC before tick {0}", Integer.toString(tick));
 
-            this.failure = this.shared.getTexts().get(GameText.NETWORK_OUT_OF_SYNC);
+            this.fail(GameText.NETWORK_OUT_OF_SYNC,
+                      new SimulationEnd.Builder(SimulationEnd.ERROR_REASON).setMessage("The game is out of sync.").build());
+        }
+    }
+
+    /**
+     * Ends the run with a failure and the game in the scene's holder.
+     */
+    private void fail(@NotNull GameText text, @NotNull SimulationEnd end) {
+        this.failure = this.shared.getTexts().get(text);
+
+        this.endShown(end);
+    }
+
+    /**
+     * Ends the game in the scene's holder, unless it has an end already.
+     */
+    private void endShown(@NotNull SimulationEnd end) {
+        ShownSession shown = this.holder;
+
+        if (shown != null) {
+            shown.end(end);
         }
     }
 

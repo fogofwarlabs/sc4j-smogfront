@@ -190,7 +190,7 @@ public final class DeviceSmokeLayer implements WorldLayer, AutoCloseable {
             return;
         }
 
-        float elapsed = Math.min(time.getMilliseconds(), StandardParticleSystem.LONGEST_FRAME_MILLISECONDS) / MILLISECONDS_PER_SECOND;
+        float elapsed = Math.min(time.getMillis(), StandardParticleSystem.LONGEST_FRAME_MILLIS) / MILLISECONDS_PER_SECOND;
         float gust = 1 + GUST_SHARE * (float) (Math.sin(this.seconds * GUST_RATE) * Math.cos(this.seconds * SLOW_GUST_RATE));
 
         this.frame++;
@@ -203,7 +203,7 @@ public final class DeviceSmokeLayer implements WorldLayer, AutoCloseable {
             this.updatePlume(this.plumes.get(index), elapsed);
         }
 
-        this.particles.advance(time.getMilliseconds());
+        this.particles.advance(time.getMillis());
     }
 
     /**

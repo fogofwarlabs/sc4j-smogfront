@@ -20,7 +20,7 @@ Python 3.12 with `assets/requirements.txt`, and Blender 5.2 LTS for the sprites 
 python -m pip install -r assets/requirements.txt
 ```
 
-The scripts take the Blender executable from `--blender <executable>`, else from the environment variable `BLENDER`, else `blender` on the path. Rendered frames, previews and logs go to `.cache/`.
+The scripts take the Blender executable from `--blender <executable>`, else from the environment variable `BLENDER`, else `blender` on the path. They write rendered frames, sprite previews and logs to `.cache/`.
 
 ## Layout
 
@@ -41,16 +41,17 @@ The scripts take the Blender executable from `--blender <executable>`, else from
 python assets/render/bake.py [--blender <executable>] [--workers 3] [--resume] [asset ...]
 ```
 
-Renders the models, writes their sheets to `pack/sprites/<asset>/` and their icons to `pack/icons/production/`, and writes the pack index. Without asset names it bakes every model; `--resume` keeps frames that are already rendered.
+Renders the models, writes their sheets to `pack/sprites/<asset>/` and their icons to `pack/icons/production/`, and writes the pack index. Without asset names it bakes every model; `--resume` keeps the frames that are already rendered.
 
 | Script | Part |
 |---|---|
 | `render_sprites.py` | renders the frames of a model in Blender |
 | `assemble.py` | builds the sheets from the frames |
 | `icons.py` | draws the production icons |
+| `frames.py` | reads the rendered frames |
 | `blocks.py` | reads and writes `.blocks` files |
-| `scale.py` | pixels per metre of the sheets |
-| `parts.py` | assets that are a part of a model, such as a turret |
+| `scale.py` | pixels per metre of the sheets, and the models of people |
+| `parts.py` | assets that are a part of a model, such as a turret, with their facings |
 | `muzzles.py` | parts of a model that shots leave from |
 | `flyers.py` | assets of flying units |
 
@@ -59,13 +60,13 @@ Rules of a model:
 - A clip is an NLA track with the name of the clip, on objects or on material node trees.
 - The material named `team` shows the team colour.
 - A part without a track in a clip stands as at the end of Construct or SetUp when one of them moves it, else as at the start of the first clip that moves it.
-- An asset with a Walk, Drive or Fly clip is rendered in 16 facings, any other in one.
+- An asset with a Walk, Drive or Fly clip and the modules `faber-jack-*` and `faber-hauler-*` are rendered in 16 facings, a part in the facings `parts.py` gives, any other asset in one.
 - An asset that shoots needs an entry in `muzzles.py`; the tool `check-pack` names a unit without one.
 - An asset that is not at the standing scale has its share in `SCALES` of `render_sprites.py`.
 
-A sheet is one clip: `<asset>-<clip>.blocks` and `<asset>-<clip>-team.blocks` with the BC3 blocks of the picture and of the team colour mask, and `<asset>-<clip>.json` with the frame size, columns, rows, anchor, muzzles and animations. Columns are frames, rows are facings, clockwise from up.
+A sheet is one clip: `<asset>-<clip>.blocks` and `<asset>-<clip>-team.blocks` with the BC3 blocks of the picture and of the team colour mask (only for a clip with team colour), and `<asset>-<clip>.json` with the frame size, columns, rows, anchor, muzzles and animations. Columns are frames, rows are facings, clockwise from up.
 
-The view is orthographic, 55 degrees above the ground. Sheets hold 32 pixels per metre; the game draws them at half their size at zoom 1.
+The view is orthographic, 55 degrees above the ground. Sheets hold 32 pixels per metre, those of people 42.67, which shows people at four thirds of their true size. The game draws every sheet at half its size at zoom 1.
 
 ## Ground tiles
 
@@ -90,7 +91,7 @@ Renders the tileset `smogland`, `mire` or `frost` to `pack/tiles/<name>.png` and
 
 Run `python assets/pack_index.py` after them.
 
-Interface pictures are in screen pixels and have a `-2x` version for larger interface scales. World pictures have one size.
+Interface pictures are in screen pixels and have a `-2x` version for larger interface scales, production icons also `-3x` and `-4x`; the menu backdrop has one size. World pictures have one size.
 
 ## Maps
 
@@ -98,8 +99,8 @@ Interface pictures are in screen pixels and have a `-2x` version for larger inte
 
 | Command | Does |
 |---|---|
-| `python assets/maps/preview.py [--tiles] [map.json] [out.png]` | draws a map and checks its symmetry, ways and building sites |
-| `python assets/maps/groundtiles.py [--replace] [map.json ...]` | picks the tiles of a map from its ground codes; `--replace` overwrites the tiles of a map that has them |
+| `python assets/maps/preview.py [--tiles] [map.json] [out.png]` | draws a map to `build/maps/<map>.png` or the given file and checks its symmetry, ways and building sites; draws Ash Basin when no map is named |
+| `python assets/maps/groundtiles.py [--replace] [map.json ...]` | picks the tiles of the named maps, or of every map, from their ground codes; `--replace` overwrites the tiles of a map that has them |
 
 | Command | Writes |
 |---|---|
@@ -107,7 +108,7 @@ Interface pictures are in screen pixels and have a `-2x` version for larger inte
 | `python assets/maps/long_seal.py`, `pall_runner.py`, `smog_hunt.py`, `stack_barons.py` | custom map of that name |
 | `python assets/maps/test_missions.py` | maps of the campaign `test`, which the scenarios play |
 
-These scripts write whole map files, so a change made in the file or in the editor is lost.
+These scripts write whole map files, so a change made in the file or in the editor is lost. The other maps have no script.
 
 ## Pack index
 

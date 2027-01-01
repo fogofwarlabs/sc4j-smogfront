@@ -247,7 +247,7 @@ public final class OrderMarkerLayer implements WorldLayer {
         long flashMilliseconds = FLASH_MILLISECONDS * 2 * FLASHES;
 
         for (Mark mark : this.marks) {
-            mark.age += Math.max(time.getMilliseconds(), 0);
+            mark.age += Math.max(time.getMillis(), 0);
         }
 
         this.marks.removeIf(mark -> mark.age >= (mark.unit != null ? flashMilliseconds : RING_MILLISECONDS) ||

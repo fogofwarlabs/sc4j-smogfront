@@ -213,7 +213,7 @@ public final class ReplaysScene extends PageScene {
     }
 
     private @NotNull String describeLength(@NotNull GameFileSummary summary) {
-        return GameTimeUtils.format(summary.getTick(), TickRate.ofMilliseconds(SmogfrontRules.TICK_MILLISECONDS));
+        return GameTimeUtils.format(summary.getTick(), TickRate.ofMillis(SmogfrontRules.TICK_MILLISECONDS));
     }
 
     /**

@@ -173,8 +173,8 @@ public final class TriggerChecks {
     }
 
     private void read(boolean action, @NotNull TriggerPart part) throws IOException {
-        JsonTriggerFields fields = new JsonTriggerFields(JsonObjectReader.of(part.toJson(), NO_LOCATION), this::resolve, this.types,
-                                                         new EditedMapData(this.values.getMap()));
+        JsonTriggerFieldReader fields = new JsonTriggerFieldReader(JsonObjectReader.of(part.toJson(), NO_LOCATION), this::resolve, this.types,
+                                                                   new EditedMapData(this.values.getMap()));
 
         if (action) {
             JsonActionReader reader = this.types.findAction(part.getType());

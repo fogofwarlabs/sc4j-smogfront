@@ -245,7 +245,7 @@ public final class ToolBar extends EditorWidget {
      * Called when the layer drops the press of the widget without a release: the pressed button lets go.
      */
     @Override
-    protected void onPressCanceled() {
+    protected void onPressCancelled() {
         this.pressed = -1;
     }
 

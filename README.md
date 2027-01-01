@@ -19,7 +19,7 @@
 
 ![Faber machines around a Stack in the smog](docs/images/smog.png)
 
-Smogfront is a real-time strategy game that runs on [SC4J](https://github.com/fogofwarlabs/sc4j). Its id is `smogfront` and its jar `smogfront.jar`. It needs no other game.
+Smogfront runs on [SC4J](https://github.com/fogofwarlabs/sc4j) and needs no other game. Its mod id is `smogfront`, its jar `smogfront.jar`.
 
 - [Game](#game)
 - [Install](#install)
@@ -33,7 +33,7 @@ Smogfront is a real-time strategy game that runs on [SC4J](https://github.com/fo
 
 ## Game
 
-Stacks pour smog over the map. Units see less in it, and a Stack that is shut down clears the air around it.
+Stacks and Vents spread smog over the map. Smog hides ground units from enemies that are not close, and Seren units see half as far in it. The smog of a Stack that is shut down recedes.
 
 | Faction | Way to play |
 |---|---|
@@ -70,14 +70,14 @@ The engine version is `sc4jVersion` in `gradle.properties`, resolved from Maven 
 | Command | Result |
 |---|---|
 | `.\gradlew.bat jar` | `build/libs/smogfront.jar` |
-| `.\gradlew.bat run` | runs the game with the user data of `build/sc4j-run/` |
+| `.\gradlew.bat run` | runs the game with the user data of `build/sc4j-run/`, or of the SC4J install that `-Psc4j.install=<folder>` names |
 | `.\gradlew.bat installMod -Psc4j.install=<folder>` | copies `smogfront.jar` into `mods/` of an SC4J install |
 
 ## Tests
 
 | Command | Runs |
 |---|---|
-| `.\gradlew.bat run --args="--tool check-pack"` | reads every resource of the pack and checks the campaigns |
+| `.\gradlew.bat run --args="--tool check-pack"` | reads the sprites, tiles and pictures of the pack and checks the muzzles of the units and the campaigns |
 | `.\gradlew.bat run --args="--task simulate -- --ticks 6000"` | a game of computer players without a window |
 | `.\gradlew.bat run --args="--task scenario -- --name <scenario>"` | a scenario of the game rules without a window; without `--name` all of them |
 
@@ -89,8 +89,8 @@ The engine version is `sc4jVersion` in `gradle.properties`, resolved from Maven 
 | `src/main/resources/smogfront/pack` | sprites, tiles, interface, sounds, music and the content tables (`content.json`) |
 | `src/main/resources/smogfront/maps`, `campaigns` | maps and campaigns |
 | `src/main/resources/smogfront/text` | texts in English and Korean |
-| `assets/` | models, source pictures and the scripts that build the pictures, fonts and custom maps of the game |
-| `docs/` | asset scripts, launcher art |
+| `assets/` | models, source pictures and the scripts that build the pictures, fonts and some of the maps of the game |
+| `docs/` | asset guide, launcher art, screenshots |
 | `licenses/` | third-party licence texts |
 
 ## Documentation

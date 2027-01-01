@@ -407,7 +407,7 @@ public final class MapArea extends EditorWidget implements ContextMenuSource, Ma
      * Called when the layer drops the press of the widget without a release. The widget no longer holds the press and nothing activates.
      */
     @Override
-    protected void onPressCanceled() {
+    protected void onPressCancelled() {
         if (this.pressedTool) {
             this.getTool().cancel();
         }

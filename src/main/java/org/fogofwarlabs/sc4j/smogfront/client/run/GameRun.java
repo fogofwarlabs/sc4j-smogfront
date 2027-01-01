@@ -1,7 +1,7 @@
 package org.fogofwarlabs.sc4j.smogfront.client.run;
 
 import org.fogofwarlabs.sc4j.engine.app.SceneClient;
-import org.fogofwarlabs.sc4j.engine.app.scene.SceneSession;
+import org.fogofwarlabs.sc4j.engine.app.scene.ShownSession;
 import org.fogofwarlabs.sc4j.engine.client.game.GameScreen;
 import org.fogofwarlabs.sc4j.engine.game.Game;
 import org.fogofwarlabs.sc4j.engine.player.Player;
@@ -29,7 +29,7 @@ public interface GameRun extends AutoCloseable {
      * @param holder the holder of the scene's session, which measures it
      * @throws IOException if the game cannot be created
      */
-    void open(@NotNull SceneClient client, @NotNull SceneSession holder) throws IOException;
+    void open(@NotNull SceneClient client, @NotNull ShownSession holder) throws IOException;
 
     /**
      * @return the game

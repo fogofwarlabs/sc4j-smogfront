@@ -142,21 +142,21 @@ public final class EditorSkin {
         this.menu  = shared.getMenuSkin();
         this.scale = scale;
         this.font  = this.menu.getBodyFont(scale);
-        this.theme = Theme.builder()
-                          .set(SKIN, this)
-                          .set(Widget.FONT, this.font)
-                          .set(Widget.TEXT_COLOR, TEXT)
-                          .set(Widget.DISABLED_TEXT_COLOR, TEXT_MUTED)
-                          .set(Widget.HIGHLIGHT_TEXT_COLOR, TEXT)
-                          .set(Widget.BACKGROUND_COLOR, PANEL)
-                          .set(Widget.FILL_COLOR, FIELD)
-                          .set(Widget.PRESSED_FILL_COLOR, PRESSED)
-                          .set(Widget.FRAME_COLOR, LINE)
-                          .set(Widget.FOCUS_COLOR, ACCENT)
-                          .set(Widget.SELECTION_COLOR, ACCENT_FILL)
-                          .set(Widget.FRAME_THICKNESS, this.getLine())
-                          .set(TextInput.TEXT_INSET, scale.of(PADDING))
-                          .build();
+        this.theme = new Theme.Builder()
+                .set(SKIN, this)
+                .set(Widget.FONT, this.font)
+                .set(Widget.TEXT_COLOR, TEXT)
+                .set(Widget.DISABLED_TEXT_COLOR, TEXT_MUTED)
+                .set(Widget.HIGHLIGHT_TEXT_COLOR, TEXT)
+                .set(Widget.BACKGROUND_COLOR, PANEL)
+                .set(Widget.FILL_COLOR, FIELD)
+                .set(Widget.PRESSED_FILL_COLOR, PRESSED)
+                .set(Widget.FRAME_COLOR, LINE)
+                .set(Widget.FOCUS_COLOR, ACCENT)
+                .set(Widget.SELECTION_COLOR, ACCENT_FILL)
+                .set(Widget.FRAME_THICKNESS, this.getLine())
+                .set(TextInput.TEXT_INSET, scale.of(PADDING))
+                .build();
 
         this.missingIcons = new HashSet<>();
     }

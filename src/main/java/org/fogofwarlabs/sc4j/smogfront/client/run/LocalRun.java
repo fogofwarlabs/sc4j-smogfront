@@ -3,7 +3,7 @@ package org.fogofwarlabs.sc4j.smogfront.client.run;
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
 import org.fogofwarlabs.sc4j.base.log.Logger;
 import org.fogofwarlabs.sc4j.engine.app.SceneClient;
-import org.fogofwarlabs.sc4j.engine.app.scene.SceneSession;
+import org.fogofwarlabs.sc4j.engine.app.scene.ShownSession;
 import org.fogofwarlabs.sc4j.engine.client.game.GameScreen;
 import org.fogofwarlabs.sc4j.engine.file.AutomaticReplay;
 import org.fogofwarlabs.sc4j.engine.file.GameFileFormat;
@@ -195,7 +195,7 @@ public final class LocalRun implements GameRun {
      * @throws IOException if the game cannot be created
      */
     @Override
-    public void open(@NotNull SceneClient client, @NotNull SceneSession holder) throws IOException {
+    public void open(@NotNull SceneClient client, @NotNull ShownSession holder) throws IOException {
         Game created = this.shared.getGames().createGame(this.setup);
         Player localPerson = created.getPlayer(SmogfrontGames.PERSON_SLOT);
         SimulationPacer startedPacer = new SimulationPacer(created.getClock().getTickRate());

@@ -322,7 +322,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
                                                 CellFieldTexture.TexelPainter.gradient(CLEAR_MINIMAP_COLOR, MINIMAP_COLOR));
 
         this.haze.setSmoothingPasses(SMOOTHING_PASSES);
-        this.haze.setFadeMilliseconds(FADE_MILLISECONDS);
+        this.haze.setFadeMillis(FADE_MILLISECONDS);
         this.minimapHaze.setSmoothingPasses(MINIMAP_SMOOTHING_PASSES);
 
         this.sinceStep         = 0;
@@ -355,7 +355,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
      */
     @Override
     public void update(@NotNull FrameTime time) {
-        this.sinceStep += time.getMilliseconds();
+        this.sinceStep += time.getMillis();
 
         if (this.stepped && this.sinceStep < STEP_MILLISECONDS) {
             return;
