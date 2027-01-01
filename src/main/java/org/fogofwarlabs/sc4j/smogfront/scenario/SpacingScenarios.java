@@ -15,6 +15,7 @@ import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.production.ConstructionSystem;
 import org.fogofwarlabs.sc4j.engine.production.PlacementRules;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitBounds;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitFilter;
 import org.fogofwarlabs.sc4j.smogfront.content.SmogfrontContent;
@@ -115,7 +116,7 @@ final class SpacingScenarios {
         DeploySites sites = game.getSystem(DeploySites.KEY);
         UnitBounds bounds = game.getUnitBounds();
         Unit mapHusk = harvest.findResourceContainer(this.content.getAlloy(), HUSK_X, HUSK_Y, Integer.MAX_VALUE / HALF, UnitFilter.ANY);
-        Player neutral = mapHusk != null ? mapHusk.getOwner() : null;
+        Player neutral = mapHusk != null ? mapHusk.findOwner() : null;
 
         if (neutral == null) {
             throw Exceptions.newIllegalStateException("The map has no Husk with an owner.");
@@ -168,7 +169,7 @@ final class SpacingScenarios {
         ActionVerdict sent = field.order(packed, this.content.getDeployAtOrder(), OrderTarget.ofPoint(HUSK_X, nearY));
         int tick = 0;
 
-        while (tick < DEPLOY_LIMIT && packed.isInGame() && packed.getType() == crawler) {
+        while (tick < DEPLOY_LIMIT && packed.isInGame() && packed.findType() == crawler) {
             field.run(1);
             tick++;
         }
@@ -262,7 +263,8 @@ final class SpacingScenarios {
         workers.addAll(field.spawnBlock(player, workerName, extra, SPAWN_ROW, spawnX, spawnY, SPAWN_GAP));
 
         for (int index = 0; index < workers.size(); index++) {
-            field.order(workers.get(index), this.content.getOrders().getGather(), OrderTarget.ofUnit(husks.get(index % husks.size())));
+            field.order(workers.get(index), this.content.getOrders().getType(StandardOrder.GATHER),
+                        OrderTarget.ofUnit(husks.get(index % husks.size())));
         }
 
         return husks;
@@ -295,7 +297,7 @@ final class SpacingScenarios {
     private @NotNull Player findNeutral(@NotNull ScenarioField field) {
         Unit husk = field.getGame().getSystem(HarvestSystem.KEY).findResourceContainer(this.content.getAlloy(), 0, 0, Integer.MAX_VALUE / HALF,
                                                                                        UnitFilter.ANY);
-        Player owner = husk != null ? husk.getOwner() : null;
+        Player owner = husk != null ? husk.findOwner() : null;
 
         if (owner == null) {
             throw Exceptions.newIllegalStateException("The map has no Husk with an owner.");

@@ -100,7 +100,7 @@ public final class SentryBehavior implements OrderBehavior<OrderContext> {
         OrderSystem orders = context.getOrders();
         GuardPosts posts = game.getSystem(GuardPosts.KEY);
         MovementSystem movement = game.getSystem(MovementSystem.KEY);
-        Unit target = orders.getOrderTargetUnit(unit);
+        Unit target = orders.findOrderTargetUnit(unit);
 
         if (target != null && !this.combat.canAttack(unit, target)) {
             target = null;
@@ -170,7 +170,7 @@ public final class SentryBehavior implements OrderBehavior<OrderContext> {
      * Checks whether a unit is farther from its post than the acquisition range of its type and the leash.
      */
     private boolean isBeyondLeash(@NotNull Game game, @NotNull GuardPosts posts, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         long reach = LEASH + (type != null ? game.getContent().getTable(UnitType.KIND).get(UnitProperties.TARGET_ACQUISITION_RANGE, type) : 0);
         long distanceX = unit.getPositionX() - posts.getPostX(unit);
         long distanceY = unit.getPositionY() - posts.getPostY(unit);

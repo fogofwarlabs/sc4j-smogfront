@@ -37,7 +37,7 @@ public final class HealEffect implements AbilityEffect {
      */
     @Override
     public @NotNull ActionVerdict check(@NotNull AbilityCast cast) {
-        Unit target = cast.getTarget().getUnit();
+        Unit target = cast.getTarget().findUnit();
         CombatSystem combat = cast.getGame().getSystem(CombatSystem.KEY);
 
         if (target == null) {
@@ -56,7 +56,7 @@ public final class HealEffect implements AbilityEffect {
      */
     @Override
     public void apply(@NotNull AbilityCast cast) {
-        Unit target = cast.getTarget().getUnit();
+        Unit target = cast.getTarget().findUnit();
         CombatSystem combat = cast.getGame().getSystem(CombatSystem.KEY);
 
         if (target != null) {

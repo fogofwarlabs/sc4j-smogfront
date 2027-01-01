@@ -145,8 +145,8 @@ public final class ShotRecords implements GameSystem {
      */
     public @Nullable Unit findEnemyAttacker(@NotNull Unit unit, int within) {
         Unit attacker = this.findAttacker(unit, within);
-        Player owner = unit.getOwner();
-        Player attackerOwner = attacker != null ? attacker.getOwner() : null;
+        Player owner = unit.findOwner();
+        Player attackerOwner = attacker != null ? attacker.findOwner() : null;
 
         return owner != null && attackerOwner != null && requireAttached(this.game).getRelations().isEnemy(owner, attackerOwner) ? attacker : null;
     }

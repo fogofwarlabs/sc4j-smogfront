@@ -85,7 +85,7 @@ public final class PulseEffect implements AbilityEffect {
         int amount = AbilityProperties.getValue(cast, AbilityProperties.AMOUNT);
 
         if (percent > 0 && duration > 0) {
-            game.getSystem(StatusSystem.KEY).apply(unit, SmogfrontStatuses.SLOW, percent, duration, cast.getCaster().getOwner());
+            game.getSystem(StatusSystem.KEY).apply(unit, SmogfrontStatuses.SLOW, percent, duration, cast.getCaster().findOwner());
         }
 
         if (AbilityProperties.getValue(cast, AbilityProperties.DISTANCE) > 0) {
@@ -93,7 +93,7 @@ public final class PulseEffect implements AbilityEffect {
         }
 
         if (amount > 0) {
-            this.credit.set(cast.getCaster(), cast.getCaster().getOwner(), null);
+            this.credit.set(cast.getCaster(), cast.getCaster().findOwner(), null);
             game.getSystem(CombatSystem.KEY).dealDamage(unit, amount * FixedPointUtils.ONE, this.credit);
         }
     }
@@ -101,7 +101,7 @@ public final class PulseEffect implements AbilityEffect {
     private void push(@NotNull AbilityCast cast, @NotNull Unit unit) {
         Game game = cast.getGame();
         TypeTable<UnitType> table = game.getContent().getTable(UnitType.KIND);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null || table.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE)) {
             return;

@@ -2,11 +2,12 @@ package org.fogofwarlabs.sc4j.smogfront.client.menu;
 
 import org.fogofwarlabs.sc4j.base.log.Logger;
 import org.fogofwarlabs.sc4j.engine.app.ClientScene;
-import org.fogofwarlabs.sc4j.engine.app.GameFileEntry;
 import org.fogofwarlabs.sc4j.engine.client.render.Canvas;
 import org.fogofwarlabs.sc4j.engine.client.text.Font;
 import org.fogofwarlabs.sc4j.engine.client.ui.*;
 import org.fogofwarlabs.sc4j.engine.content.type.Faction;
+import org.fogofwarlabs.sc4j.engine.file.GameFileEntry;
+import org.fogofwarlabs.sc4j.engine.file.GameFileLibrary;
 import org.fogofwarlabs.sc4j.engine.file.GameFileSummary;
 import org.fogofwarlabs.sc4j.engine.game.GameTimeUtils;
 import org.fogofwarlabs.sc4j.engine.game.MapReference;
@@ -25,14 +26,11 @@ import org.fogofwarlabs.sc4j.smogfront.client.ui.DrawUtils;
 import org.fogofwarlabs.sc4j.smogfront.client.ui.InterfaceScale;
 import org.fogofwarlabs.sc4j.smogfront.client.ui.PagePanel;
 import org.fogofwarlabs.sc4j.smogfront.client.ui.PaletteUtils;
-import org.fogofwarlabs.sc4j.smogfront.replay.ReplayLibrary;
-import org.fogofwarlabs.sc4j.smogfront.replay.ReplaySummary;
 import org.fogofwarlabs.sc4j.smogfront.rules.SmogfrontRules;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -46,7 +44,7 @@ import java.util.Locale;
  * <p>
  * Play changes through the loading screen ({@link LoadingScene}) to the game scene, which plays the chosen replay ({@link ReplayRun}) and
  * returns to the title. Delete asks once and then removes the file of the chosen replay. The list is read from the replay folder each time
- * the scene opens ({@link ReplayLibrary}).
+ * the scene opens ({@link GameFileLibrary}).
  */
 public final class ReplaysScene extends PageScene {
     private static final @NotNull Logger LOGGER = Logger.of(ReplaysScene.class);
@@ -75,7 +73,7 @@ public final class ReplaysScene extends PageScene {
     private static final float HALF = 0.5f;
 
     private final @NotNull ClientScene title;
-    private final @NotNull ReplayLibrary library;
+    private final @NotNull GameFileLibrary library;
 
     private @NotNull List<@NotNull GameFileEntry> entries;
     private boolean readFailed;
@@ -98,7 +96,7 @@ public final class ReplaysScene extends PageScene {
         super(shared);
 
         this.title   = title;
-        this.library = new ReplayLibrary(shared.getClient().getRun());
+        this.library = shared.getClient().getRun().getReplays();
 
         this.entries    = List.of();
         this.readFailed = false;
@@ -209,14 +207,13 @@ public final class ReplaysScene extends PageScene {
      */
     private @NotNull List<@NotNull String> describe(@NotNull GameFileEntry entry) {
         GameFileSummary summary = entry.getSummary();
-        Instant recorded = summary instanceof ReplaySummary replay ? Instant.ofEpochMilli(replay.getRecordedTime()) : entry.getModifiedTime();
+        String recorded = DATE_FORMAT.format(entry.getRecordingTime().atZone(ZoneId.systemDefault()));
 
-        return List.of(DATE_FORMAT.format(recorded.atZone(ZoneId.systemDefault())), this.getShared().getTexts().getMapName(summary.getMapName()),
-                       this.describeLength(summary));
+        return List.of(recorded, this.getShared().getTexts().getMapName(summary.getMapName()), this.describeLength(summary));
     }
 
     private @NotNull String describeLength(@NotNull GameFileSummary summary) {
-        return GameTimeUtils.format(summary.getTick(), TickRate.ofMilliseconds(SmogfrontRules.TICK_MILLISECONDS));
+        return GameTimeUtils.format(summary.getTick(), TickRate.ofMillis(SmogfrontRules.TICK_MILLISECONDS));
     }
 
     /**
@@ -226,9 +223,9 @@ public final class ReplaysScene extends PageScene {
         List<LoadingScene.Entrant> entrants = new ArrayList<>();
 
         for (PlayerSlot slot : GameFileSummary.findPlayingSlots(summary.getPlayers())) {
-            String name = summary instanceof ReplaySummary replay ? replay.findName(slot.getSlotIndex()) : null;
+            String name = summary.findMemberName(slot.getSlotIndex());
 
-            entrants.add(new LoadingScene.Entrant(name != null ? name : this.getShared().getTexts().get(GameText.SEAT_COMPUTER), slot.getFaction(),
+            entrants.add(new LoadingScene.Entrant(name != null ? name : this.getShared().getTexts().get(GameText.SEAT_COMPUTER), slot.findFaction(),
                                                   SetupScene.getColor(slot.getColorIndex())));
         }
 
@@ -317,7 +314,7 @@ public final class ReplaysScene extends PageScene {
 
     private void delete(@NotNull GameFileEntry entry) {
         try {
-            this.library.delete(entry);
+            entry.getFile().delete();
         } catch (IOException exception) {
             LOGGER.warning("REPLAY NOT DELETED: {0}", exception.getMessage());
             MessagePopupUtils.show(this.getShared(), this.getShared().getTexts().get(GameText.REPLAYS_NOT_DELETED), null);

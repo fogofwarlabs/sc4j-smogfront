@@ -16,6 +16,7 @@ import org.fogofwarlabs.sc4j.engine.entity.UnitLifecycleState;
 import org.fogofwarlabs.sc4j.engine.game.Game;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.rules.StandardCommands;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.visibility.SightingMemory;
 import org.fogofwarlabs.sc4j.smogfront.ability.SmogfrontAbilitySystem;
@@ -57,7 +58,7 @@ import java.util.function.Supplier;
  * <p>
  * The key of each button is the one of the content ({@link HudProperties#getHotkey}); rally has R, the page button B, cancel and back
  * Escape. A button whose slot is taken or missing takes the next free slot, one whose key is taken has none. The tooltip line of a button is its
- * description ({@link CommandButton#getDescription}).
+ * description ({@link CommandButton#findDescription}).
  */
 public final class SlotCardSource implements CommandCardSource {
     /**
@@ -135,7 +136,7 @@ public final class SlotCardSource implements CommandCardSource {
          */
         @Override
         public @Nullable ActionVerdict findRefusal(@NotNull CommandIssuer issuer) {
-            Player player = issuer.getPlayer();
+            Player player = issuer.findPlayer();
 
             for (Unit unit : issuer.getSelection().getUnits()) {
                 if (player != null && SlotCardSource.this.cancel.canCancel(player, unit)) {
@@ -172,7 +173,7 @@ public final class SlotCardSource implements CommandCardSource {
                 return;
             }
 
-            CommandButton.Builder builder = CommandButton.builder(label, action).setIcon(icon);
+            CommandButton.Builder builder = new CommandButton.Builder(label, action).setIcon(icon);
 
             if (!tip.isEmpty()) {
                 builder.setDescription(StyledText.of(tip));
@@ -250,18 +251,20 @@ public final class SlotCardSource implements CommandCardSource {
         this.unitTypes = game.getContent().getTable(UnitType.KIND);
         this.offers    = game.getPlayerActions();
 
-        this.orders       = List.of(standard.getMove(), standard.getStop(), standard.getAttack(), standard.getPatrol(), standard.getHoldPosition(),
-                                    standard.getGather());
+        this.orders       = List.of(standard.getType(StandardOrder.MOVE), standard.getType(StandardOrder.STOP),
+                                    standard.getType(StandardOrder.ATTACK), standard.getType(StandardOrder.PATROL),
+                                    standard.getType(StandardOrder.HOLD_POSITION), standard.getType(StandardOrder.GATHER));
         this.orderActions = List.of(
-                new OrderAction(game, commands.getOrderCommand(), standard.getMove(), null, true),
-                new OrderAction(game, commands.getOrderCommand(), standard.getStop(), null, false),
-                new OrderAction(game, commands.getOrderCommand(), standard.getAttack(), standard.getAttackMove(), true),
-                new OrderAction(game, commands.getOrderCommand(), standard.getPatrol(), null, true),
-                new OrderAction(game, commands.getOrderCommand(), standard.getHoldPosition(), null, false),
-                new OrderAction(game, commands.getOrderCommand(), standard.getGather(), null, true)
+                new OrderAction(game, commands.getOrderCommand(), standard.getType(StandardOrder.MOVE), null, true),
+                new OrderAction(game, commands.getOrderCommand(), standard.getType(StandardOrder.STOP), null, false),
+                new OrderAction(game, commands.getOrderCommand(), standard.getType(StandardOrder.ATTACK), standard.getType(StandardOrder.ATTACK_MOVE),
+                                true),
+                new OrderAction(game, commands.getOrderCommand(), standard.getType(StandardOrder.PATROL), null, true),
+                new OrderAction(game, commands.getOrderCommand(), standard.getType(StandardOrder.HOLD_POSITION), null, false),
+                new OrderAction(game, commands.getOrderCommand(), standard.getType(StandardOrder.GATHER), null, true)
         );
-        this.gather       = standard.getGather();
-        this.build        = standard.getBuild();
+        this.gather       = standard.getType(StandardOrder.GATHER);
+        this.build        = standard.getType(StandardOrder.BUILD);
 
         this.modeActions    = new ArrayList<>();
         this.shutdown       = new ShutdownAction(game, commands.getOrderCommand(), remembered, notices);
@@ -298,13 +301,15 @@ public final class SlotCardSource implements CommandCardSource {
      * Creates the actions of the ability orders and of the transport orders of the content, in the order of the content.
      */
     private void createAbilityActions(@NotNull Game game, @NotNull StandardCommands commands) {
+        StandardOrders standard = this.content.getOrders();
+
         for (OrderType order : this.content.getOrderTypes()) {
             if (SmogfrontAbilitySystem.isAbility(game, order)) {
                 this.abilityActions.add(new AbilityAction(game, commands.getOrderCommand(), order, this.notices));
             }
         }
 
-        for (OrderType order : List.of(this.content.getOrders().getLoad(), this.content.getOrders().getUnload(), this.content.getLiftOrder())) {
+        for (OrderType order : List.of(standard.getType(StandardOrder.LOAD), standard.getType(StandardOrder.UNLOAD), this.content.getLiftOrder())) {
             this.cargoActions.add(new CargoAction(game, commands.getOrderCommand(), order, this.notices));
         }
     }
@@ -337,13 +342,13 @@ public final class SlotCardSource implements CommandCardSource {
     }
 
     private boolean isStructure(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && this.unitTypes.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE);
     }
 
     private boolean isWorker(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && this.unitTypes.has(UnitProperties.TAGS, type, UnitTag.WORKER);
     }
@@ -434,7 +439,7 @@ public final class SlotCardSource implements CommandCardSource {
      * Checks whether a unit counts for a card of a player: a unit of the player with a type, which is a structure or is none as asked.
      */
     private boolean counts(@NotNull Player player, @NotNull Unit unit, boolean structure) {
-        return unit.getOwner() == player && unit.getType() != null && this.isStructure(unit) == structure;
+        return unit.findOwner() == player && unit.findType() != null && this.isStructure(unit) == structure;
     }
 
     /**
@@ -454,7 +459,7 @@ public final class SlotCardSource implements CommandCardSource {
 
     private boolean isUniform(@NotNull Player player, @NotNull List<@NotNull Unit> selection, @NotNull Unit lead, boolean structure) {
         for (Unit unit : selection) {
-            if (this.counts(player, unit, structure) && unit.getType() != lead.getType()) {
+            if (this.counts(player, unit, structure) && unit.findType() != lead.findType()) {
                 return false;
             }
         }
@@ -559,7 +564,7 @@ public final class SlotCardSource implements CommandCardSource {
         UnitType structure = null;
 
         for (Unit unit : selection) {
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (!this.counts(player, unit, false) || type == null) {
                 continue;
@@ -640,7 +645,7 @@ public final class SlotCardSource implements CommandCardSource {
      * Adds what a structure trains and researches, and the button of its page.
      */
     private void addProducts(@NotNull Card card, @NotNull Player player, @NotNull Unit maker) {
-        UnitType makerType = maker.getType();
+        UnitType makerType = maker.findType();
         Integer pageSlot = makerType != null ? this.content.findValue(makerType, HudProperties.PAGE_SLOT) : null;
 
         for (UnitType made : this.offers.getTrainingOffers(maker)) {
@@ -711,8 +716,8 @@ public final class SlotCardSource implements CommandCardSource {
         StandardCommands commands = this.content.getCommands();
         ConstructAction construct = new ConstructAction(this.game, commands.getConstructCommand(), built);
 
-        return new QueuedConstructAction(construct, this.sites, this.game, commands.getOrderCommand(), this.content.getOrders().getBuild(),
-                                         this.notices);
+        return new QueuedConstructAction(construct, this.sites, this.game, commands.getOrderCommand(),
+                                         this.content.getOrders().getType(StandardOrder.BUILD), this.notices);
     }
 
     private @NotNull TrainAction findTrainAction(@NotNull UnitType made) {

@@ -169,6 +169,17 @@ public final class RevealingVisibilitySystem implements VisibilitySystem, TickPh
     }
 
     /**
+     * Tells whether a unit is cloaked, whichever players detect it.
+     *
+     * @param unit the unit
+     * @return {@code true} if the unit is cloaked, {@code false} otherwise
+     */
+    @Override
+    public boolean isCloaked(@NotNull Unit unit) {
+        return this.visibility.isCloaked(unit);
+    }
+
+    /**
      * @return the ticks this phase runs in; {@link PhaseSchedule#RUNNING} unless overridden
      */
     @Override

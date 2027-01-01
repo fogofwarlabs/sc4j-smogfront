@@ -39,7 +39,7 @@ public final class SmogfrontSelectionRules extends StandardSelectionRules {
      */
     @Override
     public boolean isListable(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return super.isListable(unit) && (type == null || !this.types.has(UnitProperties.TAGS, type, this.marker));
     }

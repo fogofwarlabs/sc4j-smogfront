@@ -79,9 +79,9 @@ public final class CargoAction implements CommandAction {
      * @return {@code true} if the command card of the unit shows the action, {@code false} otherwise
      */
     public boolean isOffered(@NotNull Player player, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
-        if (unit.getOwner() != player || type == null) {
+        if (unit.findOwner() != player || type == null) {
             return false;
         }
 
@@ -111,7 +111,7 @@ public final class CargoAction implements CommandAction {
         }
 
         Player player = issuer.requirePlayer();
-        Unit pointed = target.getUnit();
+        Unit pointed = target.findUnit();
         boolean unloading = !this.isAimedAtUnit();
         ActionVerdict refusal = null;
         boolean issued = false;

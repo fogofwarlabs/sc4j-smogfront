@@ -111,7 +111,7 @@ public final class GameSoundListener {
     }
 
     private void playImpact(@NotNull ProjectileEndedEvent event) {
-        WeaponType weapon = event.getCredit().getWeapon();
+        WeaponType weapon = event.getCredit().findWeapon();
 
         if (weapon != null) {
             this.play(this.findSound(weapon, SoundProperties.IMPACT_SOUND), WorldSoundKind.IMPACT, event.getX(), event.getY(), false);
@@ -120,16 +120,16 @@ public final class GameSoundListener {
 
     private void playDeath(@NotNull UnitRemovedEvent event) {
         UnitView unit = this.view.getUnitView(event.getUnit());
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type != null && event.getCause().isDeath()) {
             this.play(this.findSound(type, SoundProperties.DEATH_SOUND), WorldSoundKind.DEATH, unit.getX(), unit.getY(),
-                      unit.getOwner() == this.view.findViewedPlayer());
+                      unit.findOwner() == this.view.findViewedPlayer());
         }
     }
 
     private void playHit(@NotNull UnitDamagedEvent event) {
-        UnitType type = event.getTargetUnit().getType();
+        UnitType type = event.getTargetUnit().findType();
 
         if (type != null && event.getDamage() > 0 && !event.isLethal()) {
             this.play(event.getTargetUnit(), this.findSound(type, SoundProperties.HIT_SOUND), WorldSoundKind.HIT);
@@ -169,8 +169,8 @@ public final class GameSoundListener {
     }
 
     private void playDevice(@NotNull UnitTypeChangedEvent event) {
-        UnitType previous = event.getPreviousType();
-        UnitType type = event.getUnit().getType();
+        UnitType previous = event.findPreviousType();
+        UnitType type = event.getUnit().findType();
 
         if (previous == null || type == null) {
             return;
@@ -202,7 +202,7 @@ public final class GameSoundListener {
     private void play(@NotNull Unit unit, @Nullable String name, @NotNull WorldSoundKind kind) {
         UnitView shown = this.view.getUnitView(unit);
 
-        if (shown.getType() != null) {
+        if (shown.findType() != null) {
             this.play(name, kind, shown.getX(), shown.getY(), false);
         }
     }

@@ -55,7 +55,7 @@ public final class WorkerGatherBehavior implements OrderBehavior<OrderContext> {
         Game game = context.getGame();
         OrderSystem orders = context.getOrders();
         WorkerSystem workers = game.getSystem(WorkerSystem.KEY);
-        Unit container = orders.getOrderTargetUnit(unit);
+        Unit container = orders.findOrderTargetUnit(unit);
 
         if (container != null && game.getSystem(WreckSystem.KEY).isWreck(container)) {
             if (workers.canSalvage(unit)) {
@@ -99,7 +99,7 @@ public final class WorkerGatherBehavior implements OrderBehavior<OrderContext> {
         }
 
         WorkerSystem workers = game.getSystem(WorkerSystem.KEY);
-        Unit container = harvest.getGatherTarget(unit);
+        Unit container = harvest.findGatherTarget(unit);
 
         if (container == null) {
             container = this.findNext(workers, orders, unit);

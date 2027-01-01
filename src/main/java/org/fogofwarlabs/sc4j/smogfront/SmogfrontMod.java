@@ -3,7 +3,6 @@ package org.fogofwarlabs.sc4j.smogfront;
 import org.fogofwarlabs.sc4j.base.exception.IgnoreException;
 import org.fogofwarlabs.sc4j.engine.mod.*;
 import org.fogofwarlabs.sc4j.smogfront.campaign.CampaignLibrary;
-import org.fogofwarlabs.sc4j.smogfront.campaign.CampaignReader;
 import org.fogofwarlabs.sc4j.smogfront.client.TitleScene;
 import org.fogofwarlabs.sc4j.smogfront.client.menu.SmogfrontOptions;
 import org.fogofwarlabs.sc4j.smogfront.computer.task.ComputerSimulateTask;
@@ -14,10 +13,8 @@ import org.fogofwarlabs.sc4j.smogfront.map.SmogfrontMaps;
 import org.fogofwarlabs.sc4j.smogfront.replay.SmogfrontReplayFormat;
 import org.fogofwarlabs.sc4j.smogfront.rules.SmogfrontRules;
 import org.fogofwarlabs.sc4j.smogfront.scenario.ScenarioTask;
-import org.fogofwarlabs.sc4j.smogfront.tool.PackCheckTool;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -41,11 +38,11 @@ public final class SmogfrontMod implements Mod {
      * <p>
      * A mod that refuses the run throws before it registers anything and releases what it opened itself.
      * <p>
-     * Opens the game's pack and reads its content, its maps and its campaign from the game's class loader, then registers the rules and
-     * content of Smogfront games ({@link SmogfrontRules}), the pack as the resource provider, the games of the engine's default headless
-     * tasks, the replay format ({@link SmogfrontReplayFormat}), the in-game options ({@link SmogfrontOptions#SCHEMA}), the launch options of
-     * the client ({@link SmogfrontOptions#LAUNCH_SCHEMA}), the client (the title first), the tool {@value PackCheckTool#ID} and the headless
-     * tasks {@value ScenarioTask#NAME} and {@value ComputerSimulateTask#NAME}, the second in place of the engine's task of that name.
+     * Opens the data of the game's jar ({@link SmogfrontData}), then registers the rules and content of Smogfront games
+     * ({@link SmogfrontRules}), the pack as the resource provider, the games of the engine's default tasks, the replay format
+     * ({@link SmogfrontReplayFormat}), the in-game options ({@link SmogfrontOptions#SCHEMA}), the launch options of the client
+     * ({@link SmogfrontOptions#LAUNCH_SCHEMA}), the client (the title first) and the tasks {@value ScenarioTask#NAME} and
+     * {@value ComputerSimulateTask#NAME}, the second in place of the engine's task of that name.
      *
      * @param context      the manifest, settings, files, logger, translator, locale and arguments of the run
      * @param registration receives the mod's registrations
@@ -53,39 +50,13 @@ public final class SmogfrontMod implements Mod {
      */
     @Override
     public void load(@NotNull ModContext context, @NotNull ModRegistration registration) throws ModException {
-        ClassLoader loader = SmogfrontMod.class.getClassLoader();
-        SmogfrontContent content;
-        SmogfrontMaps maps;
+        SmogfrontData data = SmogfrontData.open(context);
 
-        try {
-            content = SmogfrontContent.open(loader);
-        } catch (IOException | IllegalArgumentException exception) {
-            throw ModException.create(exception, "The Smogfront pack cannot be read: {0}", exception.getMessage());
-        }
+        this.releases.push(data::close);
 
-        try {
-            maps = SmogfrontMaps.load(loader, content.getSchema(), context.createMapFolders());
-        } catch (IOException exception) {
-            IgnoreException.execute(
-                    content::close
-            );
-
-            throw ModException.create(exception, "The Smogfront maps cannot be read: {0}", exception.getMessage());
-        }
-
-        CampaignLibrary campaigns = new CampaignLibrary(loader, new CampaignReader(maps.getFormat()::resolveType, maps::loadMission));
-
-        try {
-            campaigns.load(CampaignLibrary.CAMPAIGN);
-        } catch (IOException exception) {
-            IgnoreException.execute(
-                    content::close
-            );
-
-            throw ModException.create(exception, "The Smogfront campaign cannot be read: {0}", exception.getMessage());
-        }
-
-        this.releases.push(content::close);
+        SmogfrontContent content = data.getContent();
+        SmogfrontMaps maps = data.getMaps();
+        CampaignLibrary campaigns = data.getCampaigns();
 
         new SmogfrontRules(content, maps).define(registration.getGameDefinition());
         registration.registerResourceProvider(content.getPack());
@@ -94,9 +65,8 @@ public final class SmogfrontMod implements Mod {
         registration.registerOptions(SmogfrontOptions.SCHEMA);
         registration.registerLaunchOptions(SmogfrontOptions.LAUNCH_SCHEMA);
         registration.registerClient(client -> TitleScene.createFirstScene(client, content, maps, campaigns));
-        registration.registerTool(PackCheckTool.ID, new PackCheckTool(content, maps, campaigns));
-        registration.registerHeadlessTask(new ScenarioTask(content, maps, campaigns));
-        registration.registerHeadlessTask(new ComputerSimulateTask(content, maps));
+        registration.registerTask(new ScenarioTask(content, maps, campaigns));
+        registration.registerTask(new ComputerSimulateTask(content, maps));
     }
 
     /**

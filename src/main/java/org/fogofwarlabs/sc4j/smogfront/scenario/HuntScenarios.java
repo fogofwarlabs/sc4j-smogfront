@@ -1,13 +1,13 @@
 package org.fogofwarlabs.sc4j.smogfront.scenario;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
+import org.fogofwarlabs.sc4j.base.file.LocalFile;
 import org.fogofwarlabs.sc4j.engine.file.GameFileFormat;
+import org.fogofwarlabs.sc4j.engine.file.GameFileStart;
 import org.fogofwarlabs.sc4j.engine.file.GameRecording;
-import org.fogofwarlabs.sc4j.engine.file.RecordingStart;
 import org.fogofwarlabs.sc4j.engine.game.*;
 import org.fogofwarlabs.sc4j.engine.mod.ModException;
 import org.fogofwarlabs.sc4j.engine.mod.ModRun;
-import org.fogofwarlabs.sc4j.engine.mod.task.TaskOutputUtils;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.simulation.Simulation;
 import org.fogofwarlabs.sc4j.engine.trigger.TriggerVariable;
@@ -22,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -187,10 +186,10 @@ final class HuntScenarios {
      * @param lines receives the lines of the report
      * @throws ModException if the mod records no replays or the file cannot be written
      */
-    void runReplay(@NotNull ModRun run, @NotNull SmogfrontGames games, long seed, @Nullable Path file, @NotNull List<@NotNull String> lines) throws ModException {
-        GameFileFormat<?> format = file != null ? run.findRecordingFormat() : null;
+    void runReplay(@NotNull ModRun run, @NotNull SmogfrontGames games, long seed, @Nullable LocalFile file, @NotNull List<@NotNull String> lines) throws ModException {
+        GameFileFormat<?> format = file != null ? run.getReplays().findWritingFormat() : null;
         Game game = this.createGame(games, seed, List.of(new HuntDriver.Person(0, true), new HuntDriver.Person(CREW_SIZE, true)));
-        GameRecording recording = format == null ? null : format.createRecording(RecordingStart.of(game), CHECKPOINT_INTERVAL);
+        GameRecording recording = format == null ? null : format.createRecording(GameFileStart.of(game), CHECKPOINT_INTERVAL);
 
         this.play(game, List.of(new HuntDriver.Person(0, true), new HuntDriver.Person(CREW_SIZE, true)), recording, new RoundTally(), lines);
         lines.add((game.getOutcome().isGameOver() ? "ok" : "FAIL") + ": a game of two people ends");
@@ -204,7 +203,7 @@ final class HuntScenarios {
         }
 
         try {
-            TaskOutputUtils.writeFile(file, recording.write());
+            file.write(recording.write());
         } catch (IOException exception) {
             throw ModException.create(exception, "The replay cannot be written: {0}", exception.getMessage());
         }

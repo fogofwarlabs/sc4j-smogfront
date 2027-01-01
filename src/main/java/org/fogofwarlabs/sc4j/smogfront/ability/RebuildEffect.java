@@ -64,8 +64,8 @@ public final class RebuildEffect implements AbilityEffect {
     @Override
     public @NotNull ActionVerdict check(@NotNull AbilityCast cast) {
         Game game = cast.getGame();
-        Unit target = cast.getTarget().getUnit();
-        Player owner = cast.getCaster().getOwner();
+        Unit target = cast.getTarget().findUnit();
+        Player owner = cast.getCaster().findOwner();
         UnitType rebuilt = target != null ? this.findRebuiltType(cast, target) : null;
 
         if (owner == null || rebuilt == null) {
@@ -93,8 +93,8 @@ public final class RebuildEffect implements AbilityEffect {
     @Override
     public void apply(@NotNull AbilityCast cast) {
         Game game = cast.getGame();
-        Unit target = cast.getTarget().getUnit();
-        Player owner = cast.getCaster().getOwner();
+        Unit target = cast.getTarget().findUnit();
+        Player owner = cast.getCaster().findOwner();
         UnitType rebuilt = target != null ? this.findRebuiltType(cast, target) : null;
 
         if (target == null || owner == null || rebuilt == null) {
@@ -128,7 +128,7 @@ public final class RebuildEffect implements AbilityEffect {
     private @Nullable UnitType findRebuiltType(@NotNull AbilityCast cast, @NotNull Unit wreck) {
         Game game = cast.getGame();
         TypeTable<UnitType> table = game.getContent().getTable(UnitType.KIND);
-        UnitType casterType = cast.getCaster().getType();
+        UnitType casterType = cast.getCaster().findType();
         UnitType source = game.getSystem(WreckSystem.KEY).isWreck(wreck) ? game.getSystem(WreckSystem.KEY).findSourceType(wreck) : null;
 
         if (source == null || casterType == null || table.get(UnitProperties.FACTION, source) != table.get(UnitProperties.FACTION, casterType)) {

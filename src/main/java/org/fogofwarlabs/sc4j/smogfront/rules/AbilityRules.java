@@ -16,6 +16,7 @@ import org.fogofwarlabs.sc4j.engine.game.GameDefinition;
 import org.fogofwarlabs.sc4j.engine.order.OrderBehavior;
 import org.fogofwarlabs.sc4j.engine.order.OrderContext;
 import org.fogofwarlabs.sc4j.engine.order.OrderRegistry;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.modifier.TechResearchedModifier;
 import org.fogofwarlabs.sc4j.engine.status.StatusSystem;
 import org.fogofwarlabs.sc4j.smogfront.ability.*;
@@ -114,8 +115,8 @@ public final class AbilityRules {
             }
         }
 
-        behaviors.register(this.content.getOrders().getLoad(), new LoadBehavior(cargo, TransportSystem.REACH));
-        behaviors.register(this.content.getOrders().getUnload(), new UnloadBehavior(cargo, TransportSystem.REACH));
+        behaviors.register(this.content.getOrders().getType(StandardOrder.LOAD), new LoadBehavior(cargo, TransportSystem.REACH));
+        behaviors.register(this.content.getOrders().getType(StandardOrder.UNLOAD), new UnloadBehavior(cargo, TransportSystem.REACH));
         behaviors.register(this.content.getLiftOrder(), new LiftBehavior());
     }
 }

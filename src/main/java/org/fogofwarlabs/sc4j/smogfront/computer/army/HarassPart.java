@@ -5,6 +5,7 @@ import org.fogofwarlabs.sc4j.engine.content.type.UnitType;
 import org.fogofwarlabs.sc4j.engine.entity.Unit;
 import org.fogofwarlabs.sc4j.engine.math.IntegerMathUtils;
 import org.fogofwarlabs.sc4j.engine.math.MutablePoint;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.state.StateHash;
 import org.fogofwarlabs.sc4j.engine.state.snapshot.StateSnapshotReader;
@@ -105,7 +106,7 @@ public final class HarassPart implements ComputerPart {
 
         for (int index = 0; index < world.getSoldiers().size(); index++) {
             Unit unit = world.getSoldiers().get(index);
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type != null && world.getMarks().get(unit) == UnitMarks.RAIDER) {
                 sumX += unit.getPositionX();
@@ -143,9 +144,9 @@ public final class HarassPart implements ComputerPart {
             if (this.phase == LEAVING && home) {
                 world.getMarks().set(unit, UnitMarks.NONE);
             } else if (this.phase == LEAVING) {
-                this.send(world, unit, orders.getMove(), army.getRallyX(), army.getRallyY());
+                this.send(world, unit, orders.getType(StandardOrder.MOVE), army.getRallyX(), army.getRallyY());
             } else {
-                this.send(world, unit, near ? orders.getAttackMove() : orders.getMove(), this.targetX, this.targetY);
+                this.send(world, unit, orders.getType(near ? StandardOrder.ATTACK_MOVE : StandardOrder.MOVE), this.targetX, this.targetY);
             }
         }
 
@@ -192,7 +193,7 @@ public final class HarassPart implements ComputerPart {
         for (int index = 0; index < world.getSoldiers().size(); index++) {
             Unit unit = world.getSoldiers().get(index);
 
-            free += unit.getType() == type && world.getMarks().get(unit) == UnitMarks.NONE ? 1 : 0;
+            free += unit.findType() == type && world.getMarks().get(unit) == UnitMarks.NONE ? 1 : 0;
         }
 
         if (free < SQUAD_SIZE) {
@@ -204,7 +205,7 @@ public final class HarassPart implements ComputerPart {
         for (int index = 0; index < world.getSoldiers().size() && free > 0; index++) {
             Unit unit = world.getSoldiers().get(index);
 
-            if (unit.getType() == type && world.getMarks().get(unit) == UnitMarks.NONE) {
+            if (unit.findType() == type && world.getMarks().get(unit) == UnitMarks.NONE) {
                 world.getMarks().set(unit, UnitMarks.RAIDER);
 
                 free--;

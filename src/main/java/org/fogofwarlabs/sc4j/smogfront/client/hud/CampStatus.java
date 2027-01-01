@@ -128,7 +128,7 @@ public final class CampStatus {
      * Finds the raise a camp can start next.
      */
     private @Nullable Transformation findNextRaise(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         List<Transformation> transformations = type != null ? this.game.getContent().getTable(UnitType.KIND).get(UnitProperties.TRANSFORMATIONS, type)
                                                             : List.of();
 

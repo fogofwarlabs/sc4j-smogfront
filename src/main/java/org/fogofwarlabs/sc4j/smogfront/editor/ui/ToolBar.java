@@ -230,7 +230,7 @@ public final class ToolBar extends EditorWidget {
             Item item = this.items.get(index);
             Supplier<List<MenuItem>> menu = item.menu;
 
-            if (menu != null && this.getLayer() instanceof EditorLayer layer) {
+            if (menu != null && this.findLayer() instanceof EditorLayer layer) {
                 layer.showMenu(menu.get(), layer.getX() + this.getLeft() + item.left,
                                layer.getY() + this.getTop() + (this.getHeight() + this.getSkin().getToolButtonSize()) * HALF);
             } else {
@@ -245,7 +245,7 @@ public final class ToolBar extends EditorWidget {
      * Called when the layer drops the press of the widget without a release: the pressed button lets go.
      */
     @Override
-    protected void onPressCanceled() {
+    protected void onPressCancelled() {
         this.pressed = -1;
     }
 

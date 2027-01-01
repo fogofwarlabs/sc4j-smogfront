@@ -80,7 +80,7 @@ public final class SiteSnap implements WorldLayer {
     public @Nullable Unit findSite(@NotNull UnitType type, float x, float y) {
         UnitTag tag = this.unitTypes.get(DeviceProperties.SITE, type);
         DeviceSystem devices = this.game.getSystem(DeviceSystem.KEY);
-        Player person = this.view.getLocalPlayer();
+        Player person = this.view.findLocalPlayer();
         List<Unit> units = this.view.getUnits();
         Unit nearest = null;
         float nearestDistance = (float) SNAP_DISTANCE * SNAP_DISTANCE;
@@ -88,7 +88,7 @@ public final class SiteSnap implements WorldLayer {
         for (int index = 0; tag != null && index < units.size(); index++) {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
-            UnitType unitType = unitView.getType();
+            UnitType unitType = unitView.findType();
             float distance = (unitView.getX() - x) * (unitView.getX() - x) + (unitView.getY() - y) * (unitView.getY() - y);
 
             if (unitType == null || !unitView.isPlaced() || distance > nearestDistance ||
@@ -114,7 +114,7 @@ public final class SiteSnap implements WorldLayer {
      */
     private @Nullable Unit findSite(@NotNull GameScreen shown, float x, float y) {
         PlacementLayer placement = shown.getPlacement();
-        UnitType type = placement.isShown() ? placement.getType() : null;
+        UnitType type = placement.isShown() ? placement.findType() : null;
         ViewTransform viewport = shown.getCamera().getTransform();
 
         return type != null ? this.findSite(type, viewport.screenToWorldX(x, y), viewport.screenToWorldY(x, y)) : null;
@@ -152,7 +152,7 @@ public final class SiteSnap implements WorldLayer {
      * @return the press at the screen position of the device, or the event itself if it is no left press on the world or no such device is near
      */
     public @NotNull InputEvent snapPress(@NotNull GameScreen shown, @NotNull InputEvent event) {
-        if (event.getType() != InputEvent.Type.BUTTON_PRESSED || event.getButton() != PointerButton.LEFT ||
+        if (event.getType() != InputEvent.Type.BUTTON_PRESSED || event.findButton() != PointerButton.LEFT ||
             shown.getStandardCursorResolver().isOverHud(event.getX(), event.getY())) {
             return event;
         }

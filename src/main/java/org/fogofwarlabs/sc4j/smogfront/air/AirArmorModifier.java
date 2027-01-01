@@ -44,7 +44,7 @@ public final class AirArmorModifier implements StatModifier<UnitType> {
         Game game = query.getGame();
         TypeTable<UnitType> units = game.getContent().getTable(UnitType.KIND);
 
-        if (!AirProperties.isAirborne(units, query.getUnitType())) {
+        if (!AirProperties.isAirborne(units, query.findUnitType())) {
             return value;
         }
 

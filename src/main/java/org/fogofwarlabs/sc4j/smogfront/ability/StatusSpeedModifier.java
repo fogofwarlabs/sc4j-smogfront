@@ -32,7 +32,7 @@ public final class StatusSpeedModifier implements StatModifier<UnitType> {
      */
     @Override
     public int apply(@NotNull StatQuery<UnitType> query, int value) {
-        Unit unit = query.getUnit();
+        Unit unit = query.findUnit();
 
         if (unit == null) {
             return value;

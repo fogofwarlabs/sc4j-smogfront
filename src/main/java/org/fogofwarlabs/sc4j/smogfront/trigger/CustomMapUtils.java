@@ -133,7 +133,7 @@ public final class CustomMapUtils {
             PlayerSlot seat = player.getController().isSeatable() ? findSlot(taken, slotIndex) : null;
 
             if (seat != null) {
-                Faction played = faction != null ? faction : seat.getFaction();
+                Faction played = faction != null ? faction : seat.findFaction();
 
                 slots.add(new PlayerSlot(slotIndex, seat.getControllerKind(), team, seat.getColorIndex(), played != null ? played : defaultFaction));
             } else if (player.getController() != MapPlayerController.HUMAN) {

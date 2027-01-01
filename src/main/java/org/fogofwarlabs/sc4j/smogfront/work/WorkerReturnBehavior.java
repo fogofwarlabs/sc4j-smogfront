@@ -68,7 +68,7 @@ public final class WorkerReturnBehavior implements OrderBehavior<OrderContext> {
             return;
         }
 
-        Unit dropOff = orders.getOrderTargetUnit(unit);
+        Unit dropOff = orders.findOrderTargetUnit(unit);
         WorkerSystem workers = game.getSystem(WorkerSystem.KEY);
 
         if (dropOff == null || !workers.isDropOff(unit, dropOff)) {
@@ -97,7 +97,7 @@ public final class WorkerReturnBehavior implements OrderBehavior<OrderContext> {
      * Gives a worker the gather order on the container it gathers from, or on none if it has none.
      */
     private void returnToGathering(@NotNull OrderContext context, @NotNull HarvestSystem harvest, @NotNull Unit unit) {
-        Unit container = harvest.getGatherTarget(unit);
+        Unit container = harvest.findGatherTarget(unit);
         MutableOrderTarget target = context.getScratchTarget();
 
         if (container != null) {

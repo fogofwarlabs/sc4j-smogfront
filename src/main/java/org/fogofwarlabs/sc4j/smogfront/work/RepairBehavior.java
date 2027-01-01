@@ -57,7 +57,7 @@ public final class RepairBehavior implements OrderBehavior<OrderContext> {
         OrderSystem orders = context.getOrders();
         RepairSystem repairs = game.getSystem(RepairSystem.KEY);
         BuildCrews crews = game.getSystem(BuildCrews.KEY);
-        Unit target = orders.getOrderTargetUnit(unit);
+        Unit target = orders.findOrderTargetUnit(unit);
 
         if (!repairs.canRepair(unit)) {
             this.end(context, repairs, crews, unit);

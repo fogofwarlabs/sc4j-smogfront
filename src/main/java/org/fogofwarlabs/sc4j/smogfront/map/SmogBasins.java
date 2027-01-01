@@ -3,7 +3,7 @@ package org.fogofwarlabs.sc4j.smogfront.map;
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
 import org.fogofwarlabs.sc4j.base.json.JsonObjectReader;
 import org.fogofwarlabs.sc4j.engine.content.property.PropertyReadContext;
-import org.fogofwarlabs.sc4j.engine.map.MapDataKey;
+import org.fogofwarlabs.sc4j.engine.content.type.DataKey;
 import org.fogofwarlabs.sc4j.engine.map.MapModel;
 import org.fogofwarlabs.sc4j.engine.map.format.json.JsonMapSections;
 import org.fogofwarlabs.sc4j.engine.map.grid.GridTopology;
@@ -26,7 +26,7 @@ public final class SmogBasins {
     /**
      * The key of the basins in a map.
      */
-    public static final @NotNull MapDataKey<SmogBasins> KEY = MapDataKey.of("smogfront:smog-basins", SmogBasins.class);
+    public static final @NotNull DataKey<SmogBasins> KEY = DataKey.of("smogfront:smog-basins", SmogBasins.class);
     /**
      * The field of a map file that holds the basins.
      */

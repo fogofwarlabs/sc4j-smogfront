@@ -87,7 +87,7 @@ public final class ChoiceField extends EditorWidget {
      */
     @Override
     protected boolean onPressed(float x, float y) {
-        UiLayer layer = this.getLayer();
+        UiLayer layer = this.findLayer();
 
         if (!(layer instanceof EditorLayer editorLayer) || this.options.isEmpty()) {
             return false;

@@ -120,10 +120,10 @@ public final class GameHudLayout implements HudLayout {
         float selectionWidth = Math.max(selectionRight - selectionLeft, 0);
         float workerSize = scale.round(WORKER_BUTTON_SIZE);
 
-        ResourceDisplay resources = hud.getResourceDisplay();
-        MinimapDisplay minimap = hud.getMinimapDisplay();
-        CommandDisplay commands = hud.getCommandDisplay();
-        MessageDisplay messages = hud.getMessageDisplay();
+        ResourceDisplay resources = hud.findResourceDisplay();
+        MinimapDisplay minimap = hud.findMinimapDisplay();
+        CommandDisplay commands = hud.findCommandDisplay();
+        MessageDisplay messages = hud.findMessageDisplay();
 
         hud.setViewInsets(0, 0, 0, consoleHeight);
 
@@ -164,9 +164,9 @@ public final class GameHudLayout implements HudLayout {
      * width, at most half the room, while its part shows; else the selection panel alone.
      */
     private void placeSelection(@NotNull HudLayer hud, float gap, float left, float top, float room, float height) {
-        SelectionDisplay selection = hud.getSelectionDisplay();
-        ReplayControls replay = hud.getReplayControls();
-        HudPart regionPart = replay != null ? replay : hud.getQueueDisplay();
+        SelectionDisplay selection = hud.findSelectionDisplay();
+        ReplayControls replay = hud.findReplayControls();
+        HudPart regionPart = replay != null ? replay : hud.findQueueDisplay();
         Widget region = hud.getQueueRegion();
         Widget panel = regionPart != null ? regionPart.getWidget() : null;
 

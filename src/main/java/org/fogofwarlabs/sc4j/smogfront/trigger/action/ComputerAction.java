@@ -58,7 +58,7 @@ public final class ComputerAction implements TriggerAction {
 
         for (int index = 0; index < game.getPlayerCount(); index++) {
             Player player = game.getPlayer(index);
-            ComputerController controller = this.player.selects(context, player) ? computers.getController(player) : null;
+            ComputerController controller = this.player.selects(context, player) ? computers.findController(player) : null;
 
             if (controller instanceof MapComputerController mapController) {
                 mapController.setOn(this.on);

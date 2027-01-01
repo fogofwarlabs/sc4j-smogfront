@@ -127,7 +127,7 @@ final class CourseChart {
 
             for (int index = 0; index < records.getActionCount(); index++) {
                 if (records.getAction(index) instanceof RemoveUnitsAction kill && kill.getCause() == RemovalCause.DEATH &&
-                    kill.getUnits().getRegion() instanceof RectangleRegion region) {
+                    kill.getUnits().findRegion() instanceof RectangleRegion region) {
                     dangers.add(readDanger(records, region));
                 }
             }
@@ -145,7 +145,7 @@ final class CourseChart {
             if (condition instanceof SwitchCondition flag && flag.isSet()) {
                 danger.switches.add(flag.getVariable());
             } else if (condition instanceof UnitCountCondition count && count.getComparison() == Comparison.AT_MOST && count.getAmount() == 0 &&
-                       count.getUnits().getRegion() instanceof RectangleRegion shelter) {
+                       count.getUnits().findRegion() instanceof RectangleRegion shelter) {
                 danger.shelters.add(shelter);
             }
         }
@@ -271,8 +271,8 @@ final class CourseChart {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         TypeTable<UnitType> table = game.getContent().getTable(UnitType.KIND);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
             if (type == null || type == this.unitType || !unit.isInGame() || (table.get(UnitProperties.MOTION_PROFILE, type) != null) != moving) {
                 continue;

@@ -140,7 +140,7 @@ public final class QueuedConstructAction implements CommandAction {
 
         UnitType type = this.construct.findPlacementType();
         OrderSystem orders = this.game.getSystem(OrderSystem.KEY);
-        boolean behind = orders.getOrderType(worker) == this.buildOrder || orders.getQueuedOrderCount(worker) > 0 || this.sites.hasSites(worker);
+        boolean behind = orders.findOrderType(worker) == this.buildOrder || orders.getQueuedOrderCount(worker) > 0 || this.sites.hasSites(worker);
 
         if (!behind) {
             if (this.construct.issue(issuer, target, false)) {

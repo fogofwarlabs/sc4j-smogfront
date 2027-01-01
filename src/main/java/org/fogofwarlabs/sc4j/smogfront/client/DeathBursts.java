@@ -359,7 +359,7 @@ public final class DeathBursts implements AutoCloseable {
         if (time.getGameTicks() > 0 || time.hasJumped()) {
             this.stillMilliseconds = 0;
         } else if (!time.isPaused()) {
-            this.stillMilliseconds += time.getMilliseconds();
+            this.stillMilliseconds += time.getMillis();
         }
 
         for (Burst burst : this.bursts) {

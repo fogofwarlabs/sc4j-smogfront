@@ -6,6 +6,7 @@ import org.fogofwarlabs.sc4j.engine.entity.Unit;
 import org.fogofwarlabs.sc4j.engine.entity.pool.EntityPool;
 import org.fogofwarlabs.sc4j.engine.math.IntegerMathUtils;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.state.StateHash;
 import org.fogofwarlabs.sc4j.engine.state.snapshot.StateSnapshotReader;
 import org.fogofwarlabs.sc4j.engine.state.snapshot.StateSnapshotWriter;
@@ -67,7 +68,7 @@ public final class SalvagePart implements ComputerPart {
         WorkerSystem workers = world.getGame().getSystem(WorkerSystem.KEY);
         OrderSystem orders = world.getGame().getSystem(OrderSystem.KEY);
         HarvestSystem harvest = world.getGame().getSystem(HarvestSystem.KEY);
-        OrderType gather = world.getContent().getOrders().getGather();
+        OrderType gather = world.getContent().getOrders().getType(StandardOrder.GATHER);
 
         if (!world.getLevel().isSkilled() || world.getArmy().isThreatened() || world.getWorkers().size() < WORKER_MINIMUM ||
             world.getTick() < this.nextTick) {
@@ -88,7 +89,7 @@ public final class SalvagePart implements ComputerPart {
                 salvagers++;
 
                 world.getMarks().set(worker, workers.isSalvaging(worker) ? UnitMarks.SALVAGER : UnitMarks.NONE);
-            } else if (free == null && world.getMarks().get(worker) == UnitMarks.NONE && orders.getOrderType(worker) == gather &&
+            } else if (free == null && world.getMarks().get(worker) == UnitMarks.NONE && orders.findOrderType(worker) == gather &&
                        harvest.getCarriedAmount(worker) == 0) {
                 free = worker;
             }
@@ -113,7 +114,7 @@ public final class SalvagePart implements ComputerPart {
         Unit nearest = null;
         long nearestDistance = (long) WRECK_REACH * WRECK_REACH;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (!unit.isInGame() || !wrecks.isWreck(unit) || harvest.getResourceAmount(unit) <= 0 ||
                 !visibility.isVisible(world.getPlayer(), unit.getPositionX(), unit.getPositionY())) {
                 continue;

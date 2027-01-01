@@ -227,7 +227,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
      */
     @Override
     public void setDestination(@NotNull Unit unit, int x, int y) {
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
 
         if (motion.getMovementDestinationX(unit) != x || motion.getMovementDestinationY(unit) != y) {
             requireAttached(this.ways).set(unit.getIndex(), NO_WAY);
@@ -276,7 +276,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
     @Override
     public void run(@NotNull Game game) {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
         int capacity = pool.getCapacity() + 1;
 
         if (this.startX.length < capacity) {
@@ -287,7 +287,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
 
         this.found.ensureCapacity(capacity);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             int index = unit.getIndex();
 
             this.startX[index]        = unit.getPositionX();
@@ -301,7 +301,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
 
         super.run(game);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             int index = unit.getIndex();
 
             if (this.isChecked(unit)) {
@@ -317,12 +317,12 @@ public final class GroundMovementSystem extends StandardMovementSystem {
      * Checks whether the step of a unit is checked: a ground unit in the game with collision that can move and is no structure.
      */
     private boolean isChecked(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         UnitLayerRules rules = requireAttached(this.layerRules);
 
         return type != null && unit.isInGame() && requireAttached(this.bounds).isPlaced(unit) && rules.hasCollision(type) && rules.hasPathing(type) &&
                !requireAttached(this.game).getSystem(TrafficSystem.KEY).isStructure(unit) &&
-               this.getMotionState().getTopSpeed(unit) != 0;
+               this.findMotionState().getTopSpeed(unit) != 0;
     }
 
     /**
@@ -398,7 +398,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
             return;
         }
 
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
         DirectionResolution directions = motion.getDirectionResolution();
         DirectionResolution modelDirections = this.motionModel.getDirectionResolution();
         int direction = slid ? modelDirections.get(this.motionModel.calculateDirection(changeX, changeY)).toResolution(directions).getStep()
@@ -433,7 +433,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
      * @return {@code true} if the unit moved, {@code false} otherwise
      */
     private boolean stepToDestination(@NotNull Unit unit, int fromX, int fromY, int length) {
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
         long changeX = motion.getMovementDestinationX(unit) - fromX;
         long changeY = motion.getMovementDestinationY(unit) - fromY;
         long distance = DistanceUtils.sqrt(changeX * changeX + changeY * changeY);
@@ -511,7 +511,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
      */
     private boolean isStopping(@NotNull Game game, @NotNull Unit unit, @NotNull Unit blocker, int ticks) {
         UnitBounds attachedBounds = requireAttached(this.bounds);
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
         int destinationX = motion.getMovementDestinationX(unit);
         int destinationY = motion.getMovementDestinationY(unit);
         int distance = Math.max(Math.abs(destinationX - unit.getPositionX()), Math.abs(destinationY - unit.getPositionY()));
@@ -565,7 +565,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
      */
     private boolean followWay(@NotNull Game game, @NotNull Unit unit, int way) {
         BoxPathfindingSystem box = requireAttached(this.pathfinding);
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
         LocalWaySearch search = way == FAR_DESTINATION ? this.farSearch : this.nearSearch;
         int destinationX = motion.getMovementDestinationX(unit);
         int destinationY = motion.getMovementDestinationY(unit);
@@ -661,7 +661,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
      * Checks whether a unit moves: its velocity is not {@code 0} and it is not held.
      */
     private boolean isMoving(@NotNull Unit unit) {
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
 
         return (motion.getVelocityX(unit) != 0 || motion.getVelocityY(unit) != 0) && !this.isHeld(unit);
     }
@@ -670,7 +670,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
      * Checks whether a moving unit moves away from another unit: its velocity points away from the other unit's position.
      */
     private boolean isMovingAway(@NotNull Unit unit, @NotNull Unit other) {
-        MotionState motion = this.getMotionState();
+        MotionState motion = this.findMotionState();
 
         return (long) motion.getVelocityX(unit) * (unit.getPositionX() - other.getPositionX()) +
                (long) motion.getVelocityY(unit) * (unit.getPositionY() - other.getPositionY()) > 0;
@@ -683,7 +683,7 @@ public final class GroundMovementSystem extends StandardMovementSystem {
         Unit unit = this.checkedUnit;
         Game attachedGame = requireAttached(this.game);
 
-        return unit != null && other != unit && other.isInGame() && requireAttached(this.layerRules).isColliding(unit.getType(), other.getType()) &&
+        return unit != null && other != unit && other.isInGame() && requireAttached(this.layerRules).isColliding(unit.findType(), other.findType()) &&
                attachedGame.getSystem(CollisionSystem.KEY).isBlocking(unit, other);
     }
 

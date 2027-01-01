@@ -472,7 +472,7 @@ final class EditorWorkspace extends EditorLayer {
                 float x = event.getX() - this.getX();
                 float y = event.getY() - this.getY();
 
-                if (event.getButton() == PointerButton.MIDDLE && this.mapArea.isAt(x, y)) {
+                if (event.findButton() == PointerButton.MIDDLE && this.mapArea.isAt(x, y)) {
                     this.panning = true;
                     this.panX    = event.getX();
                     this.panY    = event.getY();
@@ -491,7 +491,7 @@ final class EditorWorkspace extends EditorLayer {
                 }
             }
             case BUTTON_RELEASED -> {
-                if (this.panning && event.getButton() == PointerButton.MIDDLE) {
+                if (this.panning && event.findButton() == PointerButton.MIDDLE) {
                     this.panning = false;
 
                     return true;

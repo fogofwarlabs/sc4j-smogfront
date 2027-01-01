@@ -5,6 +5,7 @@ import org.fogofwarlabs.sc4j.engine.content.type.UnitType;
 import org.fogofwarlabs.sc4j.engine.economy.HarvestSystem;
 import org.fogofwarlabs.sc4j.engine.entity.Unit;
 import org.fogofwarlabs.sc4j.engine.math.IntegerMathUtils;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.state.StateHash;
 import org.fogofwarlabs.sc4j.engine.state.snapshot.StateSnapshotReader;
 import org.fogofwarlabs.sc4j.engine.state.snapshot.StateSnapshotWriter;
@@ -92,7 +93,7 @@ public final class ScoutPart implements ComputerPart {
         }
 
         if (!found || this.leg >= legs) {
-            world.order(scout, world.getContent().getOrders().getMove(), world.getArmy().getRallyX(), world.getArmy().getRallyY());
+            world.order(scout, world.getContent().getOrders().getType(StandardOrder.MOVE), world.getArmy().getRallyX(), world.getArmy().getRallyY());
             world.getMarks().set(scout, UnitMarks.NONE);
 
             this.finish(world);
@@ -100,7 +101,7 @@ public final class ScoutPart implements ComputerPart {
             return;
         }
 
-        OrderType move = world.getContent().getOrders().getMove();
+        OrderType move = world.getContent().getOrders().getType(StandardOrder.MOVE);
 
         if (!world.isHeading(scout, move, this.legX, this.legY, HEADING_SLACK)) {
             world.order(scout, move, this.legX, this.legY);
@@ -170,7 +171,7 @@ public final class ScoutPart implements ComputerPart {
         for (int index = 0; index < world.getSoldiers().size() && raider != null && scout == null; index++) {
             Unit unit = world.getSoldiers().get(index);
 
-            if (unit.getType() == raider && world.getMarks().get(unit) == UnitMarks.NONE) {
+            if (unit.findType() == raider && world.getMarks().get(unit) == UnitMarks.NONE) {
                 scout = unit;
             }
         }

@@ -223,8 +223,8 @@ final class CourseDriver implements TickInputs {
     private @Nullable Unit findUnit(@NotNull Game game, @NotNull Player player) {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getOwner() == player && unit.isInGame() && unit.getType() == this.unitType) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findOwner() == player && unit.isInGame() && unit.findType() == this.unitType) {
                 return unit;
             }
         }

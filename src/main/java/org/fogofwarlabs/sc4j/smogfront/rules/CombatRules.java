@@ -16,6 +16,7 @@ import org.fogofwarlabs.sc4j.engine.order.OrderBehavior;
 import org.fogofwarlabs.sc4j.engine.order.OrderContext;
 import org.fogofwarlabs.sc4j.engine.order.OrderRegistry;
 import org.fogofwarlabs.sc4j.engine.path.PathfindingSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.rules.StandardRulesetSettings;
 import org.fogofwarlabs.sc4j.engine.visibility.StandardVisibilitySystem;
@@ -144,7 +145,7 @@ public final class CombatRules {
      */
     private @NotNull SmogfrontCombatSystem createCombat() {
         return new SmogfrontCombatSystem(new StandardCombatSystem.Builder().setMinimumDamage(FixedPointUtils.ONE),
-                                         this.content.getOrders().getAttack());
+                                         this.content.getOrders().getType(StandardOrder.ATTACK));
     }
 
     /**
@@ -153,7 +154,8 @@ public final class CombatRules {
     private @NotNull TrafficSystem createTraffic() {
         StandardOrders orders = this.content.getOrders();
 
-        return new TrafficSystem(orders.getMove(), orders.getGather(), orders.getReturnResources());
+        return new TrafficSystem(orders.getType(StandardOrder.MOVE), orders.getType(StandardOrder.GATHER),
+                                 orders.getType(StandardOrder.RETURN_RESOURCES));
     }
 
     /**
@@ -234,9 +236,10 @@ public final class CombatRules {
         MotionModel motionModel = this.settings.getMotionModel();
         MarchBehavior march = new MarchBehavior();
 
-        behaviors.register(orders.getMove(), march);
-        behaviors.register(orders.getGuard(), new FacingBehavior(new SentryBehavior(combat, shots), combat, motionModel));
-        behaviors.register(orders.getAttackMove(), new FacingBehavior(new AdvanceBehavior(combat, shots, march), combat, motionModel));
+        behaviors.register(orders.getType(StandardOrder.MOVE), march);
+        behaviors.register(orders.getType(StandardOrder.GUARD), new FacingBehavior(new SentryBehavior(combat, shots), combat, motionModel));
+        behaviors.register(orders.getType(StandardOrder.ATTACK_MOVE),
+                           new FacingBehavior(new AdvanceBehavior(combat, shots, march), combat, motionModel));
     }
 
     /**
@@ -250,7 +253,7 @@ public final class CombatRules {
         SmogfrontCombatSystem combat = SmogfrontCombatSystem.of(game);
         MotionModel motionModel = this.settings.getMotionModel();
 
-        for (OrderType order : List.of(orders.getAttack(), orders.getHoldPosition())) {
+        for (OrderType order : List.of(orders.getType(StandardOrder.ATTACK), orders.getType(StandardOrder.HOLD_POSITION))) {
             behaviors.register(order, new FacingBehavior(behaviors.get(order), combat, motionModel));
         }
     }

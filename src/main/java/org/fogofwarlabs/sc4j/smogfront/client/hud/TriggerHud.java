@@ -297,7 +297,7 @@ public final class TriggerHud extends Widget implements PresentationListener<Tri
     }
 
     private void showMessage(@Nullable MapText text) {
-        MessageDisplay messages = this.hud.getMessageDisplay();
+        MessageDisplay messages = this.hud.findMessageDisplay();
 
         if (text != null && messages != null) {
             messages.addMessage(this.filler.fill(text));
@@ -311,7 +311,7 @@ public final class TriggerHud extends Widget implements PresentationListener<Tri
     }
 
     private void ping(int x, int y) {
-        MinimapDisplay minimap = this.hud.getMinimapDisplay();
+        MinimapDisplay minimap = this.hud.findMinimapDisplay();
 
         if (minimap != null) {
             minimap.addPing(x, y, MinimapPingKind.ALERT);
@@ -341,11 +341,11 @@ public final class TriggerHud extends Widget implements PresentationListener<Tri
         this.drawCountdown(canvas, theme, presentation.getCountdown(), x + this.getWidth() / 2, top);
         this.drawTransmission(canvas, theme, x + scale.of(TOP_GAP), top);
 
-        ResourceDisplay resources = this.hud.getResourceDisplay();
+        ResourceDisplay resources = this.hud.findResourceDisplay();
         float panelTop = Math.max(top, y + this.coveredTop - this.getY() + scale.of(BOX_GAP));
 
         if (resources != null) {
-            int rowCount = resources.getViewedPlayer() != null ? 1 : this.seats.size();
+            int rowCount = resources.findViewedPlayer() != null ? 1 : this.seats.size();
             Widget plate = resources.getWidget();
 
             panelTop = Math.max(panelTop, plate.getY() + plate.getHeight() * rowCount + scale.of(BOX_GAP));

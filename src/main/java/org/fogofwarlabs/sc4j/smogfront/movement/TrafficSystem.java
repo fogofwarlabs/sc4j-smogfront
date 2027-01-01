@@ -415,7 +415,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isStructure(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && requireAttached(this.unitTable).has(UnitProperties.TAGS, type, UnitTag.STRUCTURE);
     }
@@ -428,7 +428,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isHauling(@NotNull Unit unit) {
-        OrderType order = requireAttached(this.game).getSystem(OrderSystem.KEY).getOrderType(unit);
+        OrderType order = requireAttached(this.game).getSystem(OrderSystem.KEY).findOrderType(unit);
 
         return order != null && (order == this.gatherOrder || order == this.returnOrder);
     }
@@ -443,7 +443,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
      */
     public boolean isStanding(@NotNull Unit unit) {
         Game attachedGame = requireAttached(this.game);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null || !unit.isInGame() || !attachedGame.getUnitBounds().isPlaced(unit) ||
             !requireAttached(this.layerRules).hasCollision(type) || this.isStructure(unit) || this.isHauling(unit) || this.isRedirected(unit)) {
@@ -771,7 +771,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         int right = bounds.getRight(unit) + changeX;
         int bottom = bounds.getBottom(unit) + changeY;
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
             if (other == unit || !other.isInWorld() || motion.getCurrentSpeed(other) != 0 || requireAttached(this.onTrip).get(other.getIndex()) ||
                 !this.isInWay(unit, other)) {
                 continue;
@@ -808,8 +808,8 @@ public final class TrafficSystem implements GameSystem, TickPhase {
 
         this.found.ensureCapacity(pool.getCapacity());
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
             int index = unit.getIndex();
 
             if (type == null || !unit.isInGame()) {
@@ -828,7 +828,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
                        requireAttached(this.redirectCounts).get(index) < REDIRECT_LIMIT && !requireAttached(this.steps).get(index) &&
                        !this.isPassing(unit) && !this.isHauling(unit)) {
                 this.lookAhead(game, unit);
-            } else if ((tick + index) % STACK_INTERVAL == 0 && orders.getOrderType(unit) == table.get(UnitProperties.IDLE_ORDER, type) &&
+            } else if ((tick + index) % STACK_INTERVAL == 0 && orders.findOrderType(unit) == table.get(UnitProperties.IDLE_ORDER, type) &&
                        motion.getTopSpeed(unit) != 0 && this.isStanding(unit)) {
                 this.leaveStack(game, unit);
             }
@@ -847,7 +847,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         Unit unit = event.getUnit();
         Unit otherUnit = event.getOtherUnit();
 
-        if (!requireAttached(this.layerRules).isColliding(unit.getType(), otherUnit.getType())) {
+        if (!requireAttached(this.layerRules).isColliding(unit.findType(), otherUnit.findType())) {
             event.setBlocking(false);
 
             return;
@@ -870,7 +870,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
     private void clearGround(@NotNull Unit structure) {
         Game attachedGame = this.game;
 
-        if (attachedGame == null || !structure.isInGame() && structure.getType() == null || !this.isStructure(structure)) {
+        if (attachedGame == null || !structure.isInGame() && structure.findType() == null || !this.isStructure(structure)) {
             return;
         }
 
@@ -885,11 +885,11 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         int right = bounds.getRight(structure);
         int bottom = bounds.getBottom(structure);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
             if (unit == structure || type == null || !unit.isInWorld() || this.isStructure(unit) || motion.getTopSpeed(unit) == 0 ||
-                orders.getOrderType(unit) != table.get(UnitProperties.IDLE_ORDER, type)) {
+                orders.findOrderType(unit) != table.get(UnitProperties.IDLE_ORDER, type)) {
                 continue;
             }
 
@@ -1090,7 +1090,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
      */
     private boolean canStepAside(@NotNull Game game, @NotNull Unit unit, @NotNull Unit standing, int headX, int headY) {
         UnitBounds bounds = game.getUnitBounds();
-        UnitType type = standing.getType();
+        UnitType type = standing.findType();
         int index = unit.getIndex();
         int shiftX = requireAttached(this.placeX).get(index) - unit.getPositionX();
         int shiftY = requireAttached(this.placeY).get(index) - unit.getPositionY();
@@ -1100,12 +1100,12 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         boolean onPlace = bounds.getLeft(unit) + shiftX <= bounds.getRight(standing) && bounds.getRight(unit) + shiftX >= bounds.getLeft(standing) &&
                           bounds.getTop(unit) + shiftY <= bounds.getBottom(standing) && bounds.getBottom(unit) + shiftY >= bounds.getTop(standing);
 
-        if (type == null || !waypoint && !beyond && !onPlace || standing.getOwner() != unit.getOwner()) {
+        if (type == null || !waypoint && !beyond && !onPlace || standing.findOwner() != unit.findOwner()) {
             return false;
         }
 
         return game.getSystem(MovementSystem.KEY).requireMotionState().getTopSpeed(standing) != 0 &&
-               game.getSystem(OrderSystem.KEY).getOrderType(standing) == requireAttached(this.unitTable).get(UnitProperties.IDLE_ORDER, type);
+               game.getSystem(OrderSystem.KEY).findOrderType(standing) == requireAttached(this.unitTable).get(UnitProperties.IDLE_ORDER, type);
     }
 
     /**
@@ -1282,7 +1282,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         Game attachedGame = requireAttached(this.game);
 
         return unit != null && other != unit && (this.isStanding(other) || requireAttached(this.steps).get(other.getIndex())) &&
-               requireAttached(this.layerRules).isColliding(unit.getType(), other.getType()) && !this.isGroupMate(unit, other) &&
+               requireAttached(this.layerRules).isColliding(unit.findType(), other.findType()) && !this.isGroupMate(unit, other) &&
                attachedGame.getSystem(CollisionSystem.KEY).isBlocking(unit, other);
     }
 
@@ -1293,10 +1293,10 @@ public final class TrafficSystem implements GameSystem, TickPhase {
     private boolean isStackedOn(@NotNull Unit other) {
         Unit unit = this.searchedUnit;
         Game attachedGame = requireAttached(this.game);
-        UnitType type = other.getType();
+        UnitType type = other.findType();
 
         if (unit == null || other == unit || type == null || !this.isStanding(other) ||
-            !requireAttached(this.layerRules).isColliding(unit.getType(), type) ||
+            !requireAttached(this.layerRules).isColliding(unit.findType(), type) ||
             !attachedGame.getSystem(CollisionSystem.KEY).isBlocking(unit, other)) {
             return false;
         }
@@ -1305,7 +1305,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         int overlapX = Math.min(bounds.getRight(unit), bounds.getRight(other)) - Math.max(bounds.getLeft(unit), bounds.getLeft(other)) + 1;
         int overlapY = Math.min(bounds.getBottom(unit), bounds.getBottom(other)) - Math.max(bounds.getTop(unit), bounds.getTop(other)) + 1;
         OrderType idleOrder = requireAttached(this.unitTable).get(UnitProperties.IDLE_ORDER, type);
-        boolean otherIdle = attachedGame.getSystem(OrderSystem.KEY).getOrderType(other) == idleOrder;
+        boolean otherIdle = attachedGame.getSystem(OrderSystem.KEY).findOrderType(other) == idleOrder;
 
         return overlapX > STACK_TOLERANCE && overlapY > STACK_TOLERANCE && (!otherIdle || other.getIndex() < unit.getIndex());
     }
@@ -1336,7 +1336,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         Unit unit = this.searchedUnit;
         Game attachedGame = requireAttached(this.game);
 
-        return unit != null && other != unit && requireAttached(this.layerRules).isColliding(unit.getType(), other.getType()) &&
+        return unit != null && other != unit && requireAttached(this.layerRules).isColliding(unit.findType(), other.findType()) &&
                (this.isStructure(other) || this.isStanding(other) || requireAttached(this.steps).get(other.getIndex())) &&
                attachedGame.getSystem(CollisionSystem.KEY).isBlocking(unit, other);
     }
@@ -1349,7 +1349,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         int index = unit.getIndex();
         int otherIndex = other.getIndex();
 
-        return other.getOwner() == unit.getOwner() &&
+        return other.findOwner() == unit.findOwner() &&
                requireAttached(this.beginTicks).get(otherIndex) == requireAttached(this.beginTicks).get(index) &&
                requireAttached(this.goalX).get(otherIndex) == requireAttached(this.goalX).get(index) &&
                requireAttached(this.goalY).get(otherIndex) == requireAttached(this.goalY).get(index);
@@ -1405,7 +1405,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         long room = 0;
         int count = 0;
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
             if (this.isInGroup(unit, other, tick, x, y)) {
                 sumX += other.getPositionX();
                 sumY += other.getPositionY();
@@ -1424,7 +1424,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
         long middleY = sumY / count;
         long farthest = 1;
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
             if (this.isInGroup(unit, other, tick, x, y)) {
                 long distanceX = other.getPositionX() - middleX;
                 long distanceY = other.getPositionY() - middleY;
@@ -1451,7 +1451,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
     private boolean isInGroup(@NotNull Unit unit, @NotNull Unit other, int tick, int x, int y) {
         int index = other.getIndex();
 
-        return other.isInGame() && other.getOwner() == unit.getOwner() &&
+        return other.isInGame() && other.findOwner() == unit.findOwner() &&
                (requireAttached(this.pending).get(index) || requireAttached(this.onTrip).get(index)) &&
                requireAttached(this.beginTicks).get(index) == tick && requireAttached(this.goalX).get(index) == x &&
                requireAttached(this.goalY).get(index) == y;
@@ -1527,7 +1527,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
 
         this.claimCount = 0;
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
             if (other == unit || !other.isInWorld() || !this.isInWay(unit, other)) {
                 continue;
             }
@@ -1575,7 +1575,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
      * that gathers or carries.
      */
     private boolean isInWay(@NotNull Unit unit, @NotNull Unit other) {
-        return requireAttached(this.layerRules).isColliding(unit.getType(), other.getType()) && (this.isStructure(other) || !this.isHauling(other));
+        return requireAttached(this.layerRules).isColliding(unit.findType(), other.findType()) && (this.isStructure(other) || !this.isHauling(other));
     }
 
     /**
@@ -1610,7 +1610,7 @@ public final class TrafficSystem implements GameSystem, TickPhase {
      */
     private boolean isPassable(@NotNull Game game, @NotNull Unit unit, int left, int top, int right, int bottom) {
         GameTerrain terrain = game.findTerrain();
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (terrain == null || type == null || !requireAttached(this.layerRules).hasPathing(type)) {
             return true;

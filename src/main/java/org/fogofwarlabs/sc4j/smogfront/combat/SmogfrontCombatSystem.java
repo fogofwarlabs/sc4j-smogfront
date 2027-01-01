@@ -144,7 +144,7 @@ public final class SmogfrontCombatSystem extends StandardCombatSystem {
         OrderSystem unitOrders = requireAttached(this.orders);
 
         return this.isAcquirable(unit, targetUnit) ||
-               unitOrders.getOrderType(unit) == this.attackOrder && unitOrders.getOrderTargetUnit(unit) == targetUnit;
+               unitOrders.findOrderType(unit) == this.attackOrder && unitOrders.findOrderTargetUnit(unit) == targetUnit;
     }
 
     /**
@@ -156,7 +156,7 @@ public final class SmogfrontCombatSystem extends StandardCombatSystem {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isSeen(@NotNull Unit unit, @NotNull Unit targetUnit) {
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         return owner != null && requireAttached(this.visibility).isUnitVisible(owner, targetUnit);
     }
@@ -227,8 +227,8 @@ public final class SmogfrontCombatSystem extends StandardCombatSystem {
      */
     private @Nullable Unit findNearest(@NotNull Unit unit, @NotNull UnitFilter filter) {
         Game attachedGame = requireAttached(this.game);
-        UnitType type = unit.getType();
-        Player owner = unit.getOwner();
+        UnitType type = unit.findType();
+        Player owner = unit.findOwner();
 
         if (type == null || owner == null) {
             return null;
@@ -251,8 +251,8 @@ public final class SmogfrontCombatSystem extends StandardCombatSystem {
      * Checks whether the owner of a unit treats the owner of another unit as an enemy; a unit without owner is nobody's enemy.
      */
     private boolean isEnemy(@NotNull Unit unit, @NotNull Unit otherUnit) {
-        Player owner = unit.getOwner();
-        Player otherOwner = otherUnit.getOwner();
+        Player owner = unit.findOwner();
+        Player otherOwner = otherUnit.findOwner();
 
         return owner != null && otherOwner != null && requireAttached(this.game).getRelations().isEnemy(owner, otherOwner);
     }

@@ -38,7 +38,7 @@ public final class ViewerTriggerContext implements TriggerContext {
      * @return the player who looks at the game, or {@code null} for nobody
      */
     @Override
-    public @Nullable Player getCurrentPlayer() {
+    public @Nullable Player findCurrentPlayer() {
         return this.viewer;
     }
 }

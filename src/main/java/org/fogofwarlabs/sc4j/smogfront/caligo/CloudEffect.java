@@ -49,7 +49,7 @@ public final class CloudEffect implements AbilityEffect {
     @Override
     public void apply(@NotNull AbilityCast cast) {
         Game game = cast.getGame();
-        Player owner = cast.getCaster().getOwner();
+        Player owner = cast.getCaster().findOwner();
         UnitType type = game.getContent().getDefinition().getDefinition(cast.getAbility()).get(CaligoProperties.CLOUD);
 
         if (owner == null || type == null) {

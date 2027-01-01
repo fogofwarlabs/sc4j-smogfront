@@ -161,7 +161,7 @@ public final class MapPreview implements AutoCloseable {
         int count = 0;
 
         for (PreplacedUnit unit : map.getPreplacedUnits()) {
-            if (unit.getResourceKind() != null) {
+            if (unit.findResourceKind() != null) {
                 count++;
             }
         }
@@ -170,7 +170,7 @@ public final class MapPreview implements AutoCloseable {
         int index = 0;
 
         for (PreplacedUnit unit : map.getPreplacedUnits()) {
-            ResourceKind kind = unit.getResourceKind();
+            ResourceKind kind = unit.findResourceKind();
 
             if (kind != null) {
                 points[index++] = unit.getX();

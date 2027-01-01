@@ -192,8 +192,8 @@ public final class SmogConcealment implements GameSystem {
         IntColumn until = requireAttached(this.revealedUntil);
 
         Unit unit = event.getAttackerUnit();
-        Player owner = unit.getOwner();
-        Player targetOwner = event.getTargetUnit().getOwner();
+        Player owner = unit.findOwner();
+        Player targetOwner = event.getTargetUnit().findOwner();
         int index = unit.getIndex();
         int tick = attachedGame.getTick();
 
@@ -216,9 +216,9 @@ public final class SmogConcealment implements GameSystem {
      */
     private boolean isInSmog(@NotNull Unit unit) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
-        return type != null && unit.getOwner() != null && requireAttached(this.game).getUnitBounds().isPlaced(unit) &&
+        return type != null && unit.findOwner() != null && requireAttached(this.game).getUnitBounds().isPlaced(unit) &&
                table.get(UnitProperties.FACTION, type) != null && !AirProperties.isAirborne(table, type) &&
                !table.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE) &&
                requireAttached(this.smog).isSmog(unit.getPositionX(), unit.getPositionY());
@@ -230,7 +230,7 @@ public final class SmogConcealment implements GameSystem {
     private @NotNull PlayerSet findSeers(@NotNull Unit unit, @NotNull PlayerSet noPlayers) {
         Game attachedGame = requireAttached(this.game);
         IntColumn until = requireAttached(this.revealedUntil);
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
         int cloud = requireAttached(this.smog).findCloud(unit.getPositionX(), unit.getPositionY());
         int tick = attachedGame.getTick();
         PlayerSet seers = noPlayers;
@@ -245,7 +245,7 @@ public final class SmogConcealment implements GameSystem {
 
         for (int position = 0; position < this.observers.size(); position++) {
             Unit observer = this.observers.get(position);
-            Player observerOwner = observer.getOwner();
+            Player observerOwner = observer.findOwner();
 
             if (observerOwner != null && !seers.contains(observerOwner) && this.canSee(attachedGame, observer, unit, cloud)) {
                 PlayerSet recipients = attachedGame.getRelations().getVisionRecipients(observerOwner);
@@ -280,8 +280,8 @@ public final class SmogConcealment implements GameSystem {
     private boolean canSee(@NotNull Game game, @NotNull Unit observer, @NotNull Unit unit, int cloud) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
         SmogSystem field = requireAttached(this.smog);
-        UnitType observerType = observer.getType();
-        UnitType type = unit.getType();
+        UnitType observerType = observer.findType();
+        UnitType type = unit.findType();
         int x = observer.getPositionX();
         int y = observer.getPositionY();
 
@@ -309,7 +309,7 @@ public final class SmogConcealment implements GameSystem {
      * Checks whether a unit can see a unit of the searched owner in smog: it has another owner and is placed.
      */
     private boolean isObserver(@NotNull Unit unit) {
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         return owner != null && owner != this.searchedOwner && requireAttached(this.game).getUnitBounds().isPlaced(unit);
     }

@@ -10,6 +10,7 @@ import org.fogofwarlabs.sc4j.engine.entity.Unit;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
 import org.fogofwarlabs.sc4j.engine.player.Player;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitBounds;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitFilter;
@@ -90,10 +91,10 @@ final class TrafficScenarios {
 
         field.run(5);
 
-        ActionVerdict hold = holding ? field.order(row.get(0), orders.getHoldPosition(), OrderTarget.NONE) : ActionVerdict.ALLOWED;
+        ActionVerdict hold = holding ? field.order(row.get(0), orders.getType(StandardOrder.HOLD_POSITION), OrderTarget.NONE) : ActionVerdict.ALLOWED;
 
         if (holding) {
-            field.orderAll(row.subList(1, row.size()), orders.getHoldPosition(), OrderTarget.NONE);
+            field.orderAll(row.subList(1, row.size()), orders.getType(StandardOrder.HOLD_POSITION), OrderTarget.NONE);
         }
 
         field.run(5);
@@ -106,7 +107,7 @@ final class TrafficScenarios {
             startY[index] = row.get(index).getPositionY();
         }
 
-        field.order(mover, orders.getMove(), OrderTarget.ofPoint(ROW_TARGET_X, ROW_Y));
+        field.order(mover, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(ROW_TARGET_X, ROW_Y));
 
         int arrivedTick = -1;
         int overlapTicks = 0;
@@ -119,7 +120,7 @@ final class TrafficScenarios {
             int[] beforeY = new int[row.size()];
 
             for (int index = 0; index < row.size(); index++) {
-                before[index]  = orderSystem.getOrderType(row.get(index));
+                before[index]  = orderSystem.findOrderType(row.get(index));
                 beforeX[index] = row.get(index).getPositionX();
                 beforeY[index] = row.get(index).getPositionY();
             }
@@ -130,7 +131,7 @@ final class TrafficScenarios {
                 Unit unit = row.get(index);
                 boolean moved = unit.getPositionX() != beforeX[index] || unit.getPositionY() != beforeY[index];
                 boolean standing = this.isStandingOrder(field, unit, before[index]) &&
-                                   this.isStandingOrder(field, unit, orderSystem.getOrderType(unit));
+                                   this.isStandingOrder(field, unit, orderSystem.findOrderType(unit));
 
                 if (moved && standing) {
                     shovedTicks++;
@@ -145,7 +146,7 @@ final class TrafficScenarios {
 
             boolean near = field.getDistance(mover, ROW_TARGET_X, ROW_Y) <= ROW_STEP / 2;
 
-            if (arrivedTick < 0 && near && orderSystem.getOrderType(mover) != orders.getMove()) {
+            if (arrivedTick < 0 && near && orderSystem.findOrderType(mover) != orders.getType(StandardOrder.MOVE)) {
                 arrivedTick = tick;
             }
         }
@@ -168,10 +169,10 @@ final class TrafficScenarios {
      * Checks whether an order lets a unit stand: the idle order of its type or the hold order.
      */
     private boolean isStandingOrder(@NotNull ScenarioField field, @NotNull Unit unit, @Nullable OrderType order) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return order != null && type != null &&
-               (order == this.content.getOrders().getHoldPosition() ||
+               (order == this.content.getOrders().getType(StandardOrder.HOLD_POSITION) ||
                 order == field.getGame().getContent().getTable(UnitType.KIND).get(UnitProperties.IDLE_ORDER, type));
     }
 
@@ -192,8 +193,8 @@ final class TrafficScenarios {
         int[] targetY = {1100, 1700};
 
         field.run(5);
-        field.order(warden, orders.getMove(), OrderTarget.ofPoint(targetX[0], targetY[0]));
-        field.order(crawler, orders.getMove(), OrderTarget.ofPoint(targetX[1], targetY[1]));
+        field.order(warden, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(targetX[0], targetY[0]));
+        field.order(crawler, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(targetX[1], targetY[1]));
 
         int[] nearest = {Integer.MAX_VALUE, Integer.MAX_VALUE};
         int[] touching = new int[movers.size()];
@@ -245,10 +246,11 @@ final class TrafficScenarios {
         field.run(5);
 
         ActionVerdict first = field.build(worker, "habitat", 1150, 1150);
-        ActionVerdict second = field.order(worker, orders.getBuild(), OrderTarget.of(1300, 1150, null, habitat), true);
+        ActionVerdict second = field.order(worker, orders.getType(StandardOrder.BUILD), OrderTarget.of(1300, 1150, null, habitat), true);
         Unit husk = field.getGame().getSystem(HarvestSystem.KEY).findResourceContainer(this.content.getAlloy(), 1000, 1150, HUSK_RANGE,
                                                                                        UnitFilter.ANY);
-        ActionVerdict gather = husk != null ? field.order(worker, orders.getGather(), OrderTarget.ofUnit(husk), true) : ActionVerdict.UNSUPPORTED;
+        ActionVerdict gather = husk != null ? field.order(worker, orders.getType(StandardOrder.GATHER), OrderTarget.ofUnit(husk), true)
+                                            : ActionVerdict.UNSUPPORTED;
 
         lines.add("first habitat at 1150,1150: " + first + ", second at 1300,1150 queued: " + second + ", gather queued: " + gather +
                   ", alloy 1000 -> " + field.getAlloy(field.getSeren()));
@@ -270,7 +272,7 @@ final class TrafficScenarios {
             habitats.append(' ').append(unit.getPositionX()).append(',').append(unit.getPositionY()).append(" complete ").append(unit.isComplete());
         }
 
-        OrderType order = orderSystem.getOrderType(worker);
+        OrderType order = orderSystem.findOrderType(worker);
 
         lines.add("habitats" + habitats + " after " + ticks + " ticks; the tender's order is " + (order != null ? order.getId().getName() : "none") +
                   ", " + field.describe(worker) + ", alloy " + field.getAlloy(field.getSeren()));

@@ -134,10 +134,10 @@ public final class IdleWorkerButton extends Widget {
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
-            UnitType type = unitView.getType();
-            OrderType order = unitView.getOrderType();
+            UnitType type = unitView.findType();
+            OrderType order = unitView.findOrderType();
 
-            if (player != null && type != null && unitView.getOwner() == player && unit.isComplete() && unitView.isPlaced() &&
+            if (player != null && type != null && unitView.findOwner() == player && unit.isComplete() && unitView.isPlaced() &&
                 this.unitTypes.has(UnitProperties.TAGS, type, UnitTag.WORKER) &&
                 (order == null || order == this.unitTypes.get(UnitProperties.IDLE_ORDER, type))) {
                 this.idle.add(unit);
@@ -193,8 +193,8 @@ public final class IdleWorkerButton extends Widget {
     @Override
     protected void drawWidget(@NotNull Canvas canvas, @NotNull Theme theme, float x, float y) {
         UnitView first = this.view.getUnitView(this.idle.getFirst());
-        UnitType type = first.getType();
-        Player owner = first.getOwner();
+        UnitType type = first.findType();
+        Player owner = first.findOwner();
         Icon icon = type != null ? theme.get(HudStyles.ICONS).find(HudIcons.UNIT, type) : null;
         float inset = theme.getSize(Button.ICON_INSET);
 

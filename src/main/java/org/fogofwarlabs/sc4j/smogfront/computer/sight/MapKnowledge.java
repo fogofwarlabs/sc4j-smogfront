@@ -114,8 +114,8 @@ public final class MapKnowledge {
 
         this.bound = true;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
             if (type == null) {
                 continue;

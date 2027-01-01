@@ -73,7 +73,7 @@ public final class SmogfrontComputerController implements ComputerController, St
      */
     public SmogfrontComputerController(@NotNull SmogfrontContent content, @NotNull Game game, @NotNull Player player) {
         PlayerSlot slot = game.findSlot(player);
-        Faction faction = slot != null ? slot.getFaction() : null;
+        Faction faction = slot != null ? slot.findFaction() : null;
 
         if (slot == null || faction == null) {
             throw Exceptions.newIllegalArgumentException("The computer player {0} has no slot with a faction.", player);

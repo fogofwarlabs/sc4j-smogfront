@@ -75,7 +75,7 @@ public final class DeviceStatus {
      */
     public @Nullable String describe(@NotNull Unit unit) {
         DeviceSystem devices = this.game.getSystem(DeviceSystem.KEY);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null) {
             return null;
@@ -119,8 +119,8 @@ public final class DeviceStatus {
      * for a building that stands on the device.
      */
     private @NotNull String describeHolder(@Nullable Unit holder) {
-        UnitType holderType = holder != null ? holder.getType() : null;
-        Player owner = holder != null ? holder.getOwner() : null;
+        UnitType holderType = holder != null ? holder.findType() : null;
+        Player owner = holder != null ? holder.findOwner() : null;
         Player person = this.view.findViewedPlayer();
 
         if (holderType == null || owner == null || this.unitTypes.get(DeviceProperties.CAPTURE, holderType) == null) {
@@ -156,7 +156,7 @@ public final class DeviceStatus {
             return;
         }
 
-        UnitType type = selection.getFirst().getType();
+        UnitType type = selection.getFirst().findType();
         String line = this.describe(selection.getFirst());
 
         if (type != null && line != null) {

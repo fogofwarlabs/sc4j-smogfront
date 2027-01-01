@@ -116,7 +116,7 @@ public final class TriggerTypeRegistry {
         }
     }
 
-    private static @NotNull PlayerSelector readForce(@NotNull JsonTriggerFields fields) throws IOException {
+    private static @NotNull PlayerSelector readForce(@NotNull JsonTriggerFieldReader fields) throws IOException {
         int number = fields.getInt(FORCE, 0);
         CustomMapData data = fields.findMapData(CustomMapData.KEY);
 

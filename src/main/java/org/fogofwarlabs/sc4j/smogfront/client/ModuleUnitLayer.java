@@ -356,7 +356,7 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
      * @return {@code true} if the player remembers the unit, {@code false} otherwise
      */
     public boolean isRemembered(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null || this.game.getSystem(DeviceSystem.KEY).isCapped(unit)) {
             return false;
@@ -433,9 +433,9 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
-            Player owner = unitView.getOwner();
-            UnitType type = unitView.getType();
-            VisualType visual = unitView.getVisualType();
+            Player owner = unitView.findOwner();
+            UnitType type = unitView.findType();
+            VisualType visual = unitView.findVisualType();
 
             if (owner == null || type == null || visual == null || !this.isShown(unit, unitView, devices, wrecks, air)) {
                 continue;
@@ -443,7 +443,7 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
 
             this.tint = fadeColor(this.fades.getShare(unit));
 
-            VisualSprite sprite = this.sprites.findSprite(visual, unitView.getAnimationKind());
+            VisualSprite sprite = this.sprites.findSprite(visual, unitView.findAnimationKind());
             Direction screenDirection = projection.toScreenDirection(unitView.getHeading());
             int x = unitView.getX();
             int y = air ? unitView.getY() - this.findHover(unit, type) : unitView.getY();
@@ -506,11 +506,11 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
-            UnitType type = unitView.getType();
-            VisualType visual = unitView.getVisualType();
-            VisualSprite sprite = visual != null ? this.sprites.findSprite(visual, unitView.getAnimationKind()) : null;
+            UnitType type = unitView.findType();
+            VisualType visual = unitView.findVisualType();
+            VisualSprite sprite = visual != null ? this.sprites.findSprite(visual, unitView.findAnimationKind()) : null;
 
-            if (type == null || sprite == null || unitView.getOwner() == null || !this.isShown(unit, unitView, devices, false, true)) {
+            if (type == null || sprite == null || unitView.findOwner() == null || !this.isShown(unit, unitView, devices, false, true)) {
                 continue;
             }
 
@@ -531,7 +531,7 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
      * an air unit or not as the pass draws them.
      */
     private boolean isShown(@NotNull Unit unit, @NotNull UnitView unitView, @NotNull DeviceSystem devices, boolean wrecks, boolean air) {
-        UnitType type = unitView.getType();
+        UnitType type = unitView.findType();
 
         return type != null && unitView.isPlaced() && this.game.getSystem(WreckSystem.KEY).isWreck(unit) == wrecks &&
                AirProperties.isAirborne(this.unitTypes, type) == air && this.fades.getShare(unit) > 0 && !devices.isCapped(unit);
@@ -601,9 +601,9 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
         for (int index = 0; index < sightings.size(); index++) {
             Sighting sighting = sightings.get(index);
             Unit unit = sighting.findUnit();
-            Player owner = sighting.getOwner();
-            VisualType visual = sighting.getVisualType();
-            VisualSprite sprite = visual != null ? this.sprites.findSprite(visual, sighting.getAnimationKind()) : null;
+            Player owner = sighting.findOwner();
+            VisualType visual = sighting.findVisualType();
+            VisualSprite sprite = visual != null ? this.sprites.findSprite(visual, sighting.findAnimationKind()) : null;
 
             if (unit != null && this.view.isUnitVisible(player, unit)) {
                 this.sightingLooks.remove(sighting);
@@ -656,7 +656,7 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
      * ({@link WalkCycles}) while it walks, else the frame its animation shows.
      */
     private int selectFrame(@NotNull Unit unit, @NotNull UnitView unitView, @NotNull VisualSprite sprite) {
-        VisualType visual = unitView.getVisualType();
+        VisualType visual = unitView.findVisualType();
 
         if (this.game.getSystem(WreckSystem.KEY).isWreck(unit)) {
             return sprite.getColumnCount() - 1;
@@ -781,7 +781,7 @@ public final class ModuleUnitLayer implements WorldLayer, PlacementGhost {
     @Override
     public void drawGhost(@NotNull ViewTransform viewport, @NotNull UnitType type, int x, int y, int color) {
         VisualSprite sprite = this.sprites.findUnitSprite(type);
-        Player owner = this.view.getLocalPlayer();
+        Player owner = this.view.findLocalPlayer();
         List<Player> players = this.view.getPlayers();
 
         if (sprite == null) {

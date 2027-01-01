@@ -55,7 +55,7 @@ public final class ConstructionFrames {
      */
     public int selectFrame(@NotNull Unit unit, @NotNull VisualType visual, float progress, int frame) {
         VisualState visuals = this.game.getSystem(AnimationSystem.KEY).findVisuals(Unit.KIND);
-        AnimationKind kind = visuals != null ? visuals.getAnimationKind(unit) : null;
+        AnimationKind kind = visuals != null ? visuals.findAnimationKind(unit) : null;
         ClipTimeline pass = kind != null ? this.findPass(visual, kind) : null;
 
         if (pass == null) {

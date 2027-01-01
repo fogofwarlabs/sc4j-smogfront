@@ -218,7 +218,7 @@ public final class FieldCensus {
             for (int vehicle = 0; vehicle < world.getVehicles().size(); vehicle++) {
                 Unit hall = world.getVehicles().get(vehicle);
 
-                taken |= orders.getOrderType(hall) == world.getContent().getDeployAtOrder() &&
+                taken |= orders.findOrderType(hall) == world.getContent().getDeployAtOrder() &&
                          IntegerMathUtils.isWithinDistance(orders.getOrderTargetX(hall), orders.getOrderTargetY(hall),
                                                            field.getX(), field.getY(), HOLD_REACH);
             }
@@ -283,7 +283,7 @@ public final class FieldCensus {
 
         for (int index = 0; index < world.getWorkers().size(); index++) {
             Unit worker = world.getWorkers().get(index);
-            Unit target = harvest.getGatherTarget(worker);
+            Unit target = harvest.findGatherTarget(worker);
             int field = target != null ? this.findField(target.getPositionX(), target.getPositionY(), HOLD_REACH)
                                        : this.findField(worker.getPositionX(), worker.getPositionY(), HOLD_REACH);
 

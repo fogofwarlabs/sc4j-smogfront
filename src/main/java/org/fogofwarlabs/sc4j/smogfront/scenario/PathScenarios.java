@@ -18,6 +18,7 @@ import org.fogofwarlabs.sc4j.engine.movement.MovementSystem;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
 import org.fogofwarlabs.sc4j.engine.production.TransformationSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.spatial.SpatialIndex;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitBounds;
@@ -333,7 +334,7 @@ final class PathScenarios {
                 this.walked[index] += Math.sqrt((double) (stepX * stepX + stepY * stepY));
 
                 if (this.order != null && this.doneTicks[index] < 0) {
-                    if (orders.getOrderType(unit) == this.order) {
+                    if (orders.findOrderType(unit) == this.order) {
                         this.placeX[index] = orders.getOrderTargetX(unit);
                         this.placeY[index] = orders.getOrderTargetY(unit);
                     } else {
@@ -444,7 +445,7 @@ final class PathScenarios {
 
             this.type       = type;
             this.unit       = field.spawn(field.getFaber(), type + "-packed", x, y);
-            this.packedType = Objects.requireNonNull(this.unit.getType());
+            this.packedType = Objects.requireNonNull(this.unit.findType());
 
             if (sites.findFreeSite(this.unit, this.packedType, x, y, site).isAllowed()) {
                 sites.findUnitPosition(field.getType(type), site.getX(), site.getY(), position);
@@ -497,7 +498,7 @@ final class PathScenarios {
                 this.packTick     = tick;
                 field.order(this.unit, field.getOrder("pack"), OrderTarget.NONE);
             } else if (this.packTick != NOT_YET && this.packedTick == NOT_YET && tick > this.packTick && !transforming &&
-                       this.unit.getType() == this.packedType) {
+                       this.unit.findType() == this.packedType) {
                 this.packedTick    = tick;
                 this.packedHeading = motion.getHeading(this.unit).getStep();
             }
@@ -639,7 +640,7 @@ final class PathScenarios {
         List<Unit> tenders = field.spawnBlock(field.getSeren(), "tender", count, MINING_ROW, MINING_X, MINING_Y, MINING_STEP);
 
         field.run(1);
-        field.orderAll(tenders, orders.getGather(), OrderTarget.ofUnit(husk));
+        field.orderAll(tenders, orders.getType(StandardOrder.GATHER), OrderTarget.ofUnit(husk));
 
         int startAlloy = economy.getAmount(field.getSeren(), this.content.getAlloy());
         Watch watch = new Watch(field, tenders, null);
@@ -651,7 +652,8 @@ final class PathScenarios {
 
         lines.add(count + " tenders at one husk for 2 minutes: alloy " + (economy.getAmount(field.getSeren(), this.content.getAlloy()) - startAlloy) +
                   ", stuck stretches " + watch.getStuckStretches() + ", longest without progress " + watch.getLongest() +
-                  " ticks, wall contacts " + watch.getWallContacts() + ", idle at the end " + field.countOrder(tenders, orders.getIdle()));
+                  " ticks, wall contacts " + watch.getWallContacts() + ", idle at the end " +
+                  field.countOrder(tenders, orders.getType(StandardOrder.IDLE)));
     }
 
     /**
@@ -669,12 +671,12 @@ final class PathScenarios {
         field.run(1);
 
         for (int index = 0; index < AIR_COUNT; index++) {
-            field.order(swifts.get(index), orders.getMove(), OrderTarget.ofPoint(AIR_TARGET, AIR_TARGET));
+            field.order(swifts.get(index), orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(AIR_TARGET, AIR_TARGET));
             field.run(AIR_ORDER_GAP);
         }
 
         lines.add(AIR_COUNT + " swifts one after the other to one point: " + this.watchAir(field, swifts, AIR_TARGET, AIR_TARGET));
-        field.orderAll(swifts, orders.getMove(), OrderTarget.ofPoint(AIR_SECOND_X, AIR_TARGET));
+        field.orderAll(swifts, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(AIR_SECOND_X, AIR_TARGET));
         lines.add(AIR_COUNT + " swifts together to another point: " + this.watchAir(field, swifts, AIR_SECOND_X, AIR_TARGET));
     }
 
@@ -702,11 +704,11 @@ final class PathScenarios {
 
         all.addAll(south);
         field.run(SETTLE_TICKS);
-        field.orderAll(north, orders.getMove(), OrderTarget.ofPoint(MECH_TARGET_X, REPLAN_NORTH_Y));
-        field.orderAll(south, orders.getMove(), OrderTarget.ofPoint(MECH_TARGET_X, REPLAN_SOUTH_Y));
+        field.orderAll(north, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(MECH_TARGET_X, REPLAN_NORTH_Y));
+        field.orderAll(south, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(MECH_TARGET_X, REPLAN_SOUTH_Y));
 
-        Watch northWatch = new Watch(field, north, orders.getMove());
-        Watch southWatch = new Watch(field, south, orders.getMove());
+        Watch northWatch = new Watch(field, north, orders.getType(StandardOrder.MOVE));
+        Watch southWatch = new Watch(field, south, orders.getType(StandardOrder.MOVE));
         int wallX = WALL_COLUMN * CELL + CELL / HALF;
         int[] crossings = new int[all.size()];
         int doneTick = -1;
@@ -732,7 +734,7 @@ final class PathScenarios {
                 }
             }
 
-            if (field.countOrder(all, orders.getMove()) == 0) {
+            if (field.countOrder(all, orders.getType(StandardOrder.MOVE)) == 0) {
                 doneTick = tick;
 
                 break;
@@ -811,8 +813,8 @@ final class PathScenarios {
         UnitType stackType = field.getType("stack");
         EntityPool<Unit> pool = field.getGame().getPool(Unit.KIND);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.isInWorld() && unit.getType() == stackType) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.isInWorld() && unit.findType() == stackType) {
                 return unit;
             }
         }
@@ -873,7 +875,7 @@ final class PathScenarios {
             field.run(1);
 
             boolean moved = false;
-            boolean arrived = field.countOrder(swifts, orders.getMove()) == 0;
+            boolean arrived = field.countOrder(swifts, orders.getType(StandardOrder.MOVE)) == 0;
 
             for (int index = 0; index < swifts.size(); index++) {
                 Unit swift = swifts.get(index);
@@ -912,16 +914,16 @@ final class PathScenarios {
         OrderSystem orderSystem = field.getGame().getSystem(OrderSystem.KEY);
 
         field.run(SETTLE_TICKS);
-        field.orderAll(units, orders.getMove(), OrderTarget.ofPoint(targetX, targetY));
+        field.orderAll(units, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(targetX, targetY));
 
-        Watch watch = new Watch(field, units, orders.getMove());
+        Watch watch = new Watch(field, units, orders.getType(StandardOrder.MOVE));
         int doneTick = -1;
 
         for (int tick = 1; tick <= limit; tick++) {
             field.run(1);
             watch.observe();
 
-            if (field.countOrder(units, orders.getMove()) == 0) {
+            if (field.countOrder(units, orders.getType(StandardOrder.MOVE)) == 0) {
                 doneTick = tick;
 
                 break;
@@ -945,7 +947,7 @@ final class PathScenarios {
                   units.size() + ", still on the move " + (units.size() - watch.getDoneCount()) + ", stuck stretches " + watch.getStuckStretches() +
                   ", longest without progress " + watch.getLongest() + " ticks, walked " + watch.getWalkedPercent() +
                   "% of the straight line, wall contacts " + watch.getWallContacts() + ", overlapping pairs at the end " +
-                  field.countOverlaps(units, 0) + ", orders " + orderSystem.getOrderType(units.get(0)).getId().getName());
+                  field.countOverlaps(units, 0) + ", orders " + orderSystem.findOrderType(units.get(0)).getId().getName());
     }
 
     private int countBlocked(@NotNull ScenarioField field, int left, int top, int right, int bottom) {

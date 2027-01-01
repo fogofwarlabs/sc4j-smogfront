@@ -36,7 +36,7 @@ public final class SeizeDeviceEffect implements AbilityEffect {
     @Override
     public @NotNull ActionVerdict check(@NotNull AbilityCast cast) {
         DeviceSystem devices = cast.getGame().getSystem(DeviceSystem.KEY);
-        Unit target = cast.getTarget().getUnit();
+        Unit target = cast.getTarget().findUnit();
 
         if (devices.findDevice(cast.getCaster()) != null) {
             return ActionVerdict.BUSY;
@@ -56,7 +56,7 @@ public final class SeizeDeviceEffect implements AbilityEffect {
      */
     @Override
     public void apply(@NotNull AbilityCast cast) {
-        Unit target = cast.getTarget().getUnit();
+        Unit target = cast.getTarget().findUnit();
 
         if (target != null) {
             cast.getGame().getSystem(DeviceSystem.KEY).seize(cast.getCaster(), target, AbilityProperties.getValue(cast, AbilityProperties.DURATION));

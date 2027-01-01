@@ -58,8 +58,8 @@ public final class SelectUnitsAction implements TriggerAction {
         WorldRegion area = this.units.findCurrentRegion(context);
         Map<Player, List<Unit>> found = new LinkedHashMap<>();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            Player owner = unit.getOwner();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            Player owner = unit.findOwner();
 
             if (owner != null && unit.isInGame() && this.units.matches(context, table, area, unit)) {
                 found.computeIfAbsent(owner, player -> new ArrayList<>()).add(unit);

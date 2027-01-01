@@ -21,6 +21,7 @@ import org.fogofwarlabs.sc4j.engine.production.ConstructionSystem;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
 import org.fogofwarlabs.sc4j.engine.production.ResearchSystem;
 import org.fogofwarlabs.sc4j.engine.production.TransformationSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitFilter;
 import org.fogofwarlabs.sc4j.engine.visibility.VisibilitySystem;
@@ -199,11 +200,12 @@ final class WorkScenarios {
             return;
         }
 
-        Player owner = ramWreck.getOwner();
+        Player owner = ramWreck.findOwner();
         Unit warden = field.spawn(field.getSeren(), "warden", bulwarkWreck.getPositionX() - 200, bulwarkWreck.getPositionY());
         int nearest = Integer.MAX_VALUE;
 
-        field.order(warden, this.content.getOrders().getMove(), OrderTarget.ofPoint(bulwarkWreck.getPositionX() + 200, SEREN_WRECK_Y));
+        field.order(warden, this.content.getOrders().getType(StandardOrder.MOVE),
+                    OrderTarget.ofPoint(bulwarkWreck.getPositionX() + 200, SEREN_WRECK_Y));
 
         for (int tick = 0; tick < 300; tick++) {
             field.run(1);
@@ -256,7 +258,7 @@ final class WorkScenarios {
             return;
         }
 
-        Unit idleTarget = harvest.getGatherTarget(gleaner);
+        Unit idleTarget = harvest.findGatherTarget(gleaner);
 
         lines.add("two ram wrecks with " + harvest.getResourceAmount(firstWreck) + " and " + harvest.getResourceAmount(secondWreck) +
                   " alloy; a gleaner 127 from the first for 200 ticks: " + field.describe(gleaner) + ", gathers from " +
@@ -267,7 +269,7 @@ final class WorkScenarios {
         int gleanerX = gleaner.getPositionX();
         int gleanerY = gleaner.getPositionY();
 
-        lines.add("gather order on the first wreck: " + field.order(gleaner, orders.getGather(), OrderTarget.ofUnit(firstWreck)));
+        lines.add("gather order on the first wreck: " + field.order(gleaner, orders.getType(StandardOrder.GATHER), OrderTarget.ofUnit(firstWreck)));
         this.runUntil(field, () -> harvest.getCarriedAmount(gleaner) > 0, ACTION_LIMIT);
         lines.add("it came from " + gleanerX + "," + gleanerY + " and took its first load of " + harvest.getCarriedAmount(gleaner) + " at " +
                   (gleaner.getPositionX() - FABER_X) + "," + (gleaner.getPositionY() - FABER_Y) + " from the middle of the wreck (box 46 x 44) " +
@@ -277,14 +279,14 @@ final class WorkScenarios {
                   " and " + harvest.getCarriedAmount(gleaner) + " carried");
         field.run(60);
 
-        Unit nextTarget = harvest.getGatherTarget(gleaner);
+        Unit nextTarget = harvest.findGatherTarget(gleaner);
 
         lines.add("the gleaner goes on with " +
                   (nextTarget == secondWreck ? "the second wreck" : nextTarget != null ? this.getName(nextTarget) : "nothing"));
         this.runUntil(field, () -> !secondWreck.isInGame(), SALVAGE_LIMIT);
         field.run(400);
 
-        Unit lastTarget = harvest.getGatherTarget(gleaner);
+        Unit lastTarget = harvest.findGatherTarget(gleaner);
 
         lines.add("second wreck gone in tick " + field.getTick() + " less 400; alloy " + alloy + " -> " + field.getAlloy(field.getFaber()) +
                   "; 400 ticks later the gleaner gathers from " + (lastTarget != null ? this.getName(lastTarget) : "nothing") +
@@ -306,11 +308,11 @@ final class WorkScenarios {
             return;
         }
 
-        ActionVerdict verdict = field.order(tender, orders.getGather(), OrderTarget.ofUnit(bulwarkWreck));
+        ActionVerdict verdict = field.order(tender, orders.getType(StandardOrder.GATHER), OrderTarget.ofUnit(bulwarkWreck));
 
         field.run(200);
 
-        Unit tenderTarget = harvest.getGatherTarget(tender);
+        Unit tenderTarget = harvest.findGatherTarget(tender);
 
         lines.add("a tender with a gather order on a bulwark wreck: " + verdict + ", can salvage " + workers.canSalvage(tender) + ", gathers from " +
                   (tenderTarget != null ? this.getName(tenderTarget) : "nothing") + "; the wreck still holds " +
@@ -351,7 +353,7 @@ final class WorkScenarios {
         lines.add("ram wreck with " + full + " alloy, smelter " + field.getDistance(smelter, wreck.getPositionX(), wreck.getPositionY()) +
                   " away, crawler " + field.getDistance(crawler, wreck.getPositionX(), wreck.getPositionY()) +
                   " away; the drop-off of the gleaner is the " + (dropOff != null ? this.getName(dropOff) : "none"));
-        field.order(gleaner, orders.getGather(), OrderTarget.ofUnit(wreck));
+        field.order(gleaner, orders.getType(StandardOrder.GATHER), OrderTarget.ofUnit(wreck));
         this.runUntil(field, () -> harvest.getCarriedAmount(gleaner) > 0, ACTION_LIMIT);
         this.runUntil(field, () -> harvest.getCarriedAmount(gleaner) == 0, ACTION_LIMIT);
         lines.add("first load of 8 brought in tick " + field.getTick() + ": alloy " + alloy + " -> " + field.getAlloy(field.getFaber()));
@@ -375,7 +377,7 @@ final class WorkScenarios {
         int before = field.getAlloy(field.getFaber());
         int huskBefore = harvest.getResourceAmount(husk);
 
-        field.order(second, orders.getGather(), OrderTarget.ofUnit(husk));
+        field.order(second, orders.getType(StandardOrder.GATHER), OrderTarget.ofUnit(husk));
         field.run(1200);
         lines.add("a gleaner between a husk and a smelter " + field.getDistance(farSmelter, HUSK_X, HUSK_Y) + " from it for 1200 ticks: husk " +
                   huskBefore + " -> " + harvest.getResourceAmount(husk) + ", alloy " + before + " -> " + field.getAlloy(field.getFaber()) +
@@ -446,7 +448,8 @@ final class WorkScenarios {
                   (field.getTick() - arrivedTick) + " ticks after the first hit points (build time 400), alloy 1000 -> " +
                   field.getAlloy(field.getSeren()));
 
-        field.order(helper, this.content.getOrders().getMove(), OrderTarget.ofPoint(tender.getPositionX(), tender.getPositionY() + 30));
+        field.order(helper, this.content.getOrders().getType(StandardOrder.MOVE),
+                    OrderTarget.ofPoint(tender.getPositionX(), tender.getPositionY() + 30));
         field.run(100);
         this.halve(combat, habitat);
         field.setAlloy(field.getSeren(), START_AMOUNT);
@@ -595,7 +598,7 @@ final class WorkScenarios {
         OrderType fitRepairArm = this.findOrder("fit-repair-arm");
         OrderTarget none = OrderTarget.ofPoint(jack.getPositionX(), jack.getPositionY());
 
-        field.order(jack, orders.getAttack(), OrderTarget.ofUnit(habitat));
+        field.order(jack, orders.getType(StandardOrder.ATTACK), OrderTarget.ofUnit(habitat));
         this.runUntil(field, () -> combat.getHitPoints(habitat) < combat.getMaximumHitPoints(habitat), 300);
 
         int hitPoints = this.getHitPoints(combat, habitat);
@@ -621,7 +624,7 @@ final class WorkScenarios {
 
         lines.add("cutter " + field.getDistance(jack, workshop.getPositionX(), workshop.getPositionY()) + " from the middle of the workshop: " +
                   ModeUtils.checkOrder(game, jack, fitCutter));
-        field.order(jack, orders.getMove(), OrderTarget.ofPoint(MIDDLE_X, MIDDLE_Y + 260));
+        field.order(jack, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(MIDDLE_X, MIDDLE_Y + 260));
         field.runUntilRest(List.of(jack), REST_TICKS, ACTION_LIMIT);
         field.setAlloy(faber, 20);
         lines.add(field.getDistance(jack, workshop.getPositionX(), workshop.getPositionY()) + " from its middle with 20 alloy: " +
@@ -631,7 +634,7 @@ final class WorkScenarios {
         lines.add("with 1000 alloy: " + ModeUtils.checkOrder(game, jack, fitCutter) + ", order " + field.order(jack, fitCutter, none));
         field.run(2);
 
-        ActionVerdict moved = field.order(jack, orders.getMove(), OrderTarget.ofPoint(MIDDLE_X + 300, MIDDLE_Y + 260));
+        ActionVerdict moved = field.order(jack, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(MIDDLE_X + 300, MIDDLE_Y + 260));
         int x = jack.getPositionX();
 
         field.run(60);
@@ -643,7 +646,7 @@ final class WorkScenarios {
         Unit target = field.spawn(field.getSeren(), "habitat", MIDDLE_X - 240, MIDDLE_Y + 260);
 
         field.run(2);
-        field.order(jack, orders.getAttack(), OrderTarget.ofUnit(target));
+        field.order(jack, orders.getType(StandardOrder.ATTACK), OrderTarget.ofUnit(target));
         this.runUntil(field, () -> combat.getHitPoints(target) < combat.getMaximumHitPoints(target), ACTION_LIMIT);
 
         int cutterStart = this.getHitPoints(combat, target);
@@ -652,7 +655,7 @@ final class WorkScenarios {
         lines.add("cutter on a habitat for 240 ticks after the first hit: " + (cutterStart - this.getHitPoints(combat, target)) +
                   " hit points, from " + field.getDistance(jack, target.getPositionX(), target.getPositionY()) + " from its middle (box 47)");
 
-        field.order(jack, orders.getMove(), OrderTarget.ofPoint(MIDDLE_X, MIDDLE_Y + 260));
+        field.order(jack, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(MIDDLE_X, MIDDLE_Y + 260));
         field.runUntilRest(List.of(jack), REST_TICKS, ACTION_LIMIT);
         tick = field.getTick();
         field.order(jack, fitSensor, none);
@@ -661,7 +664,7 @@ final class WorkScenarios {
 
         Unit plain = field.spawn(faber, "jack", STACK_X - 60, STACK_Y - 200);
 
-        field.order(jack, orders.getMove(), OrderTarget.ofPoint(STACK_X + 60, STACK_Y - 200));
+        field.order(jack, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(STACK_X + 60, STACK_Y - 200));
         field.runUntilRest(List.of(jack), REST_TICKS, 3000);
         field.run(40);
         lines.add("sensor: " + this.getName(jack) + " can attack " + combat.canAttack(jack, target) + "; 208 from a stack in its smog: sight " +
@@ -678,7 +681,7 @@ final class WorkScenarios {
         this.runUntil(field, () -> this.getName(hauler).equals("hauler-repair"), ACTION_LIMIT);
         lines.add("the hauler is a " + this.getName(hauler) + " after " + (field.getTick() - tick) + " ticks, alloy 1000 -> " +
                   field.getAlloy(faber) + ", can attack " + combat.canAttack(hauler, target));
-        field.order(hauler, orders.getMove(), OrderTarget.ofPoint(STACK_X + 60, STACK_Y - 290));
+        field.order(hauler, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(STACK_X + 60, STACK_Y - 290));
         field.runUntilRest(List.of(hauler), REST_TICKS, 3000);
         lines.add("far from the workshop, next to the hauler with the repair arm: the sensor jack to the autocannon " +
                   ModeUtils.checkOrder(game, jack, fitAutocannon) + ", a jack 400 away to the cutter " +
@@ -804,7 +807,7 @@ final class WorkScenarios {
     private void runModeRules(@NotNull ScenarioField field, @NotNull List<@NotNull String> lines) {
         TransformationSystem transformations = field.getGame().getSystem(TransformationSystem.KEY);
         OrderSystem orderSystem = field.getGame().getSystem(OrderSystem.KEY);
-        OrderType move = this.content.getOrders().getMove();
+        OrderType move = this.content.getOrders().getType(StandardOrder.MOVE);
         Player seren = field.getSeren();
         Player faber = field.getFaber();
         Unit dome = field.findUnits(seren, "dome").get(0);
@@ -854,7 +857,7 @@ final class WorkScenarios {
                   transformations.cancelTransformation(bulwark));
         field.run(20);
         lines.add("20 ticks after the cancel: " + this.getName(bulwark) + ", switching " + transformations.isTransforming(bulwark) + ", moves " +
-                  (orderSystem.getOrderType(bulwark) == move));
+                  (orderSystem.findOrderType(bulwark) == move));
     }
 
     /**
@@ -931,10 +934,10 @@ final class WorkScenarios {
      */
     private @NotNull String runSwitch(@NotNull ScenarioField field, @NotNull Unit unit, @NotNull String order) {
         CombatSystem combat = field.getGame().getSystem(CombatSystem.KEY);
-        UnitType before = unit.getType();
+        UnitType before = unit.findType();
         String health = this.describeHealth(combat, unit);
         ActionVerdict verdict = field.order(unit, field.getOrder(order), OrderTarget.NONE);
-        int ticks = this.runUntil(field, () -> unit.getType() != before, SWITCH_LIMIT);
+        int ticks = this.runUntil(field, () -> unit.findType() != before, SWITCH_LIMIT);
 
         return health + ", order " + verdict + ", after " + ticks + " ticks " + field.describe(unit) + " " + this.describeHealth(combat, unit);
     }
@@ -967,8 +970,10 @@ final class WorkScenarios {
         field.run(5);
 
         ActionVerdict first = field.build(worker, "habitat", CHAIN_X, MIDDLE_Y);
-        ActionVerdict second = field.order(worker, orders.getBuild(), OrderTarget.of(CHAIN_X + CHAIN_STEP, MIDDLE_Y, null, habitat), true);
-        ActionVerdict third = field.order(worker, orders.getBuild(), OrderTarget.of(CHAIN_X + 2 * CHAIN_STEP, MIDDLE_Y, null, habitat), true);
+        ActionVerdict second = field.order(worker, orders.getType(StandardOrder.BUILD),
+                                           OrderTarget.of(CHAIN_X + CHAIN_STEP, MIDDLE_Y, null, habitat), true);
+        ActionVerdict third = field.order(worker, orders.getType(StandardOrder.BUILD),
+                                          OrderTarget.of(CHAIN_X + 2 * CHAIN_STEP, MIDDLE_Y, null, habitat), true);
 
         lines.add("three habitats from " + CHAIN_X + "," + MIDDLE_Y + " in steps of " + CHAIN_STEP + ": " + first + ", queued " + second + ", " +
                   third + "; queued orders " + orderSystem.getQueuedOrderCount(worker) + ", alloy 1000 -> " + field.getAlloy(seren));
@@ -999,10 +1004,10 @@ final class WorkScenarios {
         int before = field.findUnits(seren, "habitat").size();
 
         field.build(mover, "habitat", CHAIN_X, MIDDLE_Y + CHAIN_ROW);
-        field.order(mover, orders.getBuild(), OrderTarget.of(CHAIN_X + CHAIN_STEP, MIDDLE_Y + CHAIN_ROW, null, habitat), true);
+        field.order(mover, orders.getType(StandardOrder.BUILD), OrderTarget.of(CHAIN_X + CHAIN_STEP, MIDDLE_Y + CHAIN_ROW, null, habitat), true);
         this.runUntil(field, () -> field.findUnits(seren, "habitat").size() > before, ACTION_LIMIT);
 
-        ActionVerdict moved = field.order(mover, orders.getMove(), OrderTarget.ofPoint(CHAIN_X - 200, MIDDLE_Y + CHAIN_ROW + 200));
+        ActionVerdict moved = field.order(mover, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(CHAIN_X - 200, MIDDLE_Y + CHAIN_ROW + 200));
         int queued = orderSystem.getQueuedOrderCount(mover);
 
         field.run(1500);
@@ -1044,12 +1049,12 @@ final class WorkScenarios {
 
         int remaining = wrecks.getRemainingTime(salvagedWreck);
 
-        field.order(gleaner, this.content.getOrders().getGather(), OrderTarget.ofUnit(salvagedWreck));
+        field.order(gleaner, this.content.getOrders().getType(StandardOrder.GATHER), OrderTarget.ofUnit(salvagedWreck));
         field.run(400);
 
         int salvageRemaining = wrecks.getRemainingTime(salvagedWreck);
 
-        field.order(gleaner, this.content.getOrders().getMove(), OrderTarget.ofPoint(FABER_X - 300, FABER_Y + 300));
+        field.order(gleaner, this.content.getOrders().getType(StandardOrder.MOVE), OrderTarget.ofPoint(FABER_X - 300, FABER_Y + 300));
         lines.add("two ram wrecks; after 1000 ticks the second has " + remaining + " ticks left; a gleaner salvages it for 400 ticks: " +
                   salvageRemaining + " ticks left, alloy " + harvest.getResourceAmount(salvagedWreck) + " of " +
                   wrecks.getFullAmount(salvagedWreck) + ", the first has " + wrecks.getRemainingTime(loneWreck) + " left");
@@ -1092,7 +1097,7 @@ final class WorkScenarios {
         EntityPool<Unit> pool = field.getGame().getPool(Unit.KIND);
         WreckSystem wrecks = field.getGame().getSystem(WreckSystem.KEY);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (unit.isInGame() && wrecks.isWreck(unit) && Math.abs(unit.getPositionX() - x) <= WRECK_REACH &&
                 Math.abs(unit.getPositionY() - y) <= WRECK_REACH) {
                 return unit;
@@ -1123,7 +1128,7 @@ final class WorkScenarios {
     }
 
     private @NotNull String getName(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null ? type.getId().getName() : "?";
     }

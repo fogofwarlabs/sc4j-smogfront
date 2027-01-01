@@ -13,6 +13,7 @@ import org.fogofwarlabs.sc4j.engine.lifecycle.RemovalCause;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
 import org.fogofwarlabs.sc4j.engine.player.Player;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.combat.WeaponMount;
 import org.fogofwarlabs.sc4j.engine.visibility.VisibilitySystem;
 import org.fogofwarlabs.sc4j.smogfront.air.AirProperties;
@@ -289,8 +290,8 @@ final class SerenSmogScenarios {
         VisibilitySystem visibility = game.getSystem(VisibilitySystem.KEY);
         TypeTable<UnitType> table = game.getContent().getTable(UnitType.KIND);
 
-        Player seren = observer.getOwner();
-        UnitType enemyType = enemy.getType();
+        Player seren = observer.findOwner();
+        UnitType enemyType = enemy.findType();
         boolean shrouded = enemyType != null && table.get(CaligoProperties.SMOG_SHROUD, enemyType);
         boolean detected = seren != null && visibility.isDetected(seren, enemy);
         int gap = game.getUnitBounds().getGap(observer, enemy);
@@ -374,18 +375,19 @@ final class SerenSmogScenarios {
         Unit traced = serenUnits.getFirst();
 
         for (Unit unit : serenUnits) {
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type == field.getType("zenith")) {
-                field.order(unit, this.content.getOrders().getMove(), OrderTarget.ofPoint(serenX - SUPPORT_CELLS * CELL, unit.getPositionY()));
+                field.order(unit, this.content.getOrders().getType(StandardOrder.MOVE),
+                            OrderTarget.ofPoint(serenX - SUPPORT_CELLS * CELL, unit.getPositionY()));
                 field.order(unit, field.getOrder("set-up"), OrderTarget.NONE, true);
             } else if (type != field.getType("zenith-set")) {
-                field.order(unit, this.content.getOrders().getAttackMove(), OrderTarget.ofPoint(pushX, unit.getPositionY()));
+                field.order(unit, this.content.getOrders().getType(StandardOrder.ATTACK_MOVE), OrderTarget.ofPoint(pushX, unit.getPositionY()));
             }
         }
 
         if (place != FightPlace.EDGE) {
-            field.orderAll(this.findMovers(field, enemyUnits), this.content.getOrders().getAttackMove(),
+            field.orderAll(this.findMovers(field, enemyUnits), this.content.getOrders().getType(StandardOrder.ATTACK_MOVE),
                            OrderTarget.ofPoint(serenX + FIGHT_GAP / HALF, serenY));
         }
 
@@ -405,7 +407,7 @@ final class SerenSmogScenarios {
 
             for (int index = 0; index < serenUnits.size(); index++) {
                 Unit unit = serenUnits.get(index);
-                Unit target = unit.isInGame() ? game.getSystem(OrderSystem.KEY).getOrderTargetUnit(unit) : null;
+                Unit target = unit.isInGame() ? game.getSystem(OrderSystem.KEY).findOrderTargetUnit(unit) : null;
 
                 if (target != null && targets[index] != null && target != targets[index]) {
                     switches++;
@@ -479,7 +481,7 @@ final class SerenSmogScenarios {
      */
     private boolean canHit(@NotNull Game game, @NotNull WeaponType weapon, @NotNull Unit unit) {
         TypeTable<UnitType> table = game.getContent().getTable(UnitType.KIND);
-        boolean air = AirProperties.isAirborne(table, unit.getType());
+        boolean air = AirProperties.isAirborne(table, unit.findType());
         Set<MovementLayer> layers = game.getContent().getTable(WeaponType.KIND).get(WeaponProperties.TARGETS, weapon).getLayers();
 
         return layers.isEmpty() || layers.contains(air ? MovementLayer.AIR : MovementLayer.GROUND);
@@ -494,8 +496,8 @@ final class SerenSmogScenarios {
         }
 
         OrderSystem orders = game.getSystem(OrderSystem.KEY);
-        OrderType order = orders.getOrderType(unit);
-        Unit target = orders.getOrderTargetUnit(unit);
+        OrderType order = orders.findOrderType(unit);
+        Unit target = orders.findOrderTargetUnit(unit);
         String name = order != null ? order.getId().getName() : "none";
 
         return target != null && target.isInGame() ? name + "@" + game.getUnitBounds().getGap(unit, target) / CELL : name;
@@ -531,7 +533,7 @@ final class SerenSmogScenarios {
         List<Unit> movers = new ArrayList<>();
 
         for (Unit unit : units) {
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type != null && table.get(UnitProperties.MOTION_PROFILE, type) != null) {
                 movers.add(unit);
@@ -551,7 +553,7 @@ final class SerenSmogScenarios {
         long value = 0;
 
         for (Unit unit : units) {
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type == null || !this.isLiving(unit, owner)) {
                 continue;
@@ -586,14 +588,14 @@ final class SerenSmogScenarios {
      * map's neutral player are not.
      */
     private boolean isLiving(@NotNull Unit unit, @NotNull Player owner) {
-        return unit.isInGame() && unit.getOwner() == owner && unit.getType() != null;
+        return unit.isInGame() && unit.findOwner() == owner && unit.findType() != null;
     }
 
     /**
      * Returns the weapon of the first mount of a unit, or {@code null} for a unit without weapons.
      */
     private @Nullable WeaponType findWeapon(@NotNull Game game, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         List<WeaponMount> mounts = type != null ? game.getContent().getTable(UnitType.KIND).get(UnitProperties.WEAPONS, type) : List.of();
 
         return mounts.isEmpty() ? null : mounts.getFirst().getWeapon();
@@ -635,7 +637,7 @@ final class SerenSmogScenarios {
      * Returns the type name of a unit, or {@code gone} for a removed unit.
      */
     private @NotNull String describeType(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null ? type.getId().getName() : "gone";
     }

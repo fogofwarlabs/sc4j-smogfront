@@ -88,7 +88,7 @@ public final class FacingBehavior implements OrderBehavior<OrderContext> {
             return;
         }
 
-        Unit target = context.getOrders().getOrderTargetUnit(unit);
+        Unit target = context.getOrders().findOrderTargetUnit(unit);
 
         if (target != null && this.combat.canAttack(unit, target) && this.combat.isInRange(unit, target)) {
             face(context.getGame(), this.motionModel, unit, target);

@@ -70,7 +70,7 @@ public final class VisibleUnitCountCondition implements TriggerCondition {
      */
     @Override
     public boolean test(@NotNull TriggerContext context) {
-        Player current = context.getCurrentPlayer();
+        Player current = context.findCurrentPlayer();
 
         if (current == null) {
             return false;
@@ -83,7 +83,7 @@ public final class VisibleUnitCountCondition implements TriggerCondition {
         WorldRegion area = this.units.findCurrentRegion(context);
         int count = 0;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (unit.isInGame() && this.units.matches(context, table, area, unit) && visibility.isUnitVisible(current, unit)) {
                 count++;
             }

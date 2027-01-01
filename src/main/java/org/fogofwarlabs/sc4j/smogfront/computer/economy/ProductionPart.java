@@ -91,7 +91,7 @@ public final class ProductionPart implements ComputerPart {
 
         for (int index = world.getStructures().size() - 1; index >= 0; index--) {
             Unit producer = world.getStructures().get(index);
-            UnitType type = producer.getType();
+            UnitType type = producer.findType();
             List<UnitType> offers = type != null ? world.getGame().getContentDefinition().getDefinition(type).get(UnitProperties.TRAINS) : null;
             int queued = production.getQueueLength(producer);
 
@@ -126,7 +126,7 @@ public final class ProductionPart implements ComputerPart {
         }
 
         for (int index = 0; index < world.getSoldiers().size(); index++) {
-            UnitType type = world.getSoldiers().get(index).getType();
+            UnitType type = world.getSoldiers().get(index).findType();
             ArmyRole role = type != null ? world.getKit().getRole(world.getCatalog().getMainType(type)) : null;
 
             if (role != null) {

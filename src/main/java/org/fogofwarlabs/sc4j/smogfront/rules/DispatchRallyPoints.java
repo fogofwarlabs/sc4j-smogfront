@@ -94,7 +94,7 @@ public final class DispatchRallyPoints extends StandardRallyPoints {
             orders.assignOrder(unit, this.deployOrder, this.scratchTarget.setPoint(this.scratchPoint.getX(), this.scratchPoint.getY()));
         } else if (target != null && this.isGathered(unit, target)) {
             orders.assignOrder(unit, this.gatherOrder, this.scratchTarget.setUnit(target));
-        } else if (target != null && target != unit && target.getOwner() == unit.getOwner()) {
+        } else if (target != null && target != unit && target.findOwner() == unit.findOwner()) {
             orders.assignOrder(unit, this.getRallyOrder(), this.scratchTarget.setUnit(target));
         } else if (this.getRallyPoint(producer, this.scratchPoint)) {
             orders.assignOrder(unit, this.getRallyOrder(), this.scratchTarget.setPoint(this.scratchPoint.getX(), this.scratchPoint.getY()));
@@ -107,7 +107,7 @@ public final class DispatchRallyPoints extends StandardRallyPoints {
     private boolean isGathered(@NotNull Unit unit, @NotNull Unit target) {
         Game attachedGame = requireAttached(this.game);
         TypeTable<UnitType> table = attachedGame.getContent().getTable(UnitType.KIND);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && table.has(UnitProperties.TAGS, type, UnitTag.WORKER) &&
                attachedGame.getSystem(HarvestSystem.KEY).getResourceAmount(target) > 0;

@@ -1,13 +1,12 @@
 package org.fogofwarlabs.sc4j.smogfront.editor.trigger;
 
-import org.fogofwarlabs.sc4j.base.exception.Exceptions;
+import org.fogofwarlabs.sc4j.base.text.TextCatalog;
+import org.fogofwarlabs.sc4j.base.text.TextTable;
 import org.fogofwarlabs.sc4j.smogfront.client.text.GameLanguage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
-import java.util.MissingResourceException;
-import java.util.ResourceBundle;
 
 /**
  * Reads the texts of the trigger window in the language of a locale from its translation table: the fixed texts ({@link TriggerText}), the
@@ -19,9 +18,7 @@ import java.util.ResourceBundle;
  * {@code field_<field in lower case>}; a choice's {@code choice_<field>_<choice>}, else {@code choice_<choice>}; a group's {@code group_<group>}.
  */
 public final class TriggerTexts {
-    private static final @NotNull String TABLE_NAME = "smogfront.text.triggers";
-    private static final ResourceBundle.@NotNull Control NO_FALLBACK = ResourceBundle.Control.getNoFallbackControl(
-            ResourceBundle.Control.FORMAT_PROPERTIES);
+    private static final @NotNull TextCatalog CATALOG = new TextCatalog("smogfront.text.triggers", TriggerTexts.class.getClassLoader());
 
     private static final @NotNull String TYPE_PREFIX = "type_";
     private static final @NotNull String SENTENCE_PREFIX = "sentence_";
@@ -39,10 +36,7 @@ public final class TriggerTexts {
      * @return the created {@link TriggerTexts} instance
      */
     public static @NotNull TriggerTexts of(@NotNull Locale locale) {
-        GameLanguage language = GameLanguage.of(locale);
-        ResourceBundle table = ResourceBundle.getBundle(TABLE_NAME, language.getLocale(), TriggerTexts.class.getClassLoader(), NO_FALLBACK);
-
-        return new TriggerTexts(language, table);
+        return new TriggerTexts(new TextTable<>(CATALOG, TriggerText.class, locale));
     }
 
     private static @NotNull String toKey(@NotNull String name) {
@@ -72,12 +66,10 @@ public final class TriggerTexts {
     }
 
 
-    private final @NotNull GameLanguage language;
-    private final @NotNull ResourceBundle table;
+    private final @NotNull TextTable<TriggerText> texts;
 
-    private TriggerTexts(@NotNull GameLanguage language, @NotNull ResourceBundle table) {
-        this.language = language;
-        this.table    = table;
+    private TriggerTexts(@NotNull TextTable<TriggerText> texts) {
+        this.texts = texts;
     }
 
 
@@ -85,7 +77,7 @@ public final class TriggerTexts {
      * @return the language of the texts
      */
     public @NotNull GameLanguage getLanguage() {
-        return this.language;
+        return GameLanguage.of(this.texts.getLocale());
     }
 
 
@@ -96,7 +88,7 @@ public final class TriggerTexts {
      * @return the text in the language
      */
     public @NotNull String get(@NotNull TriggerText text) {
-        return this.table.getString(text.getTranslationKey());
+        return this.texts.get(text);
     }
 
     /**
@@ -107,7 +99,7 @@ public final class TriggerTexts {
      * @return the filled text in the language
      */
     public @NotNull String format(@NotNull TriggerText text, @NotNull Object @NotNull ... values) {
-        return Exceptions.format(this.get(text), values);
+        return this.texts.format(text, values);
     }
 
     /**
@@ -176,10 +168,6 @@ public final class TriggerTexts {
     }
 
     private @Nullable String findText(@NotNull String key) {
-        try {
-            return this.table.getString(key);
-        } catch (MissingResourceException exception) {
-            return null;
-        }
+        return CATALOG.find(key, this.texts.getLocale());
     }
 }

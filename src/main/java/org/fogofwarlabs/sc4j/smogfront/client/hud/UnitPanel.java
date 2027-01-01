@@ -135,7 +135,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
         this.energy    = energy;
 
         this.shown = new ArrayList<>();
-        this.order = Comparator.<Unit>comparingInt(unit -> types.indexOf(view.getUnitView(unit).getType())).thenComparingInt(Unit::getIndex);
+        this.order = Comparator.<Unit>comparingInt(unit -> types.indexOf(view.getUnitView(unit).findType())).thenComparingInt(Unit::getIndex);
         this.text  = new StringBuilder();
 
         this.orderTexts     = null;
@@ -162,7 +162,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
      * @return the texts of the current orders, or {@code null} if the display shows no order text of the engine
      */
     @Override
-    public @Nullable OrderTexts getOrderTexts() {
+    public @Nullable OrderTexts findOrderTexts() {
         return this.orderTexts;
     }
 
@@ -180,7 +180,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
      * @return the player whose forces the display shows while nothing is selected, or {@code null} for the local player
      */
     @Override
-    public @Nullable Player getOverviewPlayer() {
+    public @Nullable Player findOverviewPlayer() {
         return this.overviewPlayer;
     }
 
@@ -269,7 +269,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
      */
     @Override
     protected boolean onPressed(float x, float y) {
-        UiLayer layer = this.getLayer();
+        UiLayer layer = this.findLayer();
         boolean repeated = this.doublePress.press(PointerButton.LEFT, System.nanoTime() / NANOSECONDS_PER_MILLISECOND, Math.round(x), Math.round(y));
         int slot = this.sortUnits() > 1 ? this.findSlotAt(x, y) : NO_SLOT;
 
@@ -295,7 +295,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
         if (layer != null && (layer.getModifiers() & KeyModifier.SHIFT.getMask()) != 0) {
             this.selection.remove(unit);
         } else {
-            this.pressedGroup.addAll(this.findUnitsOfType(this.view.getUnitView(unit).getType()));
+            this.pressedGroup.addAll(this.findUnitsOfType(this.view.getUnitView(unit).findType()));
             this.selection.select(unit);
         }
 
@@ -319,7 +319,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
         List<Unit> units = new ArrayList<>();
 
         for (Unit unit : this.shown) {
-            if (this.view.getUnitView(unit).getType() == type) {
+            if (this.view.getUnitView(unit).findType() == type) {
                 units.add(unit);
             }
         }
@@ -461,8 +461,8 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
      * Draws the portrait of a unit's type in its owner's colour, fitted into a box at its own aspect.
      */
     private void drawPortrait(@NotNull Canvas canvas, @NotNull Theme theme, @NotNull UnitView unit, float x, float y, float width, float height) {
-        UnitType type = unit.getType();
-        Player owner = unit.getOwner();
+        UnitType type = unit.findType();
+        Player owner = unit.findOwner();
         Icon portrait = type != null ? theme.get(HudStyles.ICONS).find(HudIcons.PORTRAIT, type) : null;
 
         if (portrait != null && width > 0 && height > 0) {
@@ -491,7 +491,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
         InterfaceScale scale = InterfaceScale.of(theme);
         Font heading = theme.get(InterfaceThemeUtils.HEADING_FONT);
         BoxStyle portraitBox = theme.find(HudThemeUtils.PORTRAIT);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         CombatView combat = unit.find(UnitFacets.COMBAT);
 
         float gap = scale.of(SECTION_GAP);
@@ -524,7 +524,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
                                    this.energy.getMaximumEnergy(unit.getUnit()) >> FixedPointUtils.FRACTION_BITS, ENERGY_COLOR);
         }
 
-        if (combat != null && unit.getOwner() == this.view.findViewedPlayer()) {
+        if (combat != null && unit.findOwner() == this.view.findViewedPlayer()) {
             this.drawStats(canvas, theme, unit, combat, left, lineY + scale.of(LINE_GAP), width);
         }
 
@@ -566,7 +566,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
         StatusBar statusBar = theme.get(HudStyles.STATUS_BAR);
         ConstructionView construction = unit.find(UnitFacets.CONSTRUCTION);
         ResearchView research = unit.find(UnitFacets.RESEARCH);
-        ContentType researched = research != null ? research.getResearchedType() : null;
+        ContentType researched = research != null ? research.findResearchedType() : null;
 
         int statColor = theme.getColor(HudStyles.STAT_COLOR);
         int progressColor = theme.getColor(HudStyles.PROGRESS_COLOR);
@@ -628,12 +628,12 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
     private void drawActivity(@NotNull Canvas canvas, @NotNull Theme theme, @NotNull UnitView unit, float x, float y, float right) {
         Font font = theme.get(Widget.FONT);
         Player person = this.view.findViewedPlayer();
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         ResourceView resources = unit.find(UnitFacets.RESOURCES);
-        ResourceKind carriedKind = resources != null ? resources.getCarriedKind() : null;
-        ResourceKind heldKind = resources != null ? resources.getHeldKind() : null;
+        ResourceKind carriedKind = resources != null ? resources.findCarriedKind() : null;
+        ResourceKind heldKind = resources != null ? resources.findHeldKind() : null;
         String device = person == null || this.view.isUnitVisible(person, unit.getUnit()) ? this.status.describe(unit.getUnit()) : null;
-        String help = type != null && unit.getOwner() == person ? this.gameTexts.findHelp(type) : null;
+        String help = type != null && unit.findOwner() == person ? this.gameTexts.findHelp(type) : null;
 
         int statColor = theme.getColor(HudStyles.STAT_COLOR);
         float lineHeight = font.getLineHeight() + InterfaceScale.of(theme).of(LINE_GAP);
@@ -646,7 +646,7 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
         canvas.setClip(Math.round(x), Math.round(y), Math.round(right - x), Math.round(this.getHeight()));
 
         UnitStatusLine shownLine = this.statusLine;
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
         int teamColor = owner != null ? this.view.getPlayerView(owner).getColor() : PictureRenderer.NO_TEAM_COLOR;
         float rowHeight = shownLine != null ? shownLine.draw(canvas, theme, unit.getUnit(), teamColor, x, lineY, right) : 0;
 
@@ -688,15 +688,15 @@ public final class UnitPanel extends Widget implements SelectionDisplay {
      */
     private boolean writeOrderText(@NotNull UnitView unit) {
         OrderTexts shownTexts = this.orderTexts;
-        OrderType orderType = unit.getOrderType();
+        OrderType orderType = unit.findOrderType();
         String orderText = shownTexts != null ? shownTexts.findText(orderType) : null;
 
         if (shownTexts == null || orderType == null || orderText == null) {
             return false;
         }
 
-        Unit target = unit.getOrderTarget();
-        UnitType targetType = target != null && shownTexts.isTargetNamed(orderType) ? this.view.getUnitView(target).getType() : null;
+        Unit target = unit.findOrderTarget();
+        UnitType targetType = target != null && shownTexts.isTargetNamed(orderType) ? this.view.getUnitView(target).findType() : null;
 
         this.text.setLength(0);
 

@@ -6,6 +6,8 @@ import org.fogofwarlabs.sc4j.engine.client.audio.MusicChannel;
 import org.fogofwarlabs.sc4j.engine.resource.audio.SoundClip;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.concurrent.Executor;
+
 /**
  * Plays one sound of the pack again and again on a bus while its gain is above silence. The loop starts when its gain rises above
  * {@value SoundMix#LOOP_SILENT_GAIN} and stops when it falls to it; a loop has no stereo position.
@@ -20,13 +22,14 @@ public final class SoundLoop implements AutoCloseable {
     /**
      * Creates a {@link SoundLoop} instance that does not play yet.
      *
-     * @param mixer the client's audio mixer
-     * @param bus   the bus the loop plays on
-     * @param clip  the samples of the loop
+     * @param mixer   the client's audio mixer
+     * @param bus     the bus the loop plays on
+     * @param decoder the decoder of the loop's channel, which a loop of decoded samples does not use
+     * @param clip    the samples of the loop
      */
-    SoundLoop(@NotNull AudioMixer mixer, @NotNull AudioBus bus, @NotNull SoundClip clip) {
+    SoundLoop(@NotNull AudioMixer mixer, @NotNull AudioBus bus, @NotNull Executor decoder, @NotNull SoundClip clip) {
         this.mixer   = mixer;
-        this.channel = mixer.createMusicChannel(bus);
+        this.channel = mixer.createMusicChannel(bus, decoder);
         this.clip    = clip;
 
         this.playing = false;

@@ -24,6 +24,7 @@ import org.fogofwarlabs.sc4j.engine.production.ConstructionSystem;
 import org.fogofwarlabs.sc4j.engine.production.PlacementRules;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
 import org.fogofwarlabs.sc4j.engine.production.RallyPoints;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.rules.combat.WeaponMount;
 import org.fogofwarlabs.sc4j.engine.rules.modifier.StatQuery;
@@ -362,7 +363,8 @@ final class CaligoScenarios {
         List<Unit> drovers = field.spawnBlock(player, "drover", DROVER_COUNT, DROVER_ROW, hallX + DROVER_OFFSET, hallY + DROVER_OFFSET, SPACING);
 
         for (int index = 0; index < drovers.size(); index++) {
-            field.order(drovers.get(index), this.content.getOrders().getGather(), OrderTarget.ofUnit(husks.get(index % husks.size())));
+            field.order(drovers.get(index), this.content.getOrders().getType(StandardOrder.GATHER),
+                        OrderTarget.ofUnit(husks.get(index % husks.size())));
         }
 
         game.getSystem(RallyPoints.KEY).setRallyTarget(hearth, husks.getFirst());
@@ -416,14 +418,14 @@ final class CaligoScenarios {
         for (String raise : List.of("raise-2", "raise-3")) {
             int alloy = field.getAlloy(player);
             int condensate = this.getCondensate(field, player);
-            UnitType before = den.getType();
+            UnitType before = den.findType();
 
             lines.add(raise + " ordered: " + field.order(den, this.findOrder(game, raise), OrderTarget.NONE) + ", paid alloy " +
                       (alloy - field.getAlloy(player)) + " condensate " + (condensate - this.getCondensate(field, player)));
 
             int raised = 0;
 
-            while (den.getType() == before && raised < RAISE_LIMIT) {
+            while (den.findType() == before && raised < RAISE_LIMIT) {
                 field.run(SECOND);
                 raised += SECOND;
             }
@@ -646,7 +648,7 @@ final class CaligoScenarios {
         Unit free = field.spawn(field.getFaber(), "hauler", openX + 4 * CELL, openY + 8 * CELL);
 
         game.getSystem(CombatSystem.KEY).setHitPoints(hunted, HUNTED_HIT_POINTS << FixedPointUtils.FRACTION_BITS);
-        field.order(harpooner, orders.getAttack(), OrderTarget.ofUnit(hunted));
+        field.order(harpooner, orders.getType(StandardOrder.ATTACK), OrderTarget.ofUnit(hunted));
 
         int waited = 0;
 
@@ -657,8 +659,8 @@ final class CaligoScenarios {
 
         lines.add("hauler tethered after " + waited + " ticks: slow " + (PERCENT - status.getStrength(hunted, SmogfrontStatuses.SLOW)) + "%, " +
                   status.getRemainingTime(hunted, SmogfrontStatuses.SLOW) + " ticks");
-        field.order(hunted, orders.getMove(), OrderTarget.ofPoint(hunted.getPositionX() + RUN_CELLS * CELL, hunted.getPositionY()));
-        field.order(free, orders.getMove(), OrderTarget.ofPoint(free.getPositionX() + RUN_CELLS * CELL, free.getPositionY()));
+        field.order(hunted, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(hunted.getPositionX() + RUN_CELLS * CELL, hunted.getPositionY()));
+        field.order(free, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(free.getPositionX() + RUN_CELLS * CELL, free.getPositionY()));
 
         int huntedStart = hunted.getPositionX();
         int freeStart = free.getPositionX();
@@ -669,7 +671,7 @@ final class CaligoScenarios {
 
         Unit warden = field.spawn(field.getFaber(), "warden", openX - 4 * CELL, openY + 2 * CELL);
 
-        field.order(harpooner, orders.getAttack(), OrderTarget.ofUnit(warden));
+        field.order(harpooner, orders.getType(StandardOrder.ATTACK), OrderTarget.ofUnit(warden));
         field.run(2 * SECOND);
         lines.add("warden hit by harpoons: slow ticks " + status.getRemainingTime(warden, SmogfrontStatuses.SLOW) + ", hit points " +
                   (game.getSystem(CombatSystem.KEY).getHitPoints(warden) >> FixedPointUtils.FRACTION_BITS));
@@ -727,7 +729,7 @@ final class CaligoScenarios {
         Unit prowler = field.spawn(caligo, "prowler", openX, openY);
         Unit watcher = field.spawn(faber, "gleaner", openX + 4 * CELL, openY);
 
-        field.order(prowler, this.content.getOrders().getHoldPosition(), OrderTarget.NONE);
+        field.order(prowler, this.content.getOrders().getType(StandardOrder.HOLD_POSITION), OrderTarget.NONE);
         field.run(SECOND);
         lines.add("before the smoke screen: smog at the prowler " + this.isSmog(game, prowler) + ", faber sees it " +
                   visibility.isUnitVisible(faber, prowler));
@@ -749,7 +751,7 @@ final class CaligoScenarios {
         Unit vesper = field.spawn(caligo, "vesper", openX, openY + 6 * CELL);
         List<Unit> runts = field.spawnBlock(faber, "runt", 3, 3, openX + 5 * CELL, openY + 6 * CELL, SPACING);
 
-        field.orderAll(runts, this.content.getOrders().getHoldPosition(), OrderTarget.NONE);
+        field.orderAll(runts, this.content.getOrders().getType(StandardOrder.HOLD_POSITION), OrderTarget.NONE);
         energy.setEnergy(vesper, energy.getMaximumEnergy(vesper));
         lines.add("vesper energy " + MinuteEnergySystem.getPoints(energy, vesper) + ", choke ordered: " +
                   field.order(vesper, this.findOrder(game, "choke"), OrderTarget.ofPoint(openX + 6 * CELL, openY + 6 * CELL)));
@@ -767,9 +769,9 @@ final class CaligoScenarios {
         energy.setEnergy(vesper, energy.getMaximumEnergy(vesper));
         lines.add("rouse machine on a hauler: " + field.order(vesper, this.findOrder(game, "rouse-machine"), OrderTarget.ofUnit(hauler)));
         field.run(2 * SECOND);
-        lines.add("hauler owner after 2 s: " + (hauler.getOwner() == caligo ? "caligo" : "faber"));
+        lines.add("hauler owner after 2 s: " + (hauler.findOwner() == caligo ? "caligo" : "faber"));
         field.run(20 * SECOND);
-        lines.add("hauler owner after 22 s: " + (hauler.getOwner() == caligo ? "caligo" : "faber"));
+        lines.add("hauler owner after 22 s: " + (hauler.findOwner() == caligo ? "caligo" : "faber"));
         game.getUnitLifecycle().remove(hauler, RemovalCause.REMOVED);
 
         energy.setEnergy(vesper, energy.getMaximumEnergy(vesper));
@@ -780,7 +782,7 @@ final class CaligoScenarios {
         Unit nightjar = field.spawn(caligo, "nightjar", openX - 6 * CELL, openY + 14 * CELL);
         List<Unit> targets = field.spawnBlock(faber, "runt", 3, 3, openX, openY + 14 * CELL, SPACING);
 
-        field.orderAll(targets, this.content.getOrders().getHoldPosition(), OrderTarget.NONE);
+        field.orderAll(targets, this.content.getOrders().getType(StandardOrder.HOLD_POSITION), OrderTarget.NONE);
         lines.add("nightjar energy " + MinuteEnergySystem.getPoints(energy, nightjar) + ", dive ordered: " +
                   field.order(nightjar, this.findOrder(game, "dive"), OrderTarget.ofPoint(openX + CELL, openY + 14 * CELL)));
         field.run(3 * SECOND);
@@ -859,8 +861,8 @@ final class CaligoScenarios {
         boolean inSmog = game.getSystem(SmogSystem.KEY).isSmog(middleX - FIGHT_GAP / HALF, middleY) &&
                          game.getSystem(SmogSystem.KEY).isSmog(middleX + FIGHT_GAP / HALF, middleY);
 
-        field.orderAll(caligoUnits, this.content.getOrders().getAttackMove(), OrderTarget.ofPoint(middleX + FIGHT_GAP, middleY));
-        field.orderAll(otherUnits, this.content.getOrders().getAttackMove(), OrderTarget.ofPoint(middleX - FIGHT_GAP, middleY));
+        field.orderAll(caligoUnits, this.content.getOrders().getType(StandardOrder.ATTACK_MOVE), OrderTarget.ofPoint(middleX + FIGHT_GAP, middleY));
+        field.orderAll(otherUnits, this.content.getOrders().getType(StandardOrder.ATTACK_MOVE), OrderTarget.ofPoint(middleX - FIGHT_GAP, middleY));
 
         int ticks = 0;
 
@@ -907,7 +909,7 @@ final class CaligoScenarios {
 
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type == null || !unit.isInGame() || type != types.get(index)) {
                 continue;
@@ -961,8 +963,8 @@ final class CaligoScenarios {
      * Returns the armor of a unit after the content's modifiers.
      */
     private int getArmor(@NotNull Game game, @NotNull Unit unit) {
-        UnitType type = unit.getType();
-        Player owner = unit.getOwner();
+        UnitType type = unit.findType();
+        Player owner = unit.findOwner();
 
         if (type == null || owner == null) {
             return 0;
@@ -977,8 +979,8 @@ final class CaligoScenarios {
      * Returns the damage of a hit of the first weapon of a unit after the content's modifiers.
      */
     private int getDamage(@NotNull Game game, @NotNull Unit unit) {
-        UnitType type = unit.getType();
-        Player owner = unit.getOwner();
+        UnitType type = unit.findType();
+        Player owner = unit.findOwner();
         List<WeaponMount> mounts = type != null ? game.getContent().getTable(UnitType.KIND).get(UnitProperties.WEAPONS, type) : List.of();
 
         if (type == null || owner == null || mounts.isEmpty()) {
@@ -1006,7 +1008,7 @@ final class CaligoScenarios {
     }
 
     private @NotNull String describeType(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null ? type.getId().getName() : "none";
     }
@@ -1070,7 +1072,7 @@ final class CaligoScenarios {
         List<UnitType> types = new ArrayList<>(units.size());
 
         for (Unit unit : units) {
-            types.add(unit.getType());
+            types.add(unit.findType());
         }
 
         return types;
@@ -1092,7 +1094,7 @@ final class CaligoScenarios {
         int count = 0;
 
         for (int index = 0; index < units.size(); index++) {
-            if (units.get(index).isInGame() && units.get(index).getType() == types.get(index)) {
+            if (units.get(index).isInGame() && units.get(index).findType() == types.get(index)) {
                 count++;
             }
         }
@@ -1179,7 +1181,7 @@ final class CaligoScenarios {
     private @NotNull List<@NotNull Unit> findField(@NotNull ScenarioField field, @NotNull Unit hall) {
         HarvestSystem harvest = field.getGame().getSystem(HarvestSystem.KEY);
         Unit any = harvest.findResourceContainer(this.content.getAlloy(), 0, 0, Integer.MAX_VALUE / HALF, UnitFilter.ANY);
-        Player neutral = any != null ? any.getOwner() : null;
+        Player neutral = any != null ? any.findOwner() : null;
         List<Unit> husks = new ArrayList<>();
 
         if (neutral == null) {

@@ -32,7 +32,7 @@ public final class StatusCooldownModifier implements StatModifier<WeaponType> {
      */
     @Override
     public int apply(@NotNull StatQuery<WeaponType> query, int value) {
-        Unit unit = query.getUnit();
+        Unit unit = query.findUnit();
         int haste = unit != null ? query.getGame().getSystem(StatusSystem.KEY).getStrength(unit, SmogfrontStatuses.HASTE) : 0;
 
         return haste > 0 ? Math.max(1, value * PERCENT / (PERCENT + haste)) : value;

@@ -80,7 +80,7 @@ public final class StancePart implements ComputerPart {
 
         for (int index = 0; index < world.getSoldiers().size(); index++) {
             Unit unit = world.getSoldiers().get(index);
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
             StanceKind kind = type != null ? catalog.findStanceKind(type) : null;
 
             if (type == null || kind == null || transformations.isTransforming(unit)) {

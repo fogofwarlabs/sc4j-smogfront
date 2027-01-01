@@ -117,7 +117,7 @@ public final class TetherSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isTethered(@NotNull WeaponType weapon, @NotNull Unit target) {
-        UnitType type = target.getType();
+        UnitType type = target.findType();
         List<UnitTag> spared = requireAttached(this.definition).getDefinition(weapon).get(CaligoProperties.TETHER_IMMUNE);
 
         if (type == null || requireAttached(this.weaponTable).get(CaligoProperties.TETHER_SLOW, weapon) <= 0) {
@@ -150,7 +150,7 @@ public final class TetherSystem implements GameSystem, TickPhase {
         IntColumn column = requireAttached(this.cooldowns);
         TypeTable<WeaponType> weapons = requireAttached(this.weaponTable);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             WeaponMount mount = unit.isInGame() && !combat.getMounts(unit).isEmpty() ? combat.getMounts(unit).getFirst() : null;
 
             if (mount == null || weapons.get(CaligoProperties.TETHER_SLOW, mount.getWeapon()) <= 0) {
@@ -167,10 +167,10 @@ public final class TetherSystem implements GameSystem, TickPhase {
                 int damage = weapons.get(CaligoProperties.TETHER_DAMAGE, weapon);
 
                 game.getSystem(StatusSystem.KEY).apply(target, SmogfrontStatuses.SLOW, weapons.get(CaligoProperties.TETHER_SLOW, weapon),
-                                                       weapons.get(CaligoProperties.TETHER_TIME, weapon), unit.getOwner());
+                                                       weapons.get(CaligoProperties.TETHER_TIME, weapon), unit.findOwner());
 
                 if (damage > 0) {
-                    this.credit.set(unit, unit.getOwner(), weapon);
+                    this.credit.set(unit, unit.findOwner(), weapon);
                     combat.dealDamage(target, damage * FixedPointUtils.ONE, this.credit);
                 }
             }
@@ -183,7 +183,7 @@ public final class TetherSystem implements GameSystem, TickPhase {
      */
     private @Nullable Unit findShotTarget(@NotNull Game game, @NotNull CombatSystem combat, @NotNull Unit unit) {
         ShotRecords shots = game.getSystem(ShotRecords.KEY);
-        Unit ordered = game.getSystem(OrderSystem.KEY).getOrderTargetUnit(unit);
+        Unit ordered = game.getSystem(OrderSystem.KEY).findOrderTargetUnit(unit);
 
         if (ordered != null && shots.findAttacker(ordered, 0) == unit) {
             return ordered;

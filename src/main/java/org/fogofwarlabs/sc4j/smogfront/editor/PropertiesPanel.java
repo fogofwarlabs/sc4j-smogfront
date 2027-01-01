@@ -111,14 +111,14 @@ public final class PropertiesPanel extends Container {
      */
     public void refresh() {
         List<MapItem> selection = this.session.getSelection().getItems();
-        UiLayer layer = this.getLayer();
-        Widget focused = layer != null ? layer.getFocused() : null;
+        UiLayer layer = this.findLayer();
+        Widget focused = layer != null ? layer.findFocused() : null;
 
         if (this.built && selection.equals(this.builtSelection) && this.builtRevision == this.session.getRevision()) {
             return;
         }
 
-        if (focused != null && focused.getParent() == this.properties) {
+        if (focused != null && focused.findParent() == this.properties) {
             return;
         }
 
@@ -306,7 +306,7 @@ public final class PropertiesPanel extends Container {
         List<MapItem> withResource = new ArrayList<>();
 
         for (MapItem item : selection) {
-            if (((UnitItem) item).getUnit().getResourceKind() != null) {
+            if (((UnitItem) item).getUnit().findResourceKind() != null) {
                 withResource.add(item);
             }
         }

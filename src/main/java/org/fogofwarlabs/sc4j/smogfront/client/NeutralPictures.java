@@ -73,7 +73,7 @@ public final class NeutralPictures implements ResourceProvider {
         ResourceKey sourceKey = toSourceKey(type, key);
         T resource = this.resources.load(type, sourceKey);
 
-        if (sourceKey.equals(key) || !(resource instanceof Picture picture) || picture.getTeamMask() == null) {
+        if (sourceKey.equals(key) || !(resource instanceof Picture picture) || picture.findTeamMask() == null) {
             return resource;
         }
 

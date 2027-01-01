@@ -97,7 +97,7 @@ public final class SiteVehicleAction implements CommandAction {
      */
     @Override
     public @Nullable Unit findPlacementBuilder(@NotNull CommandIssuer issuer) {
-        Player player = issuer.getPlayer();
+        Player player = issuer.findPlayer();
 
         return player != null ? this.findProducer(issuer, player) : null;
     }
@@ -176,7 +176,7 @@ public final class SiteVehicleAction implements CommandAction {
         ActionVerdict refusal = null;
 
         for (Unit unit : issuer.getSelection().getUnits()) {
-            if (unit.getOwner() != player) {
+            if (unit.findOwner() != player) {
                 continue;
             }
 
@@ -196,7 +196,7 @@ public final class SiteVehicleAction implements CommandAction {
 
     private @Nullable Unit findProducer(@NotNull CommandIssuer issuer, @NotNull Player player) {
         for (Unit unit : issuer.getSelection().getUnits()) {
-            if (unit.getOwner() == player && this.check(player, unit).isAllowed()) {
+            if (unit.findOwner() == player && this.check(player, unit).isAllowed()) {
                 return unit;
             }
         }

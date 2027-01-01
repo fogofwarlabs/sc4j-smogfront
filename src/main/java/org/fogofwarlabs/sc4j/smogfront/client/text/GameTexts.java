@@ -1,6 +1,7 @@
 package org.fogofwarlabs.sc4j.smogfront.client.text;
 
-import org.fogofwarlabs.sc4j.base.exception.Exceptions;
+import org.fogofwarlabs.sc4j.base.text.TextCatalog;
+import org.fogofwarlabs.sc4j.base.text.TextTable;
 import org.fogofwarlabs.sc4j.engine.content.type.ContentType;
 import org.fogofwarlabs.sc4j.engine.content.type.OrderType;
 import org.fogofwarlabs.sc4j.engine.content.type.UnitTag;
@@ -13,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.ResourceBundle.Control;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -30,12 +30,11 @@ import java.util.regex.Pattern;
  * match its marks shows in English. A map's name is written in its map file, and in another
  * language under {@code map.<name>}, the English name in lowercase with dashes for spaces.
  * <p>
- * The language is that of the current locale of the run's context ({@link ModContext#getLocale}) and changes with it before the listeners added
- * after the texts hear the change; a screen reads its texts again when it is built.
+ * The language is that of the current locale of the run's context ({@link ModContext#getLocale}) and changes with it; a screen reads its
+ * texts again when it is built.
  */
 public final class GameTexts {
-    private static final @NotNull String TABLE_NAME = "smogfront.text.texts";
-    private static final @NotNull Control NO_FALLBACK = Control.getNoFallbackControl(Control.FORMAT_PROPERTIES);
+    private static final @NotNull TextCatalog CATALOG = new TextCatalog("smogfront.text.texts", GameTexts.class.getClassLoader());
 
     private static final @NotNull String CONTENT_PREFIX = "content.";
     private static final @NotNull String MAP_PREFIX = "map.";
@@ -60,25 +59,10 @@ public final class GameTexts {
         Map<String, String> texts = new LinkedHashMap<>();
 
         for (GameLanguage language : GameLanguage.values()) {
-            texts.put(language.getTag(), readTable(language).getString(text.getTranslationKey()));
+            texts.put(language.getTag(), CATALOG.get(text, language.getLocale()));
         }
 
         return LocalizedText.of(texts);
-    }
-
-    private static @NotNull ResourceBundle readTable(@NotNull GameLanguage language) {
-        return ResourceBundle.getBundle(TABLE_NAME, language.getLocale(), GameTexts.class.getClassLoader(), NO_FALLBACK);
-    }
-
-    private static @NotNull String @NotNull [] readTexts(@NotNull ResourceBundle table) {
-        GameText[] keys = GameText.values();
-        String[] texts = new String[keys.length];
-
-        for (GameText key : keys) {
-            texts[key.ordinal()] = table.getString(key.getTranslationKey());
-        }
-
-        return texts;
     }
 
     private static @NotNull String fillNumbers(@NotNull String translated, @NotNull String english) {
@@ -105,10 +89,7 @@ public final class GameTexts {
 
 
     private final @NotNull SmogfrontContent content;
-
-    private @NotNull GameLanguage language;
-    private @NotNull ResourceBundle table;
-    private @NotNull String @NotNull [] texts;
+    private final @NotNull TextTable<GameText> texts;
 
     /**
      * Creates a {@link GameTexts} instance that follows the current locale of a run's context.
@@ -119,29 +100,14 @@ public final class GameTexts {
      */
     public GameTexts(@NotNull SmogfrontContent content, @NotNull ModContext context) {
         this.content = content;
-
-        this.language = GameLanguage.of(context.getLocale());
-        this.table    = readTable(this.language);
-        this.texts    = readTexts(this.table);
-
-        context.addLocaleListener(this::readLanguage);
+        this.texts   = new TextTable<>(CATALOG, GameText.class, context::getLocale);
     }
 
     /**
      * @return the language of the texts
      */
     public @NotNull GameLanguage getLanguage() {
-        return this.language;
-    }
-
-    private void readLanguage(@NotNull Locale locale) {
-        GameLanguage chosen = GameLanguage.of(locale);
-        ResourceBundle chosenTable = readTable(chosen);
-        String[] chosenTexts = readTexts(chosenTable);
-
-        this.language = chosen;
-        this.table    = chosenTable;
-        this.texts    = chosenTexts;
+        return GameLanguage.of(this.texts.getLocale());
     }
 
     /**
@@ -151,7 +117,7 @@ public final class GameTexts {
      * @return the text in the language
      */
     public @NotNull String get(@NotNull GameText text) {
-        return this.texts[text.ordinal()];
+        return this.texts.get(text);
     }
 
     /**
@@ -161,13 +127,7 @@ public final class GameTexts {
      * @return the texts in the language, in the same order
      */
     public @NotNull List<@NotNull String> getAll(@NotNull List<@NotNull GameText> texts) {
-        List<String> shown = new ArrayList<>(texts.size());
-
-        for (GameText text : texts) {
-            shown.add(this.get(text));
-        }
-
-        return shown;
+        return this.texts.getAll(texts);
     }
 
     /**
@@ -178,7 +138,7 @@ public final class GameTexts {
      * @return the text in the language
      */
     public @NotNull String format(@NotNull GameText text, @NotNull Object @NotNull ... values) {
-        return Exceptions.format(this.get(text), values);
+        return this.texts.format(text, values);
     }
 
     /**
@@ -239,9 +199,10 @@ public final class GameTexts {
      */
     public @NotNull String getTagName(@NotNull String name) {
         String key = CONTENT_PREFIX + UnitTag.KIND.getName() + KEY_SEPARATOR + name + KEY_SEPARATOR + NAME_FIELD;
+        String translated = this.findText(key);
 
-        if (this.table.containsKey(key)) {
-            return this.table.getString(key);
+        if (translated != null) {
+            return translated;
         }
 
         return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
@@ -255,8 +216,9 @@ public final class GameTexts {
      */
     public @NotNull String getMapName(@NotNull String name) {
         String key = MAP_PREFIX + name.strip().toLowerCase(Locale.ROOT).replace(' ', WORD_SEPARATOR);
+        String translated = this.findText(key);
 
-        return this.table.containsKey(key) ? this.table.getString(key) : name;
+        return translated != null ? translated : name;
     }
 
     private @NotNull String translateContentText(@NotNull ContentType type, @NotNull String field, @NotNull String english) {
@@ -266,8 +228,10 @@ public final class GameTexts {
     }
 
     private @Nullable String findContentText(@NotNull ContentType type, @NotNull String field) {
-        String key = CONTENT_PREFIX + type.getKind().getName() + KEY_SEPARATOR + type.getId().getName() + KEY_SEPARATOR + field;
+        return this.findText(CONTENT_PREFIX + type.getKind().getName() + KEY_SEPARATOR + type.getId().getName() + KEY_SEPARATOR + field);
+    }
 
-        return this.table.containsKey(key) ? this.table.getString(key) : null;
+    private @Nullable String findText(@NotNull String key) {
+        return CATALOG.find(key, this.texts.getLocale());
     }
 }

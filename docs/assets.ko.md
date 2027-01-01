@@ -20,7 +20,7 @@ Python 3.12와 `assets/requirements.txt`가 필요하고, 스프라이트와 지
 python -m pip install -r assets/requirements.txt
 ```
 
-Blender 실행 파일은 `--blender <실행 파일>`, 환경 변수 `BLENDER`, 경로의 `blender` 순으로 찾습니다. 렌더한 프레임, 미리보기, 로그는 `.cache/`에 저장됩니다.
+Blender 실행 파일은 `--blender <실행 파일>`, 환경 변수 `BLENDER`, 경로의 `blender` 순으로 찾습니다. 렌더한 프레임, 스프라이트 미리보기, 로그는 `.cache/`에 저장됩니다.
 
 ## 구성
 
@@ -41,16 +41,17 @@ Blender 실행 파일은 `--blender <실행 파일>`, 환경 변수 `BLENDER`, �
 python assets/render/bake.py [--blender <실행 파일>] [--workers 3] [--resume] [에셋 ...]
 ```
 
-모델을 렌더해 시트를 `pack/sprites/<에셋>/`에, 아이콘을 `pack/icons/production/`에 쓰고 팩 색인을 씁니다. 에셋 이름이 없으면 모든 모델을 굽습니다. `--resume`은 이미 렌더한 프레임을 다시 씁니다.
+모델을 렌더해 시트를 `pack/sprites/<에셋>/`에, 아이콘을 `pack/icons/production/`에 쓰고 팩 색인을 씁니다. 에셋 이름이 없으면 모든 모델을 굽습니다. `--resume`은 이미 렌더한 프레임을 그대로 둡니다.
 
 | 스크립트 | 역할 |
 |---|---|
 | `render_sprites.py` | Blender에서 모델의 프레임 렌더 |
 | `assemble.py` | 프레임으로 시트 만들기 |
 | `icons.py` | 생산 아이콘 그리기 |
+| `frames.py` | 렌더한 프레임 읽기 |
 | `blocks.py` | `.blocks` 파일 읽기와 쓰기 |
-| `scale.py` | 시트의 미터당 픽셀 |
-| `parts.py` | 포탑처럼 모델의 한 부분인 에셋 |
+| `scale.py` | 시트의 미터당 픽셀, 사람 모델 목록 |
+| `parts.py` | 포탑처럼 모델의 한 부분인 에셋과 그 방향 수 |
 | `muzzles.py` | 모델에서 탄이 나가는 부분 |
 | `flyers.py` | 비행 유닛의 에셋 |
 
@@ -59,13 +60,13 @@ python assets/render/bake.py [--blender <실행 파일>] [--workers 3] [--resume
 - 클립은 클립 이름의 NLA 트랙이며, 오브젝트나 머티리얼 노드 트리에 있습니다.
 - `team` 머티리얼이 팀 색을 나타냅니다.
 - 클립에 트랙이 없는 부분은 Construct나 SetUp이 움직이면 그 끝의 모습으로, 아니면 처음으로 움직이는 클립의 시작 모습으로 있습니다.
-- Walk, Drive, Fly 클립이 있는 에셋은 16방향으로, 나머지는 한 방향으로 렌더합니다.
+- Walk, Drive, Fly 클립이 있는 에셋과 모듈 `faber-jack-*`, `faber-hauler-*`는 16방향으로, 모델의 부분은 `parts.py`가 정한 방향 수로, 나머지 에셋은 한 방향으로 렌더합니다.
 - 공격하는 에셋은 `muzzles.py`에 항목이 필요합니다. 도구 `check-pack`이 항목 없는 유닛을 알려 줍니다.
 - 기본 크기가 아닌 에셋은 `render_sprites.py`의 `SCALES`에 비율이 있습니다.
 
-시트는 클립 하나입니다. `<에셋>-<클립>.blocks`와 `<에셋>-<클립>-team.blocks`에는 그림과 팀 색 마스크의 BC3 블록이, `<에셋>-<클립>.json`에는 프레임 크기, 열, 행, 기준점, 총구, 애니메이션이 있습니다. 열은 프레임, 행은 위에서 시계 방향으로 도는 방향입니다.
+시트는 클립 하나입니다. `<에셋>-<클립>.blocks`와 `<에셋>-<클립>-team.blocks`에는 그림과 팀 색 마스크(팀 색이 있는 클립만)의 BC3 블록이, `<에셋>-<클립>.json`에는 프레임 크기, 열, 행, 기준점, 총구, 애니메이션이 있습니다. 열은 프레임, 행은 위에서 시계 방향으로 도는 방향입니다.
 
-시점은 지면에서 55도 위의 직교 투영입니다. 시트는 미터당 32픽셀이고, 게임은 확대 1에서 절반 크기로 그립니다.
+시점은 지면에서 55도 위의 직교 투영입니다. 시트는 미터당 32픽셀이고, 사람 시트는 42.67픽셀이라 사람이 실제의 4/3 크기로 보입니다. 게임은 모든 시트를 확대 1에서 절반 크기로 그립니다.
 
 ## 지형 타일
 
@@ -79,7 +80,7 @@ python assets/terrain/build.py [--tileset <이름>] [--blender <실행 파일>]
 
 | 명령 | 만드는 것 |
 |---|---|
-| `python assets/2d/cut.py` | 아이콘, 커서, 이펙트, 데칼, 문장, 로고, 스모그 밀도, 런처 아이콘과 배너 |
+| `python assets/2d/cut.py` | 아이콘, 커서, 이펙트, 데칼, 문장, 로고, 스모그 밀도, 런처 배너 |
 | `python assets/2d/front_cut.py` | 메뉴 배경, 패널, 버튼, 초상화 |
 | `python assets/2d/hud_cut.py` | 게임 화면의 판, 테두리, 버튼 |
 | `python assets/2d/puffs.py` | 연기 아틀라스 |
@@ -90,7 +91,7 @@ python assets/terrain/build.py [--tileset <이름>] [--blender <실행 파일>]
 
 실행한 뒤에는 `python assets/pack_index.py`를 실행합니다.
 
-인터페이스 그림은 화면 픽셀 단위이고, 큰 인터페이스 배율용 `-2x` 판이 있습니다. 월드 그림은 크기가 하나입니다.
+인터페이스 그림은 화면 픽셀 단위이고, 큰 인터페이스 배율용 `-2x` 판이 있습니다. 생산 아이콘에는 `-3x`와 `-4x`도 있고, 메뉴 배경은 크기가 하나입니다. 월드 그림은 크기가 하나입니다.
 
 ## 맵
 
@@ -98,8 +99,8 @@ python assets/terrain/build.py [--tileset <이름>] [--blender <실행 파일>]
 
 | 명령 | 하는 일 |
 |---|---|
-| `python assets/maps/preview.py [--tiles] [map.json] [out.png]` | 맵을 그리고 대칭, 길, 건설 자리 검사 |
-| `python assets/maps/groundtiles.py [--replace] [map.json ...]` | 지형 코드로 맵의 타일 고르기. `--replace`는 이미 있는 타일도 바꿈 |
+| `python assets/maps/preview.py [--tiles] [map.json] [out.png]` | 맵을 `build/maps/<맵>.png`나 지정한 파일에 그리고 대칭, 길, 건설 자리 검사. 맵을 안 주면 Ash Basin |
+| `python assets/maps/groundtiles.py [--replace] [map.json ...]` | 지형 코드로 맵의 타일 고르기. 맵을 안 주면 모든 맵. `--replace`는 이미 있는 타일도 바꿈 |
 
 | 명령 | 만드는 것 |
 |---|---|
@@ -107,7 +108,7 @@ python assets/terrain/build.py [--tileset <이름>] [--blender <실행 파일>]
 | `python assets/maps/long_seal.py`, `pall_runner.py`, `smog_hunt.py`, `stack_barons.py` | 그 이름의 커스텀 맵 |
 | `python assets/maps/test_missions.py` | 시나리오가 플레이하는 `test` 캠페인의 맵 |
 
-이 스크립트는 맵 파일 전체를 쓰므로, 파일이나 편집기에서 고친 내용은 사라집니다.
+이 스크립트는 맵 파일 전체를 쓰므로, 파일이나 편집기에서 고친 내용은 사라집니다. 나머지 맵에는 스크립트가 없습니다.
 
 ## 팩 색인
 

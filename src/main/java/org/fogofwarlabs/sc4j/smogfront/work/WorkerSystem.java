@@ -258,18 +258,18 @@ public final class WorkerSystem implements GameSystem, TickPhase {
 
         Arrays.fill(this.counts, 0);
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
-            OrderType order = other != worker && other.isInGame() ? orders.getOrderType(other) : null;
-            Unit target = order != null && (order == this.gatherOrder || order == this.returnOrder) ? harvest.getGatherTarget(other) : null;
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
+            OrderType order = other != worker && other.isInGame() ? orders.findOrderType(other) : null;
+            Unit target = order != null && (order == this.gatherOrder || order == this.returnOrder) ? harvest.findGatherTarget(other) : null;
 
             if (target != null) {
                 this.counts[target.getIndex()]++;
             }
         }
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
             if (other == container || !other.isInGame() || harvest.getResourceAmount(other) <= 0 ||
-                harvest.getResourceKind(other) != harvest.getResourceKind(container) || wrecks.isWreck(other)) {
+                harvest.findResourceKind(other) != harvest.findResourceKind(container) || wrecks.isWreck(other)) {
                 continue;
             }
 
@@ -316,7 +316,7 @@ public final class WorkerSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean canSalvage(@NotNull Unit worker) {
-        UnitType type = worker.getType();
+        UnitType type = worker.findType();
 
         return type != null && requireAttached(this.unitTable).get(WorkProperties.SALVAGES, type);
     }
@@ -390,9 +390,9 @@ public final class WorkerSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isDropOff(@NotNull Unit worker, @NotNull Unit dropOff) {
-        UnitType type = dropOff.getType();
+        UnitType type = dropOff.findType();
 
-        return type != null && dropOff.isInGame() && dropOff.isComplete() && dropOff.getOwner() == worker.getOwner() &&
+        return type != null && dropOff.isInGame() && dropOff.isComplete() && dropOff.findOwner() == worker.findOwner() &&
                requireAttached(this.unitTable).has(UnitProperties.TAGS, type, UnitTag.RESOURCE_DEPOT);
     }
 
@@ -410,9 +410,9 @@ public final class WorkerSystem implements GameSystem, TickPhase {
         HarvestSystem harvest = attachedGame.getSystem(HarvestSystem.KEY);
         BooleanColumn loads = requireAttached(this.wreckLoads);
 
-        ResourceKind kind = harvest.getCarriedKind(worker);
-        UnitType type = dropOff.getType();
-        Player owner = worker.getOwner();
+        ResourceKind kind = harvest.findCarriedKind(worker);
+        UnitType type = dropOff.findType();
+        Player owner = worker.findOwner();
         boolean wreck = loads.get(worker.getIndex());
 
         int delivered = harvest.deliver(worker, dropOff);
@@ -456,18 +456,18 @@ public final class WorkerSystem implements GameSystem, TickPhase {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         boolean start = game.getTick() <= START_TICKS;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
             if (type == null || !unit.isInGame() || !unit.isComplete() || !table.has(UnitProperties.TAGS, type, UnitTag.WORKER)) {
                 continue;
             }
 
-            OrderType order = orders.getOrderType(unit);
+            OrderType order = orders.findOrderType(unit);
             int index = unit.getIndex();
 
             if (order == this.gatherOrder || order == this.returnOrder) {
-                Unit container = harvest.getGatherTarget(unit);
+                Unit container = harvest.findGatherTarget(unit);
 
                 if (container != null) {
                     remembered.set(index, container);
@@ -478,7 +478,7 @@ public final class WorkerSystem implements GameSystem, TickPhase {
                 repairers.set(index, false);
                 remembered.set(index, null);
 
-                if (construction.getConstructedBuilding(unit) != null) {
+                if (construction.findConstructedBuilding(unit) != null) {
                     movement.setImmovable(unit, true);
                 }
             } else if (order == this.repairOrder) {

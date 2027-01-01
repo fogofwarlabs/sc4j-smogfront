@@ -9,6 +9,7 @@ import org.fogofwarlabs.sc4j.engine.movement.MotionState;
 import org.fogofwarlabs.sc4j.engine.movement.MovementFlag;
 import org.fogofwarlabs.sc4j.engine.movement.MovementSystem;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitBounds;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitFilter;
@@ -247,7 +248,7 @@ final class MovementScenarios {
         List<Unit> wardens = field.spawnBlock(field.getSeren(), "warden", GROUP_SIZE, GROUP_ROW, PASS_START_X, PASS_START_Y, GROUP_STEP);
 
         field.run(START_TICKS);
-        field.orderAll(wardens, orders.getMove(), OrderTarget.ofPoint(PASS_TARGET_X, PASS_TARGET_Y));
+        field.orderAll(wardens, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(PASS_TARGET_X, PASS_TARGET_Y));
 
         ProgressWatch watch = new ProgressWatch(field, wardens);
         int restTick = watch.runUntilRest(MOVE_TICKS);
@@ -271,7 +272,7 @@ final class MovementScenarios {
         int targetX = bounds.getLeft(habitat) - BESIDE_GAP;
 
         field.run(START_TICKS);
-        field.orderAll(wardens, orders.getMove(), OrderTarget.ofPoint(targetX, BESIDE_Y));
+        field.orderAll(wardens, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(targetX, BESIDE_Y));
 
         ProgressWatch watch = new ProgressWatch(field, wardens);
         int restTick = watch.runUntilRest(MOVE_TICKS);
@@ -318,7 +319,7 @@ final class MovementScenarios {
         List<Unit> wardens = field.spawnBlock(field.getSeren(), "warden", GROUP_SIZE, GROUP_ROW, FIELD_ARMY_X, FIELD_ARMY_Y, GROUP_STEP);
 
         field.run(1);
-        field.orderAll(tenders, orders.getGather(), OrderTarget.ofUnit(husk));
+        field.orderAll(tenders, orders.getType(StandardOrder.GATHER), OrderTarget.ofUnit(husk));
 
         int startAlloy = economy.getAmount(field.getSeren(), this.content.getAlloy());
 
@@ -328,7 +329,7 @@ final class MovementScenarios {
 
         for (int tick = 1; tick <= FIELD_TICKS; tick++) {
             if (tick == FIELD_ARMY_TICK) {
-                field.orderAll(wardens, orders.getMove(), OrderTarget.ofPoint(FIELD_TARGET_X, FIELD_TARGET_Y));
+                field.orderAll(wardens, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(FIELD_TARGET_X, FIELD_TARGET_Y));
             }
 
             field.run(1);
@@ -359,7 +360,7 @@ final class MovementScenarios {
         Unit tender = field.spawn(field.getSeren(), "tender", ZENITH_START_X, ZENITH_Y);
 
         field.run(START_TICKS);
-        field.order(tender, orders.getMove(), OrderTarget.ofPoint(ZENITH_TARGET_X, ZENITH_Y));
+        field.order(tender, orders.getType(StandardOrder.MOVE), OrderTarget.ofPoint(ZENITH_TARGET_X, ZENITH_Y));
 
         ProgressWatch watch = new ProgressWatch(field, List.of(tender));
         int overlapTicks = 0;
@@ -394,7 +395,8 @@ final class MovementScenarios {
         int moved = 0;
 
         for (Unit tender : tenders) {
-            field.order(tender, this.content.getOrders().getMove(), OrderTarget.ofPoint(tender.getPositionX(), tender.getPositionY() + FULL_STEP));
+            field.order(tender, this.content.getOrders().getType(StandardOrder.MOVE),
+                        OrderTarget.ofPoint(tender.getPositionX(), tender.getPositionY() + FULL_STEP));
         }
 
         field.run(FULL_TICKS);

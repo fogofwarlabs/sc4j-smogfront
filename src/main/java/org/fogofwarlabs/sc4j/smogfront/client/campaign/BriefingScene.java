@@ -225,7 +225,7 @@ public final class BriefingScene extends PageScene {
             return true;
         }
 
-        if (event.getType() != InputEvent.Type.BUTTON_PRESSED || event.getButton() != PointerButton.LEFT) {
+        if (event.getType() != InputEvent.Type.BUTTON_PRESSED || event.findButton() != PointerButton.LEFT) {
             return false;
         }
 

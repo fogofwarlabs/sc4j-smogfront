@@ -463,7 +463,7 @@ final class SentenceView extends EditorWidget {
         this.layOut();
 
         float contentY = y + this.scroll.getOffset();
-        UiLayer layer = this.getLayer();
+        UiLayer layer = this.findLayer();
         float originX = (layer != null ? layer.getX() : 0) + this.getLeft();
         float originY = (layer != null ? layer.getY() : 0) + this.getTop() - this.scroll.getOffset();
 

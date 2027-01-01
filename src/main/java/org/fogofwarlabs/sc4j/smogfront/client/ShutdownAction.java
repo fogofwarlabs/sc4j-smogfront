@@ -79,9 +79,9 @@ public final class ShutdownAction implements CommandAction {
      * @return {@code true} if the command card of the unit shows the action, {@code false} otherwise
      */
     public boolean isOffered(@NotNull Player player, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
-        return unit.getOwner() == player && type != null && unit.isComplete() && this.game.getSystem(DeviceSystem.KEY).getShutdownTime(type) > 0;
+        return unit.findOwner() == player && type != null && unit.isComplete() && this.game.getSystem(DeviceSystem.KEY).getShutdownTime(type) > 0;
     }
 
     /**

@@ -322,7 +322,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
                                                 CellFieldTexture.TexelPainter.gradient(CLEAR_MINIMAP_COLOR, MINIMAP_COLOR));
 
         this.haze.setSmoothingPasses(SMOOTHING_PASSES);
-        this.haze.setFadeMilliseconds(FADE_MILLISECONDS);
+        this.haze.setFadeMillis(FADE_MILLISECONDS);
         this.minimapHaze.setSmoothingPasses(MINIMAP_SMOOTHING_PASSES);
 
         this.sinceStep         = 0;
@@ -355,7 +355,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
      */
     @Override
     public void update(@NotNull FrameTime time) {
-        this.sinceStep += time.getMilliseconds();
+        this.sinceStep += time.getMillis();
 
         if (this.stepped && this.sinceStep < STEP_MILLISECONDS) {
             return;
@@ -414,7 +414,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
-            UnitType type = unitView.getType();
+            UnitType type = unitView.findType();
 
             if (type == null || !unitView.isPlaced() || player != null && !this.view.isUnitVisible(player, unit)) {
                 continue;
@@ -446,7 +446,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
         this.updateThinning(player);
         this.updateCores(player, immediate);
 
-        Faction faction = player != null ? this.view.getPlayerView(player).getFaction() : null;
+        Faction faction = player != null ? this.view.getPlayerView(player).findFaction() : null;
         int haze = faction != null ? this.factions.get(DeviceProperties.SMOG_HAZE, faction) : DeviceProperties.DEFAULT_SMOG_HAZE;
 
         this.hazeShare = haze / PERCENT;
@@ -528,8 +528,8 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
-            UnitType type = unitView.getType();
-            Player owner = unitView.getOwner();
+            UnitType type = unitView.findType();
+            Player owner = unitView.findOwner();
 
             if (owner == null || type == null || !unitView.isPlaced() || !this.relations.sharesVision(owner, player)) {
                 continue;
@@ -583,7 +583,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
-            UnitType type = unitView.getType();
+            UnitType type = unitView.findType();
             float reach = this.smog.getReach(unit) * CORE_REACH_SHARE;
 
             if (type == null || reach <= 0 || !unitView.isPlaced() || this.devices.isSealed(unit) ||
@@ -699,7 +699,7 @@ public final class SmogLayer implements WorldLayer, AutoCloseable {
      */
     private void drawRestart(@NotNull ViewTransform viewport, @NotNull Unit device, @NotNull UnitView deviceView) {
         Unit holder = this.devices.isStopped(device) ? this.devices.findHolder(device) : null;
-        UnitType holderType = holder != null ? holder.getType() : null;
+        UnitType holderType = holder != null ? holder.findType() : null;
         int restartTime = holderType != null ? this.unitTypes.get(DeviceProperties.RESTART_TIME, holderType) : 0;
         int remaining = this.devices.getRestartTime(device);
 

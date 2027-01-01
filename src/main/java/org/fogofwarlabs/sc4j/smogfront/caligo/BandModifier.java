@@ -66,9 +66,9 @@ public final class BandModifier<S extends ContentType> implements StatModifier<S
      */
     @Override
     public int apply(@NotNull StatQuery<S> query, int value) {
-        Unit unit = query.getUnit();
+        Unit unit = query.findUnit();
         Unit camp = unit != null ? query.getGame().getSystem(BandSystem.KEY).findCamp(unit) : null;
-        UnitType campType = camp != null ? camp.getType() : null;
+        UnitType campType = camp != null ? camp.findType() : null;
 
         if (campType == null) {
             return value;

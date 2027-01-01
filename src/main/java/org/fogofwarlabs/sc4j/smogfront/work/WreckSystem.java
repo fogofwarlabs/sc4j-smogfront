@@ -192,7 +192,7 @@ public final class WreckSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isWreck(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && this.isWreck(type);
     }
@@ -274,10 +274,10 @@ public final class WreckSystem implements GameSystem, TickPhase {
         int gameTime = game.getClock().getGameTime();
         int tick = game.getTick();
 
-        Unit dying = pool.getFirstRetired();
+        Unit dying = pool.findFirstRetired();
 
         while (dying != null) {
-            Unit next = pool.getNextRetired(dying);
+            Unit next = pool.findNextRetired(dying);
 
             if (dying.getReleaseTime() != UnitLifecycle.NO_RELEASE_TIME && dying.getReleaseTime() <= gameTime) {
                 this.leaveWreck(game, dying);
@@ -288,10 +288,10 @@ public final class WreckSystem implements GameSystem, TickPhase {
 
         this.noteSalvaged(game);
 
-        Unit unit = pool.getFirstUsed();
+        Unit unit = pool.findFirstUsed();
 
         while (unit != null) {
-            Unit next = pool.getNextUsed(unit);
+            Unit next = pool.findNextUsed(unit);
 
             if (unit.isInGame() && this.isWreck(unit)) {
                 int age = this.salvaged[unit.getIndex()] ? wreckAges.get(unit.getIndex()) : wreckAges.get(unit.getIndex()) + 1;
@@ -317,9 +317,9 @@ public final class WreckSystem implements GameSystem, TickPhase {
 
         Arrays.fill(this.salvaged, false);
 
-        for (Unit worker = pool.getFirstUsed(); worker != null; worker = pool.getNextUsed(worker)) {
-            OrderType order = worker.isInGame() ? orders.getOrderType(worker) : null;
-            Unit target = order == this.gatherOrder || order == this.returnOrder ? harvest.getGatherTarget(worker) : null;
+        for (Unit worker = pool.findFirstUsed(); worker != null; worker = pool.findNextUsed(worker)) {
+            OrderType order = worker.isInGame() ? orders.findOrderType(worker) : null;
+            Unit target = order == this.gatherOrder || order == this.returnOrder ? harvest.findGatherTarget(worker) : null;
 
             if (target != null) {
                 this.salvaged[target.getIndex()] = true;
@@ -331,10 +331,10 @@ public final class WreckSystem implements GameSystem, TickPhase {
      * Puts the wreck of a dying unit where the unit lies, if its type leaves one that holds alloy.
      */
     private void leaveWreck(@NotNull Game attachedGame, @NotNull Unit dying) {
-        UnitType type = dying.getType();
+        UnitType type = dying.findType();
         UnitType wreckType = type != null ? requireAttached(this.unitTable).get(WorkProperties.WRECK, type) : null;
         int amount = type != null ? this.getWreckAmount(type) : 0;
-        Player owner = this.neutral != null ? this.neutral : dying.getOwner();
+        Player owner = this.neutral != null ? this.neutral : dying.findOwner();
 
         if (wreckType == null || amount <= 0 || owner == null) {
             return;
@@ -374,7 +374,7 @@ public final class WreckSystem implements GameSystem, TickPhase {
      * Records a structure with hit points found over the checked wreck; accepts no unit, so that the search collects nothing.
      */
     private boolean recordCover(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         TypeTable<UnitType> table = requireAttached(this.unitTable);
 
         if (type != null && unit.isInGame() && table.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE) &&

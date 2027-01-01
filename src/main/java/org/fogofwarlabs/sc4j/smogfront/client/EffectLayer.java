@@ -148,9 +148,9 @@ public final class EffectLayer implements WorldLayer, AutoCloseable {
         private final int targetY;
 
         private Launch(@NotNull ProjectileLaunchedEvent event) {
-            this.source  = event.getCredit().getAttackerUnit();
-            this.weapon  = event.getCredit().getWeapon();
-            this.target  = event.getTargetUnit();
+            this.source  = event.getCredit().findAttackerUnit();
+            this.weapon  = event.getCredit().findWeapon();
+            this.target  = event.findTargetUnit();
             this.targetX = event.getTargetX();
             this.targetY = event.getTargetY();
         }
@@ -720,7 +720,7 @@ public final class EffectLayer implements WorldLayer, AutoCloseable {
      * muzzle flash of a weapon that flashes wait for the next drawing.
      */
     private void startHit(@NotNull WeaponFiredEvent event) {
-        if (event.getProjectile() != null) {
+        if (event.findProjectile() != null) {
             return;
         }
 
@@ -728,7 +728,7 @@ public final class EffectLayer implements WorldLayer, AutoCloseable {
         Unit attacker = event.getAttackerUnit();
         Unit target = event.getTargetUnit();
         VisualSprite hit = this.hits.get(weapon);
-        UnitType targetType = target.getType();
+        UnitType targetType = target.findType();
 
         if (hit != null && targetType != null) {
             CollisionShape box = this.unitTable.get(UnitProperties.COLLISION, targetType);
@@ -780,7 +780,7 @@ public final class EffectLayer implements WorldLayer, AutoCloseable {
      */
     private void startDeath(@NotNull UnitRemovedEvent event) {
         Unit unit = event.getUnit();
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null || unit.getLifecycleState() != UnitLifecycleState.DYING) {
             return;
@@ -953,7 +953,7 @@ public final class EffectLayer implements WorldLayer, AutoCloseable {
         }
 
         for (ProjectileView projectile : projectiles) {
-            MotionProfile profile = projectile.getMotionProfile();
+            MotionProfile profile = projectile.findMotionProfile();
 
             if (profile == null || this.isFollowed(projectile)) {
                 continue;
@@ -1007,7 +1007,7 @@ public final class EffectLayer implements WorldLayer, AutoCloseable {
      * Checks whether a unit fired one of its weapons at most {@value #FRESH_SHOT_TICKS} ticks ago.
      */
     private boolean hasJustFired(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null) {
             return false;
@@ -1032,7 +1032,7 @@ public final class EffectLayer implements WorldLayer, AutoCloseable {
     }
 
     private boolean isAirborne(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && AirProperties.isAirborne(this.unitTable, type);
     }

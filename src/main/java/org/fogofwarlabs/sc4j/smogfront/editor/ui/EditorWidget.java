@@ -43,14 +43,14 @@ public abstract class EditorWidget extends Widget implements TooltipSource {
      * @return {@code true} if the shift key is held in the widget's layer, {@code false} otherwise
      */
     protected final boolean isShiftDown() {
-        return this.getLayer() != null && KeyModifier.SHIFT.isIn(this.getLayer().getModifiers());
+        return this.findLayer() != null && KeyModifier.SHIFT.isIn(this.findLayer().getModifiers());
     }
 
     /**
      * @return {@code true} if the control key is held in the widget's layer, {@code false} otherwise
      */
     protected final boolean isControlDown() {
-        return this.getLayer() != null && KeyModifier.CONTROL.isIn(this.getLayer().getModifiers());
+        return this.findLayer() != null && KeyModifier.CONTROL.isIn(this.findLayer().getModifiers());
     }
 
 

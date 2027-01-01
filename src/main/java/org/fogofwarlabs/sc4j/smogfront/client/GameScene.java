@@ -7,7 +7,7 @@ import org.fogofwarlabs.sc4j.engine.action.ActionVerdict;
 import org.fogofwarlabs.sc4j.engine.app.ClientScene;
 import org.fogofwarlabs.sc4j.engine.app.FrameContext;
 import org.fogofwarlabs.sc4j.engine.app.SceneClient;
-import org.fogofwarlabs.sc4j.engine.app.scene.SceneSession;
+import org.fogofwarlabs.sc4j.engine.app.scene.ShownSession;
 import org.fogofwarlabs.sc4j.engine.client.command.*;
 import org.fogofwarlabs.sc4j.engine.client.console.ConsoleCommandRegistry;
 import org.fogofwarlabs.sc4j.engine.client.cursor.CursorContext;
@@ -44,6 +44,7 @@ import org.fogofwarlabs.sc4j.engine.map.format.json.StandardMapData;
 import org.fogofwarlabs.sc4j.engine.mod.ModContext;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.production.ProductionWaitStartedEvent;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.session.GameSession;
 import org.fogofwarlabs.sc4j.engine.session.SimulationPacer;
@@ -97,7 +98,7 @@ import java.util.Locale;
  * ({@code /help} lists them), any other line goes to everybody in the game as a chat line of the person ({@link GameRun#sendChat}). A chat
  * line shows the name of its sender in the sender's colour. F1 selects the next idle worker.
  * <p>
- * The run runs the ticks of the game until it is decided, and the game is measured in the client's profile ({@link SceneSession}) until
+ * The run runs the ticks of the game until it is decided, and the game is measured in the client's profile ({@link ShownSession}) until
  * the scene closes. A game whose person's side is decided shows the person's outcome in one line over the map. The
  * game's shell ({@link GameShell}) plays its sounds, takes the keys the screen does not use, such as Escape for the pause menu, and changes
  * to the outcome screen of a decided game.
@@ -317,14 +318,14 @@ public final class GameScene implements ClientScene {
             texts.setText(content.getShutdownOrder(), shutdownText, true);
         }
 
-        texts.setText(orders.getMove(), gameTexts.get(GameText.ORDER_MOVING), false);
-        texts.setText(orders.getAttack(), gameTexts.get(GameText.ORDER_ATTACKING), true);
-        texts.setText(orders.getAttackMove(), gameTexts.get(GameText.ORDER_ADVANCING), false);
-        texts.setText(orders.getPatrol(), gameTexts.get(GameText.ORDER_PATROLLING), false);
-        texts.setText(orders.getHoldPosition(), gameTexts.get(GameText.ORDER_HOLDING), false);
-        texts.setText(orders.getGather(), gameTexts.get(GameText.ORDER_GATHERING), true);
-        texts.setText(orders.getReturnResources(), gameTexts.get(GameText.ORDER_RETURNING), false);
-        texts.setText(orders.getBuild(), gameTexts.get(GameText.ORDER_BUILDING), false);
+        texts.setText(orders.getType(StandardOrder.MOVE), gameTexts.get(GameText.ORDER_MOVING), false);
+        texts.setText(orders.getType(StandardOrder.ATTACK), gameTexts.get(GameText.ORDER_ATTACKING), true);
+        texts.setText(orders.getType(StandardOrder.ATTACK_MOVE), gameTexts.get(GameText.ORDER_ADVANCING), false);
+        texts.setText(orders.getType(StandardOrder.PATROL), gameTexts.get(GameText.ORDER_PATROLLING), false);
+        texts.setText(orders.getType(StandardOrder.HOLD_POSITION), gameTexts.get(GameText.ORDER_HOLDING), false);
+        texts.setText(orders.getType(StandardOrder.GATHER), gameTexts.get(GameText.ORDER_GATHERING), true);
+        texts.setText(orders.getType(StandardOrder.RETURN_RESOURCES), gameTexts.get(GameText.ORDER_RETURNING), false);
+        texts.setText(orders.getType(StandardOrder.BUILD), gameTexts.get(GameText.ORDER_BUILDING), false);
 
         return texts;
     }
@@ -340,7 +341,7 @@ public final class GameScene implements ClientScene {
     private static boolean refuseBlockedSite(@NotNull GameScreen screen, @NotNull InputEvent event) {
         PlacementLayer placement = screen.getPlacement();
 
-        if (event.getType() != InputEvent.Type.BUTTON_PRESSED || event.getButton() != PointerButton.LEFT || !placement.isShown()) {
+        if (event.getType() != InputEvent.Type.BUTTON_PRESSED || event.findButton() != PointerButton.LEFT || !placement.isShown()) {
             return false;
         }
 
@@ -371,7 +372,7 @@ public final class GameScene implements ClientScene {
     private static @NotNull CursorContext findCursorContext(@NotNull GameScreen screen, @NotNull RallyAction rally) {
         CursorContext context = screen.getStandardCursorResolver().findContext();
 
-        return context == CursorContext.TARGET && screen.getIssuer().getPendingAction() == rally ? SmogfrontSkin.RALLY : context;
+        return context == CursorContext.TARGET && screen.getIssuer().findPendingAction() == rally ? SmogfrontSkin.RALLY : context;
     }
 
     /**
@@ -385,7 +386,7 @@ public final class GameScene implements ClientScene {
     private static @NotNull CommandIssuer createIssuer(GameScreen.@NotNull PartContext parts, @NotNull OrderMarkerLayer markers) {
         GameSession session = parts.getSession();
 
-        return new StandardCommandIssuer(session.getLocalPlayer(), markers.wrap(session.getCommandSink()), parts.getScreenSelection().getSelection(),
+        return new StandardCommandIssuer(session.findLocalPlayer(), markers.wrap(session.findCommandSink()), parts.getScreenSelection().getSelection(),
                                          new KeyBindingTable<>(StandardCommandIssuer.COMPARED_MODIFIERS), parts.getTargetPicker());
     }
 
@@ -398,7 +399,7 @@ public final class GameScene implements ClientScene {
     private boolean loaded;
     private @Nullable Exception loadFailure;
 
-    private final @NotNull SceneSession sceneSession;
+    private final @NotNull ShownSession shownSession;
     private final ModContext.@NotNull LocaleListener localeListener;
     private @NotNull StandardPresentationEventBus presentationEvents;
 
@@ -463,7 +464,7 @@ public final class GameScene implements ClientScene {
         this.loaded      = false;
         this.loadFailure = null;
 
-        this.sceneSession       = new SceneSession(shared.getClient());
+        this.shownSession       = new ShownSession(shared.getClient());
         this.localeListener     = this::applyLocale;
         this.presentationEvents = new StandardPresentationEventBus();
 
@@ -587,7 +588,7 @@ public final class GameScene implements ClientScene {
         this.runOpened = true;
 
         this.shared.getSprites().awaitResident();
-        this.run.open(context, this.sceneSession);
+        this.run.open(context, this.shownSession);
 
         Game created = this.run.getGame();
         MapModel map = this.shared.getMaps().getCatalog().require(created.getSetup());
@@ -698,7 +699,7 @@ public final class GameScene implements ClientScene {
         ProductionQueuePanel queue = new ProductionQueuePanel(view, shown.getSelection(), shown.getIssuer(), font, texts::getName, shown.getTexts());
 
         ConsoleCommandRegistry typed = new ConsoleCommandRegistry(PAGE_LINES);
-        ChatPanel messages = new ChatPanel(typed, this.run::sendChat, MESSAGE_LINES);
+        ChatPanel messages = new ChatPanel(typed, this.run::sendChat, MESSAGE_LINES, this.shared.getClient().getLayers().getClipboard());
 
         IdleWorkerButton workers = new IdleWorkerButton(view, shown.getSelection(), shown.getCamera(),
                                                         played.getContent().getTable(UnitType.KIND), texts, font);
@@ -818,7 +819,7 @@ public final class GameScene implements ClientScene {
     public void update(long time) {
         Game current = this.game;
         SimulationPacer running = this.pacer;
-        GameSession session = this.sceneSession.getSession();
+        GameSession session = this.shownSession.findSession();
         GameScreen shown = this.requireScreen();
 
         if (current == null || running == null || session == null) {
@@ -1031,7 +1032,7 @@ public final class GameScene implements ClientScene {
             return workers != null && workers.selectNext();
         }
 
-        return event.getKey() == Key.ESCAPE && grid != null && shown.getIssuer().getPendingAction() == null && grid.runEscape();
+        return event.getKey() == Key.ESCAPE && grid != null && shown.getIssuer().findPendingAction() == null && grid.runEscape();
     }
 
     /**
@@ -1103,7 +1104,7 @@ public final class GameScene implements ClientScene {
                     }
                 },
                 this.presentationEvents::detach,
-                this.sceneSession::close,
+                this.shownSession::close,
                 () -> {
                     if (opened) {
                         this.run.close();

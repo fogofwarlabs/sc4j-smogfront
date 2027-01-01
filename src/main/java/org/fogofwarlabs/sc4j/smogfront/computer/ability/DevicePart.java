@@ -62,7 +62,7 @@ public final class DevicePart implements ComputerPart {
             Unit worker = world.getWorkers().get(index);
 
             if (world.getMarks().get(worker) == UnitMarks.STOPPER) {
-                if (orders.getOrderType(worker) == shutdown) {
+                if (orders.findOrderType(worker) == shutdown) {
                     return;
                 }
 

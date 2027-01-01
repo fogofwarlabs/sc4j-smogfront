@@ -96,8 +96,8 @@ public final class SmogRegeneration implements GameSystem, TickPhase {
         CombatSystem combat = game.getSystem(CombatSystem.KEY);
         SmogSystem smog = game.getSystem(SmogSystem.KEY);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
             int rate = type != null && unit.isInGame() && unit.isComplete() ? this.getRegeneration(type) : 0;
 
             if (rate <= 0 || !smog.isSmog(unit.getPositionX(), unit.getPositionY())) {

@@ -1,9 +1,12 @@
 package org.fogofwarlabs.sc4j.smogfront.editor.ui;
 
+import org.fogofwarlabs.sc4j.engine.client.input.Key;
+import org.fogofwarlabs.sc4j.engine.client.input.KeyModifier;
 import org.fogofwarlabs.sc4j.engine.client.render.Canvas;
 import org.fogofwarlabs.sc4j.engine.client.ui.TextInput;
 import org.fogofwarlabs.sc4j.engine.client.ui.UiKey;
 import org.fogofwarlabs.sc4j.engine.client.ui.UiLayer;
+import org.fogofwarlabs.sc4j.engine.client.ui.model.TextEditOperation;
 import org.fogofwarlabs.sc4j.engine.client.ui.theme.Theme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -132,6 +135,25 @@ public final class EditorTextField extends TextInput {
     }
 
     /**
+     * Takes the press of a key while the widget has the focus, before the layer takes it as a {@link UiKey} ({@link #handleKey}): the keys of the
+     * edit operations ({@link TextEditOperation#ofKey}).
+     *
+     * @param key       the pressed key
+     * @param modifiers the held modifiers, a mask of {@link KeyModifier} bits
+     * @return {@code true} if the widget used the press, {@code false} to let the layer handle it
+     */
+    @Override
+    public boolean handleKeyPressed(@NotNull Key key, int modifiers) {
+        boolean used = super.handleKeyPressed(key, modifiers);
+
+        if (used) {
+            this.reportEdited();
+        }
+
+        return used;
+    }
+
+    /**
      * Takes a key while the widget has the focus: Enter commits the text and runs the action of the field, Escape puts back the last set text and
      * leaves the field, and another key edits the text.
      *
@@ -153,7 +175,7 @@ public final class EditorTextField extends TextInput {
         }
 
         if (key == UiKey.ESCAPE) {
-            UiLayer layer = this.getLayer();
+            UiLayer layer = this.findLayer();
 
             super.setText(this.committed);
             this.reportEdited();
@@ -175,8 +197,8 @@ public final class EditorTextField extends TextInput {
     }
 
     /**
-     * Takes a typed character while the widget has the focus: a printable character inserts at the cursor while the text has fewer code points
-     * than its limit.
+     * Takes a typed character while the widget has the focus: a printable character replaces the selection or inserts at the cursor while the
+     * text has fewer code points than its limit.
      *
      * @param codePoint the character
      * @return {@code true} if the widget used the character, {@code false} to let the layer handle it

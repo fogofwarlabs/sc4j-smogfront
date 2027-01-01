@@ -188,8 +188,8 @@ final class HuntDriver implements TickInputs {
         VisibilitySystem visibility = game.getSystem(VisibilitySystem.KEY);
         List<Unit> units = new ArrayList<>();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            Player owner = unit.getOwner();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            Player owner = unit.findOwner();
 
             if (owner == null || !unit.isInGame() || !unit.isComplete() || owner.getIndex() >= 2 * CREW_SIZE) {
                 continue;
@@ -387,7 +387,7 @@ final class HuntDriver implements TickInputs {
         int post = findPost(game, tick, person.slotIndex % CREW_SIZE);
 
         for (Unit unit : findUnits(game, player, true)) {
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type == null) {
                 continue;

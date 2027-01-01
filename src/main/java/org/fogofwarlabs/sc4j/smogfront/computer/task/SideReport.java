@@ -100,7 +100,7 @@ public final class SideReport {
         this.catalog = catalog;
 
         this.controller = game.getSystem(ComputerPlayerSystem.KEY) instanceof StandardComputerPlayerSystem system &&
-                          system.getController(player) instanceof SmogfrontComputerController found ? found : null;
+                          system.findController(player) instanceof SmogfrontComputerController found ? found : null;
 
         this.workers     = new int[MARK_MINUTES.length];
         this.armyValues  = new int[MARK_MINUTES.length];
@@ -136,10 +136,10 @@ public final class SideReport {
         int mark = this.findMark(tick);
         int workerCount = 0;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
-            if (unit.getOwner() != this.player || type == null || !unit.isComplete() || !this.catalog.isMobile(type)) {
+            if (unit.findOwner() != this.player || type == null || !unit.isComplete() || !this.catalog.isMobile(type)) {
                 continue;
             }
 
@@ -217,7 +217,7 @@ public final class SideReport {
     private void observeStanding(@NotNull Unit unit, @NotNull OrderSystem orders, int tick) {
         int index = unit.getIndex();
         long place = (long) unit.getPositionX() << Integer.SIZE | unit.getPositionY();
-        boolean going = orders.getOrderTargetUnit(unit) == null && orders.getOrderType(unit) != null &&
+        boolean going = orders.findOrderTargetUnit(unit) == null && orders.findOrderType(unit) != null &&
                         (orders.getOrderTargetX(unit) != 0 || orders.getOrderTargetY(unit) != 0) &&
                         !IntegerMathUtils.isWithinDistance(unit.getPositionX(), unit.getPositionY(), orders.getOrderTargetX(unit),
                                                            orders.getOrderTargetY(unit), STUCK_REACH);
@@ -246,7 +246,7 @@ public final class SideReport {
 
         text.append("slot=").append(slot != null ? slot.getSlotIndex() : -1);
         text.append(" team=").append(slot != null ? slot.getTeam() : -1);
-        text.append(" faction=").append(slot != null && slot.getFaction() != null ? slot.getFaction().getId().getName() : "none");
+        text.append(" faction=").append(slot != null && slot.findFaction() != null ? slot.findFaction().getId().getName() : "none");
         text.append(" level=").append(this.controller != null ? this.controller.getLevel().getName() : "idle");
         text.append(" opening=").append(this.controller != null ? Opening.OPENINGS.indexOf(this.controller.getWorld().getOpening()) : -1);
         text.append(" outcome=").append(game.getOutcome().getOutcome(this.player));

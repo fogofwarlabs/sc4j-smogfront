@@ -504,7 +504,7 @@ public final class GameShell implements AutoCloseable {
         List<Unit> units = selection.getUnits();
 
         if (assigning || adding) {
-            if (units.isEmpty() || this.person == null || this.view.getUnitView(units.getFirst()).getOwner() != this.person) {
+            if (units.isEmpty() || this.person == null || this.view.getUnitView(units.getFirst()).findOwner() != this.person) {
                 return;
             }
 
@@ -604,12 +604,12 @@ public final class GameShell implements AutoCloseable {
             PlayerOutcome sideOutcome = mapControlled ? PlayerOutcome.PLAYING : TeamOutcomeUtils.findTeamOutcome(this.game, player);
             boolean sideKnockedOut = !mapControlled && TeamOutcomeUtils.isKnockedOut(this.game, player);
 
-            sides.add(new OutcomeScene.Side(this.describe(seat), seat.getSlot().getFaction(),
+            sides.add(new OutcomeScene.Side(this.describe(seat), seat.getSlot().findFaction(),
                                             SetupScene.getColor(seat.getSlot().getColorIndex()), sideOutcome, sideKnockedOut,
                                             this.statistics.getCounts(player)));
 
             if (seat.getPlayer() == local) {
-                faction = seat.getSlot().getFaction();
+                faction = seat.getSlot().findFaction();
             }
         }
 

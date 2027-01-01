@@ -22,6 +22,7 @@ import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.production.ConstructionSystem;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
 import org.fogofwarlabs.sc4j.engine.production.QueueEntry;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.smogfront.computer.army.ArmyStatus;
 import org.fogofwarlabs.sc4j.smogfront.computer.kit.Blueprint;
 import org.fogofwarlabs.sc4j.smogfront.computer.kit.FactionKit;
@@ -481,10 +482,10 @@ public final class ComputerWorld {
 
         this.findEnemy();
 
-        for (Unit unit = this.pool.getFirstUsed(); unit != null; unit = this.pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = this.pool.findFirstUsed(); unit != null; unit = this.pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
-            if (unit.getOwner() != this.player || type == null || !unit.isInGame()) {
+            if (unit.findOwner() != this.player || type == null || !unit.isInGame()) {
                 this.noteAlly(unit, catalog);
 
                 continue;
@@ -560,8 +561,8 @@ public final class ComputerWorld {
      * Notes a complete unit of an ally of the player that is on the map: a structure or an army unit.
      */
     private void noteAlly(@NotNull Unit unit, @NotNull UnitCatalog catalog) {
-        Player owner = unit.getOwner();
-        UnitType type = unit.getType();
+        Player owner = unit.findOwner();
+        UnitType type = unit.findType();
 
         if (owner == null || owner == this.player || type == null || !unit.isInWorld() || !unit.isComplete() ||
             !this.game.getRelations().isAlly(this.player, owner)) {
@@ -643,7 +644,7 @@ public final class ComputerWorld {
      * @return {@code true} if the worker is on its way to a site or builds there, {@code false} otherwise
      */
     public boolean isBuilding(@NotNull Unit worker) {
-        return this.game.getSystem(OrderSystem.KEY).getOrderType(worker) == this.content.getOrders().getBuild();
+        return this.game.getSystem(OrderSystem.KEY).findOrderType(worker) == this.content.getOrders().getType(StandardOrder.BUILD);
     }
 
     /**
@@ -655,7 +656,7 @@ public final class ComputerWorld {
     public @Nullable UnitType findPlannedType(@NotNull Unit worker) {
         ConstructionSystem construction = this.game.getSystem(ConstructionSystem.KEY);
 
-        return this.isBuilding(worker) && construction.getConstructedBuilding(worker) == null ? construction.findConstructionType(worker) : null;
+        return this.isBuilding(worker) && construction.findConstructedBuilding(worker) == null ? construction.findConstructionType(worker) : null;
     }
 
     /**
@@ -750,7 +751,7 @@ public final class ComputerWorld {
     public boolean isHeading(@NotNull Unit unit, @NotNull OrderType order, int x, int y, int slack) {
         OrderSystem orders = this.game.getSystem(OrderSystem.KEY);
 
-        return orders.getOrderType(unit) == order &&
+        return orders.findOrderType(unit) == order &&
                IntegerMathUtils.isWithinDistance(orders.getOrderTargetX(unit), orders.getOrderTargetY(unit), x, y, slack);
     }
 
@@ -796,7 +797,7 @@ public final class ComputerWorld {
             Unit unit = candidates.get(index);
             long distance = IntegerMathUtils.getSquaredDistance(unit.getPositionX(), unit.getPositionY(), x, y);
 
-            if (unit.getType() != blueprint.getSource() || !unit.isComplete() || distance >= nearestDistance ||
+            if (unit.findType() != blueprint.getSource() || !unit.isComplete() || distance >= nearestDistance ||
                 blueprint.isVehicle() && this.isExitTaken(unit)) {
                 continue;
             }
@@ -846,11 +847,11 @@ public final class ComputerWorld {
      */
     private boolean isExitTaken(@NotNull Unit structure) {
         OrderSystem orders = this.game.getSystem(OrderSystem.KEY);
-        OrderType idle = this.content.getOrders().getIdle();
+        OrderType idle = this.content.getOrders().getType(StandardOrder.IDLE);
 
         for (int index = 0; index < this.vehicles.size(); index++) {
             Unit vehicle = this.vehicles.get(index);
-            OrderType order = orders.getOrderType(vehicle);
+            OrderType order = orders.findOrderType(vehicle);
 
             if (order != null && order != idle &&
                 IntegerMathUtils.isWithinDistance(vehicle.getPositionX(), vehicle.getPositionY(),

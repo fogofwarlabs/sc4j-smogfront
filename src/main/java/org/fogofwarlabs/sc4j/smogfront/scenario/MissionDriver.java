@@ -17,6 +17,7 @@ import org.fogofwarlabs.sc4j.engine.order.MutableOrderTarget;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.simulation.TickInputs;
 import org.fogofwarlabs.sc4j.engine.visibility.VisibilitySystem;
 import org.fogofwarlabs.sc4j.smogfront.ability.MinuteEnergySystem;
@@ -120,11 +121,11 @@ final class MissionDriver implements TickInputs {
     }
 
     private static boolean isType(@NotNull Unit unit, @NotNull String name) {
-        return unit.getType().getId().getName().equals(name);
+        return unit.findType().getId().getName().equals(name);
     }
 
     private static boolean isFighter(@NotNull Unit unit) {
-        return List.of("warden", "bulwark", "bulwark-braced", "zenith", "zenith-set").contains(unit.getType().getId().getName());
+        return List.of("warden", "bulwark", "bulwark-braced", "zenith", "zenith-set").contains(unit.findType().getId().getName());
     }
 
     private static int getDistance(@NotNull Unit unit, int x, int y) {
@@ -246,9 +247,9 @@ final class MissionDriver implements TickInputs {
         boolean safe = countFighters(units, place) >= LEAD_FIGHTERS && threat == null;
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             stack = unit.isInGame() && isType(unit, "stack") && place.contains(unit.getPositionX(), unit.getPositionY()) ? unit : stack;
-            home  = unit.isInGame() && isType(unit, "dome") && unit.getOwner() == person && home == null ? unit : home;
+            home  = unit.isInGame() && isType(unit, "dome") && unit.findOwner() == person && home == null ? unit : home;
         }
 
         for (Unit unit : units) {
@@ -343,7 +344,7 @@ final class MissionDriver implements TickInputs {
         if (this.stop == this.stops.size() - 1 && wanted != null && distance <= 2 * FOLLOWER_DISTANCE) {
             RectangleRegion site = getLocation(game, wanted);
 
-            if (game.getSystem(OrderSystem.KEY).getOrderType(worker) == this.content.getOrders().getIdle()) {
+            if (game.getSystem(OrderSystem.KEY).findOrderType(worker) == this.content.getOrders().getType(StandardOrder.IDLE)) {
                 PlayerActions actions = game.getPlayerActions();
 
                 actions.build(actions.getRequest(person), worker, this.getUnitType(wanted), site.getCenterX(), site.getCenterY());

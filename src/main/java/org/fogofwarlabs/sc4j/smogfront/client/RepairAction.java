@@ -71,7 +71,7 @@ public final class RepairAction implements CommandAction {
      * @return {@code true} if the command card of the unit shows the action, {@code false} otherwise
      */
     public boolean isOffered(@NotNull Player player, @NotNull Unit unit) {
-        return unit.getOwner() == player && this.game.getSystem(RepairSystem.KEY).canRepair(unit);
+        return unit.findOwner() == player && this.game.getSystem(RepairSystem.KEY).canRepair(unit);
     }
 
     /**
@@ -88,7 +88,7 @@ public final class RepairAction implements CommandAction {
      */
     @Override
     public boolean issue(@NotNull CommandIssuer issuer, @Nullable CommandTarget target, boolean queued) {
-        Unit repaired = target != null ? target.getUnit() : null;
+        Unit repaired = target != null ? target.findUnit() : null;
 
         if (target == null || repaired == null) {
             this.notices.reportRefusal(ActionVerdict.INVALID_TARGET);

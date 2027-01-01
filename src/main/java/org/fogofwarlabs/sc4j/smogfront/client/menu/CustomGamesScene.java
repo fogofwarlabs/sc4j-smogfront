@@ -211,7 +211,7 @@ public final class CustomGamesScene extends MapPageScene {
             PlayerSlot slot = slots.get(index);
             MapPlayer mapPlayer = data.findPlayer(slot.getSlotIndex());
             MapForce force = mapPlayer != null ? mapPlayer.getForce() : null;
-            Faction faction = slot.getFaction();
+            Faction faction = slot.findFaction();
             boolean person = slot.getControllerKind() == ControllerKind.HUMAN;
             String sideName = person ? texts.get(GameText.SEAT_YOU) : CustomGameUtils.describeSide(this.getShared(), data, slot);
             float bandTop = y + scale.of(index * ROW_STEP);

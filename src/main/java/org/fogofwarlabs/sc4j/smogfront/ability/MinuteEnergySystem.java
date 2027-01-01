@@ -91,8 +91,8 @@ public final class MinuteEnergySystem extends StandardEnergySystem {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         long tick = game.getTick();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
             int rate = type != null && unit.isComplete() ? table.get(AbilityProperties.ENERGY_RATE, type) : 0;
 
             if (rate > 0) {

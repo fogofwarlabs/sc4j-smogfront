@@ -1,12 +1,14 @@
 package org.fogofwarlabs.sc4j.smogfront.scenario;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
+import org.fogofwarlabs.sc4j.base.file.LocalFile;
+import org.fogofwarlabs.sc4j.base.file.LocalFolder;
 import org.fogofwarlabs.sc4j.engine.file.*;
 import org.fogofwarlabs.sc4j.engine.game.*;
 import org.fogofwarlabs.sc4j.engine.map.MapModel;
 import org.fogofwarlabs.sc4j.engine.mod.ModException;
+import org.fogofwarlabs.sc4j.engine.mod.ModFiles;
 import org.fogofwarlabs.sc4j.engine.mod.ModRun;
-import org.fogofwarlabs.sc4j.engine.mod.task.TaskOutputUtils;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.simulation.Simulation;
 import org.fogofwarlabs.sc4j.smogfront.campaign.*;
@@ -27,10 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
-import java.util.stream.Stream;
 
 /**
  * The situations of the scenario task that check the campaign: its file, the rules that open missions, the saved progress, and the missions of the
@@ -60,6 +59,8 @@ final class CampaignScenarios {
     private static final int FULL_STRENGTH = 3;
     private static final int EXTRA_UNITS = 3;
 
+    private static final @NotNull String FOLDER_PREFIX = "campaign-";
+
     /**
      * A part of a situation that writes files to a folder.
      */
@@ -71,7 +72,7 @@ final class CampaignScenarios {
          * @param folder the folder the part writes its files to
          * @throws IOException if a file cannot be read or written
          */
-        void run(@NotNull Path folder) throws IOException;
+        void run(@NotNull LocalFolder folder) throws IOException;
     }
 
     /**
@@ -151,10 +152,8 @@ final class CampaignScenarios {
         report(lines, open.equals(List.of(expected)), moment + " open: " + open);
     }
 
-    private static int countFiles(@NotNull Path folder) throws IOException {
-        try (Stream<Path> files = Files.list(folder)) {
-            return (int) files.count();
-        }
+    private static int countFiles(@NotNull LocalFolder folder) throws IOException {
+        return folder.getFiles().size();
     }
 
     private static void runSimulation(@NotNull Simulation simulation, int ticks) {
@@ -231,19 +230,20 @@ final class CampaignScenarios {
      * Runs a situation.
      *
      * @param name  the name of the situation, one of {@link #NAMES}
+     * @param files the files of the run, whose cache folder holds what the situation writes
      * @param games the games of the run's game definition
      * @param seed  the seed of the games' random generator
      * @param lines receives the lines of the report
      * @throws IllegalArgumentException if no situation has the name
      */
-    void run(@NotNull String name, @NotNull SmogfrontGames games, long seed, @NotNull List<@NotNull String> lines) {
+    void run(@NotNull String name, @NotNull ModFiles files, @NotNull SmogfrontGames games, long seed, @NotNull List<@NotNull String> lines) {
         try {
             switch (name) {
                 case "campaign-file" -> this.runFile(lines);
                 case "campaign-unlock" -> this.runUnlock(lines);
-                case "campaign-progress" -> this.runInFolder(folder -> this.runProgress(folder, lines));
-                case "campaign-carry" -> this.runInFolder(folder -> this.runCarry(folder, games, seed, lines));
-                case "campaign-next" -> this.runInFolder(folder -> this.runNext(folder, games, seed, lines));
+                case "campaign-progress" -> this.runInFolder(files, folder -> this.runProgress(folder, lines));
+                case "campaign-carry" -> this.runInFolder(files, folder -> this.runCarry(folder, games, seed, lines));
+                case "campaign-next" -> this.runInFolder(files, folder -> this.runNext(folder, games, seed, lines));
                 case "campaign-difficulty" -> this.runDifficulty(games, seed, lines);
                 case "campaign-loss" -> this.runLoss(games, seed, lines);
                 case "campaign-briefing" -> this.runBriefing(lines);
@@ -265,9 +265,9 @@ final class CampaignScenarios {
      * @param lines receives the lines of the report
      * @throws ModException if the mod records no replays or a file cannot be read or written
      */
-    void runReplay(@NotNull ModRun run, @NotNull SmogfrontGames games, long seed, @Nullable Path file,
+    void runReplay(@NotNull ModRun run, @NotNull SmogfrontGames games, long seed, @Nullable LocalFile file,
                    @NotNull List<@NotNull String> lines) throws ModException {
-        GameFileFormat<?> format = run.findRecordingFormat();
+        GameFileFormat<?> format = run.getReplays().findWritingFormat();
 
         try {
             Campaign campaign = this.campaigns.load(CampaignLibrary.TEST_CAMPAIGN);
@@ -276,7 +276,7 @@ final class CampaignScenarios {
                                                ComputerLevel.HARD, values, seed);
             Game game = games.createGame(setup);
             Simulation simulation = new Simulation(game, new SquadDriver(this.content, List.of(HOLD_PLACE)));
-            GameRecording recording = format != null ? format.createRecording(RecordingStart.of(game), CHECKPOINT_INTERVAL) : null;
+            GameRecording recording = format != null ? format.createRecording(GameFileStart.of(game), CHECKPOINT_INTERVAL) : null;
 
             if (recording == null) {
                 throw ModException.create("The mod records no replays.");
@@ -304,28 +304,22 @@ final class CampaignScenarios {
             lines.add(describe(game) + ", hash " + Long.toHexString(simulation.computeTickHash()));
 
             if (file != null) {
-                TaskOutputUtils.writeFile(file, recording.write());
+                file.write(recording.write());
             }
         } catch (IOException exception) {
             throw ModException.create(exception, "The replay failed: {0}", exception.getMessage());
         }
     }
 
-    private void runInFolder(@NotNull FolderAction action) throws IOException {
-        Path folder = Files.createTempDirectory("smogfront-campaign");
+    private void runInFolder(@NotNull ModFiles files, @NotNull FolderAction action) throws IOException {
+        LocalFolder folder = files.getCacheFolder().getFolder(FOLDER_PREFIX + UUID.randomUUID());
+
+        folder.create();
 
         try {
             action.run(folder);
         } finally {
-            List<Path> written;
-
-            try (Stream<Path> files = Files.walk(folder)) {
-                written = files.sorted(Comparator.reverseOrder()).toList();
-            }
-
-            for (Path file : written) {
-                Files.deleteIfExists(file);
-            }
+            folder.deleteTree();
         }
     }
 
@@ -398,12 +392,12 @@ final class CampaignScenarios {
         report(lines, store.saves == 3, "every change was saved");
     }
 
-    private void runProgress(@NotNull Path folder, @NotNull List<@NotNull String> lines) throws IOException {
+    private void runProgress(@NotNull LocalFolder folder, @NotNull List<@NotNull String> lines) throws IOException {
         FileCampaignProgressStore store = new FileCampaignProgressStore(folder);
         Campaign campaign = this.campaigns.load(CampaignLibrary.TEST_CAMPAIGN);
         CampaignMission first = getMission(campaign, "test-1");
         CampaignPlay play = new CampaignPlay(campaign, store);
-        Path file = folder.resolve(campaign.getId() + ".json");
+        LocalFile file = folder.getFile(campaign.getId() + ".json");
 
         report(lines, play.getProgress().getResults().isEmpty() && play.getProgress().getLastMission() == null,
                "without a file the progress is empty");
@@ -423,11 +417,11 @@ final class CampaignScenarios {
                "the carried values and the chosen mission of the last win are kept");
         report(lines, countFiles(folder) == 1, "only the progress file is left in the folder");
 
-        String text = Files.readString(file);
+        String text = file.readText();
 
         for (String broken : List.of("", "{\"version\": 1", text.replace("\"version\": 1", "\"version\": 7"), text.replace("\"hard\"", "\"brutal\""),
                                      "[1, 2]")) {
-            Files.writeString(file, broken);
+            file.writeText(broken);
 
             CampaignProgress read = store.load(campaign.getId());
 
@@ -439,7 +433,7 @@ final class CampaignScenarios {
         report(lines, store.load(campaign.getId()).findResult("test-1") != null, "a new save replaces a broken file");
     }
 
-    private void runCarry(@NotNull Path folder, @NotNull SmogfrontGames games, long seed, @NotNull List<@NotNull String> lines) throws IOException {
+    private void runCarry(@NotNull LocalFolder folder, @NotNull SmogfrontGames games, long seed, @NotNull List<@NotNull String> lines) throws IOException {
         Campaign campaign = this.campaigns.load(CampaignLibrary.TEST_CAMPAIGN);
         CampaignMission first = getMission(campaign, "test-1");
         CampaignMission second = getMission(campaign, "test-2");
@@ -471,7 +465,7 @@ final class CampaignScenarios {
         report(lines, CarriedValues.take(held).get(STRENGTH) == values.get(STRENGTH), "a value the second mission does not change goes on");
     }
 
-    private void runNext(@NotNull Path folder, @NotNull SmogfrontGames games, long seed, @NotNull List<@NotNull String> lines) throws IOException {
+    private void runNext(@NotNull LocalFolder folder, @NotNull SmogfrontGames games, long seed, @NotNull List<@NotNull String> lines) throws IOException {
         Campaign campaign = this.campaigns.load(CampaignLibrary.TEST_CAMPAIGN);
         CampaignMission first = getMission(campaign, "test-1");
         CampaignMission third = getMission(campaign, "test-3");

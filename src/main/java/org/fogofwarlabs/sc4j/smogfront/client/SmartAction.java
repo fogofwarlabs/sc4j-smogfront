@@ -14,6 +14,7 @@ import org.fogofwarlabs.sc4j.engine.game.Game;
 import org.fogofwarlabs.sc4j.engine.order.IssueOrderCommandType;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
 import org.fogofwarlabs.sc4j.engine.player.Player;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.visibility.SightingMemory;
 import org.fogofwarlabs.sc4j.smogfront.combat.SmogfrontCombatSystem;
@@ -113,9 +114,9 @@ public final class SmartAction implements CommandAction {
         boolean structureSelected = false;
 
         for (Unit unit : issuer.getSelection().getUnits()) {
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
-            if (unit.getOwner() != player || type == null) {
+            if (unit.findOwner() != player || type == null) {
                 continue;
             }
 
@@ -126,15 +127,15 @@ public final class SmartAction implements CommandAction {
             }
 
             OrderType order = this.chooseOrder(unitTypes, unit, type, targetUnit);
-            Unit orderUnit = order == this.orders.getMove() ? null : targetUnit;
+            Unit orderUnit = order == this.orders.getType(StandardOrder.MOVE) ? null : targetUnit;
 
-            if (order == this.orders.getMove() && unitTypes.get(UnitProperties.MOTION_PROFILE, type) == null) {
+            if (order == this.orders.getType(StandardOrder.MOVE) && unitTypes.get(UnitProperties.MOTION_PROFILE, type) == null) {
                 continue;
             }
 
-            if (order == this.orders.getMove() && rememberedEnemy && !unitTypes.get(UnitProperties.WEAPONS, type).isEmpty() &&
+            if (order == this.orders.getType(StandardOrder.MOVE) && rememberedEnemy && !unitTypes.get(UnitProperties.WEAPONS, type).isEmpty() &&
                 !unitTypes.has(UnitProperties.TAGS, type, UnitTag.WORKER)) {
-                order = this.orders.getAttackMove();
+                order = this.orders.getType(StandardOrder.ATTACK_MOVE);
             }
 
             ActionVerdict verdict = ActionVerdict.ALLOWED;
@@ -159,8 +160,8 @@ public final class SmartAction implements CommandAction {
         }
 
         if (structureSelected) {
-            CommandTarget rallyTarget = target.getUnit() == null && targetUnit != null ? CommandTarget.at(target.getX(), target.getY(), targetUnit)
-                                                                                       : target;
+            CommandTarget rallyTarget = target.findUnit() == null && targetUnit != null ? CommandTarget.at(target.getX(), target.getY(), targetUnit)
+                                                                                        : target;
 
             this.rally.issue(issuer, rallyTarget, queued);
         }
@@ -182,16 +183,16 @@ public final class SmartAction implements CommandAction {
      */
     private @NotNull OrderType chooseOrder(@NotNull TypeTable<UnitType> unitTypes, @NotNull Unit unit, @NotNull UnitType type,
                                            @Nullable Unit targetUnit) {
-        UnitType targetType = targetUnit != null ? targetUnit.getType() : null;
+        UnitType targetType = targetUnit != null ? targetUnit.findType() : null;
 
         if (targetUnit == null || targetType == null) {
-            return this.orders.getMove();
+            return this.orders.getType(StandardOrder.MOVE);
         }
 
         if (unitTypes.has(UnitProperties.TAGS, type, UnitTag.WORKER) && unitTypes.has(UnitProperties.TAGS, targetType, UnitTag.RESOURCE_CONTAINER)) {
             boolean taken = !this.game.getSystem(WreckSystem.KEY).isWreck(targetUnit) || this.game.getSystem(WorkerSystem.KEY).canSalvage(unit);
 
-            return taken ? this.orders.getGather() : this.orders.getMove();
+            return taken ? this.orders.getType(StandardOrder.GATHER) : this.orders.getType(StandardOrder.MOVE);
         }
 
         RepairSystem repairs = this.game.getSystem(RepairSystem.KEY);
@@ -213,10 +214,10 @@ public final class SmartAction implements CommandAction {
         }
 
         if (SmogfrontCombatSystem.of(this.game).canAcquire(unit, targetUnit)) {
-            return this.orders.getAttack();
+            return this.orders.getType(StandardOrder.ATTACK);
         }
 
-        return this.orders.getMove();
+        return this.orders.getType(StandardOrder.MOVE);
     }
 
     /**
@@ -229,7 +230,7 @@ public final class SmartAction implements CommandAction {
         CargoSystem cargo = this.game.getSystem(CargoSystem.KEY);
 
         if (cargo.checkLoad(targetUnit, unit).isAllowed() || cargo.checkLoad(unit, targetUnit).isAllowed()) {
-            return this.orders.getLoad();
+            return this.orders.getType(StandardOrder.LOAD);
         }
 
         WreckLiftSystem lifts = this.game.getSystem(WreckLiftSystem.KEY);

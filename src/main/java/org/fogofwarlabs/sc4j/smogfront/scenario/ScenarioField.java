@@ -201,8 +201,8 @@ public final class ScenarioField {
         EntityPool<Unit> pool = this.game.getPool(Unit.KIND);
         List<Unit> units = new ArrayList<>();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.isInGame() && unit.getOwner() == owner) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.isInGame() && unit.findOwner() == owner) {
                 units.add(unit);
             }
         }
@@ -224,8 +224,8 @@ public final class ScenarioField {
         UnitType wanted = this.getType(type);
         List<Unit> units = new ArrayList<>();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.isInWorld() && unit.getOwner() == owner && unit.getType() == wanted) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.isInWorld() && unit.findOwner() == owner && unit.findType() == wanted) {
                 units.add(unit);
             }
         }
@@ -255,7 +255,7 @@ public final class ScenarioField {
      * @return the verdict of the order
      */
     public @NotNull ActionVerdict order(@NotNull Unit unit, @NotNull OrderType order, @NotNull OrderTarget target, boolean queued) {
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         if (owner == null) {
             return ActionVerdict.NOT_OWNED;
@@ -285,7 +285,7 @@ public final class ScenarioField {
      * @return the verdict of the action
      */
     public @NotNull ActionVerdict train(@NotNull Unit producer, @NotNull String type) {
-        Player owner = producer.getOwner();
+        Player owner = producer.findOwner();
 
         if (owner == null) {
             return ActionVerdict.NOT_OWNED;
@@ -304,7 +304,7 @@ public final class ScenarioField {
      * @return the verdict of the action
      */
     public @NotNull ActionVerdict build(@NotNull Unit worker, @NotNull String type, int x, int y) {
-        Player owner = worker.getOwner();
+        Player owner = worker.findOwner();
 
         if (owner == null) {
             return ActionVerdict.NOT_OWNED;
@@ -597,7 +597,7 @@ public final class ScenarioField {
         int count = 0;
 
         for (Unit unit : units) {
-            if (unit.isInGame() && orders.getOrderType(unit) == order) {
+            if (unit.isInGame() && orders.findOrderType(unit) == order) {
                 count++;
             }
         }
@@ -616,8 +616,8 @@ public final class ScenarioField {
             return "gone";
         }
 
-        UnitType type = unit.getType();
-        OrderType order = this.game.getSystem(OrderSystem.KEY).getOrderType(unit);
+        UnitType type = unit.findType();
+        OrderType order = this.game.getSystem(OrderSystem.KEY).findOrderType(unit);
         MotionState motion = this.game.getSystem(MovementSystem.KEY).requireMotionState();
 
         return (type != null ? type.getId().getName() : "?") + "@" + unit.getPositionX() + "," + unit.getPositionY() +

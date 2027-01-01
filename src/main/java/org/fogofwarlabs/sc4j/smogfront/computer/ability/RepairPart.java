@@ -5,6 +5,7 @@ import org.fogofwarlabs.sc4j.engine.content.type.UnitType;
 import org.fogofwarlabs.sc4j.engine.entity.Unit;
 import org.fogofwarlabs.sc4j.engine.math.IntegerMathUtils;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.smogfront.computer.ComputerDeed;
 import org.fogofwarlabs.sc4j.smogfront.computer.ComputerPart;
 import org.fogofwarlabs.sc4j.smogfront.computer.ComputerWorld;
@@ -58,7 +59,7 @@ public final class RepairPart implements ComputerPart {
                 continue;
             }
 
-            if (orders.getOrderType(worker) == repair) {
+            if (orders.findOrderType(worker) == repair) {
                 menders++;
             } else {
                 world.getMarks().set(worker, UnitMarks.NONE);
@@ -76,7 +77,7 @@ public final class RepairPart implements ComputerPart {
 
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit structure = world.getStructures().get(index);
-            UnitType type = structure.getType();
+            UnitType type = structure.findType();
             boolean site = type != null && !structure.isComplete() && world.getCatalog().getMainType(type) == world.getKit().getTownHall();
 
             if (type == null || !site && (!structure.isComplete() || world.getHitPointPercent(structure) >= DAMAGE_PERCENT) ||
@@ -105,10 +106,10 @@ public final class RepairPart implements ComputerPart {
 
         for (int index = 0; index < world.getSoldiers().size(); index++) {
             Unit unit = world.getSoldiers().get(index);
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type == null || !world.getCatalog().isRepairer(type) || world.getMarks().get(unit) != UnitMarks.NONE ||
-                orders.getOrderType(unit) == repair) {
+                orders.findOrderType(unit) == repair) {
                 continue;
             }
 
@@ -126,7 +127,7 @@ public final class RepairPart implements ComputerPart {
         for (int index = 0; index < world.getWorkers().size(); index++) {
             Unit worker = world.getWorkers().get(index);
 
-            if (world.getMarks().get(worker) == UnitMarks.MENDER && orders.getOrderTargetUnit(worker) == structure) {
+            if (world.getMarks().get(worker) == UnitMarks.MENDER && orders.findOrderTargetUnit(worker) == structure) {
                 return true;
             }
         }
@@ -137,7 +138,7 @@ public final class RepairPart implements ComputerPart {
     private @Nullable Unit findWorker(@NotNull ComputerWorld world, @NotNull Unit structure) {
         RepairSystem repairs = world.getGame().getSystem(RepairSystem.KEY);
         OrderSystem orders = world.getGame().getSystem(OrderSystem.KEY);
-        OrderType gather = world.getContent().getOrders().getGather();
+        OrderType gather = world.getContent().getOrders().getType(StandardOrder.GATHER);
         Unit nearest = null;
         long nearestDistance = Long.MAX_VALUE;
 
@@ -146,7 +147,7 @@ public final class RepairPart implements ComputerPart {
             long distance = IntegerMathUtils.getSquaredDistance(worker.getPositionX(), worker.getPositionY(),
                                                                 structure.getPositionX(), structure.getPositionY());
 
-            if (world.getMarks().get(worker) == UnitMarks.NONE && orders.getOrderType(worker) == gather && distance < nearestDistance &&
+            if (world.getMarks().get(worker) == UnitMarks.NONE && orders.findOrderType(worker) == gather && distance < nearestDistance &&
                 repairs.checkRepair(worker, structure).isAllowed()) {
                 nearest         = worker;
                 nearestDistance = distance;

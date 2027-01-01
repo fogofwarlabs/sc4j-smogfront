@@ -53,7 +53,7 @@ public final class ShareVisionAction implements TriggerAction {
     @Override
     public boolean execute(@NotNull TriggerContext context, @NotNull RunningTrigger trigger) {
         Game game = context.getGame();
-        Player current = context.getCurrentPlayer();
+        Player current = context.findCurrentPlayer();
 
         for (int index = 0; index < game.getPlayerCount(); index++) {
             Player player = game.getPlayer(index);

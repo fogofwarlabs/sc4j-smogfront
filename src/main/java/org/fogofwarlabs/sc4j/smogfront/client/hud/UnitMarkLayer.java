@@ -118,7 +118,7 @@ public final class UnitMarkLayer implements WorldLayer {
      * @return {@code true} if the mark is the outline of the bounds, {@code false} if it is a ring
      */
     public static boolean hasOutline(@NotNull TypeTable<UnitType> unitTypes, @NotNull UnitView unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && unitTypes.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE) && unitTypes.get(SmogfrontUnitProperties.RING, type) <= 0;
     }
@@ -139,7 +139,7 @@ public final class UnitMarkLayer implements WorldLayer {
     public static void drawMark(@NotNull Canvas canvas, @NotNull ViewTransform viewport, @NotNull TypeTable<UnitType> unitTypes,
                                 @NotNull UnitView unit, float growth, float thickness, int color) {
         float zoom = viewport.getZoom();
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         int ring = type != null ? unitTypes.get(SmogfrontUnitProperties.RING, type) : 0;
 
         if (ring > 0) {
@@ -222,7 +222,7 @@ public final class UnitMarkLayer implements WorldLayer {
     }
 
     private int findMarkColor(@NotNull UnitView unit) {
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         if (owner == null || owner == this.view.findViewedPlayer()) {
             return this.selectionColor;
@@ -285,7 +285,7 @@ public final class UnitMarkLayer implements WorldLayer {
                 this.drawBar(viewport, unit, false);
             }
 
-            if (this.clouds != null && player != null && unit.getOwner() == player && this.clouds.isCloud(shown)) {
+            if (this.clouds != null && player != null && unit.findOwner() == player && this.clouds.isCloud(shown)) {
                 this.drawCloudBar(viewport, unit, this.clouds.getRemainingTime(shown), this.clouds.getDuration(shown));
             }
         }

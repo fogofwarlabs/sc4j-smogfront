@@ -9,6 +9,7 @@ import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
 import org.fogofwarlabs.sc4j.engine.production.ResearchSystem;
 import org.fogofwarlabs.sc4j.engine.production.TransformationSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.state.StateHash;
 import org.fogofwarlabs.sc4j.engine.state.snapshot.StateSnapshotReader;
 import org.fogofwarlabs.sc4j.engine.state.snapshot.StateSnapshotWriter;
@@ -91,12 +92,12 @@ public final class RelocatePart implements ComputerPart {
     public void update(@NotNull ComputerWorld world) {
         OrderSystem orders = world.getGame().getSystem(OrderSystem.KEY);
         TransformationSystem transformations = world.getGame().getSystem(TransformationSystem.KEY);
-        OrderType idle = world.getContent().getOrders().getIdle();
+        OrderType idle = world.getContent().getOrders().getType(StandardOrder.IDLE);
 
         for (int index = 0; index < world.getVehicles().size(); index++) {
             Unit vehicle = world.getVehicles().get(index);
-            UnitType type = vehicle.getType();
-            OrderType order = orders.getOrderType(vehicle);
+            UnitType type = vehicle.findType();
+            OrderType order = orders.findOrderType(vehicle);
             Blueprint blueprint = type != null ? world.getKit().findBlueprint(world.getCatalog().getMainType(type)) : null;
 
             if (blueprint == null || blueprint.getOrdered() != type || transformations.isTransforming(vehicle)) {
@@ -293,7 +294,7 @@ public final class RelocatePart implements ComputerPart {
 
         for (int index = 0; index < world.getDepots().size(); index++) {
             Unit depot = world.getDepots().get(index);
-            UnitType type = depot.getType();
+            UnitType type = depot.findType();
             OrderType pack = type != null ? world.getCatalog().findPackOrder(type) : null;
             int field = this.census.findField(depot.getPositionX(), depot.getPositionY(), FieldCensus.HOLD_REACH);
 

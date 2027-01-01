@@ -29,8 +29,8 @@ public final class ControlEffect implements AbilityEffect {
      */
     @Override
     public void apply(@NotNull AbilityCast cast) {
-        Unit target = cast.getTarget().getUnit();
-        Player owner = cast.getCaster().getOwner();
+        Unit target = cast.getTarget().findUnit();
+        Player owner = cast.getCaster().findOwner();
 
         if (target != null && owner != null) {
             ControlStatus.control(cast.getGame(), target, owner, AbilityProperties.getValue(cast, AbilityProperties.DURATION));

@@ -75,7 +75,7 @@ final class WorkBars {
             Unit unit = units.get(index);
             UnitView unitView = this.view.getUnitView(unit);
 
-            if (unitView.getType() == null || !unitView.isPlaced() || player != null && !this.view.isUnitVisible(player, unit)) {
+            if (unitView.findType() == null || !unitView.isPlaced() || player != null && !this.view.isUnitVisible(player, unit)) {
                 continue;
             }
 
@@ -105,7 +105,7 @@ final class WorkBars {
      * Draws the bar of the unit a repairing unit repairs: the share of its hit points the repaired unit has.
      */
     private void drawRepair(@NotNull ViewTransform viewport, @NotNull Unit unit) {
-        Unit target = this.game.getSystem(OrderSystem.KEY).getOrderTargetUnit(unit);
+        Unit target = this.game.getSystem(OrderSystem.KEY).findOrderTargetUnit(unit);
 
         if (target == null || !target.isInGame()) {
             return;

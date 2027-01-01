@@ -29,8 +29,8 @@ public final class SmogSightModifier implements StatModifier<UnitType> {
      */
     @Override
     public int apply(@NotNull StatQuery<UnitType> query, int value) {
-        Unit unit = query.getUnit();
-        UnitType type = unit != null ? unit.getType() : null;
+        Unit unit = query.findUnit();
+        UnitType type = unit != null ? unit.findType() : null;
 
         return unit != null && type != null ? query.getGame().getSystem(SmogSystem.KEY).getSightRange(unit, type, value) : value;
     }

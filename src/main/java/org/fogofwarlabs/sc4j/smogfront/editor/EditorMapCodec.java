@@ -313,13 +313,13 @@ public final class EditorMapCodec {
         List<PreplacedUnit> ordered = new ArrayList<>(units.size());
 
         for (PreplacedUnit unit : units) {
-            if (unit.getResourceKind() != null) {
+            if (unit.findResourceKind() != null) {
                 ordered.add(unit);
             }
         }
 
         for (PreplacedUnit unit : units) {
-            if (unit.getResourceKind() == null) {
+            if (unit.findResourceKind() == null) {
                 ordered.add(unit);
             }
         }

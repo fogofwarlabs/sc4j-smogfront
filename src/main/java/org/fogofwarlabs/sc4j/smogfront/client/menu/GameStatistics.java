@@ -280,14 +280,14 @@ public final class GameStatistics implements TickListener {
      * @return the counts of the unit's owner, or {@code null} for a unit without owner or type and for a mark of an ability
      */
     private @Nullable PlayerCounts findCounts(@NotNull Unit unit) {
-        UnitType type = unit.getType();
-        Player owner = unit.getOwner();
+        UnitType type = unit.findType();
+        Player owner = unit.findOwner();
 
         return type == null || owner == null || this.unitTypes.has(UnitProperties.TAGS, type, this.marker) ? null : this.counts.get(owner);
     }
 
     private void countMade(@NotNull UnitCompletedEvent event) {
-        UnitType type = event.getUnit().getType();
+        UnitType type = event.getUnit().findType();
         PlayerCounts owner = this.findCounts(event.getUnit());
 
         if (type == null || owner == null) {
@@ -302,7 +302,7 @@ public final class GameStatistics implements TickListener {
     }
 
     private void countLost(@NotNull UnitRemovedEvent event) {
-        UnitType type = event.getUnit().getType();
+        UnitType type = event.getUnit().findType();
         PlayerCounts owner = this.findCounts(event.getUnit());
 
         if (type == null || owner == null || !event.getCause().isDeath()) {
@@ -347,10 +347,10 @@ public final class GameStatistics implements TickListener {
         }
 
         for (Unit unit : this.view.getUnits()) {
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type != null && unit.isComplete() && this.findCounts(unit) != null) {
-                samples.get(unit.getOwner())[this.isStructure(type) ? Sample.STRUCTURES : Sample.UNITS]++;
+                samples.get(unit.findOwner())[this.isStructure(type) ? Sample.STRUCTURES : Sample.UNITS]++;
             }
         }
 

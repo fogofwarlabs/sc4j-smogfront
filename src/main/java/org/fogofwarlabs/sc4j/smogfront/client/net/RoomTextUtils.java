@@ -20,7 +20,7 @@ public final class RoomTextUtils {
      * @return the state: open, open with a password, full, in game or of another version
      */
     public static @NotNull String describeState(@NotNull GameTexts texts, @NotNull FoundRoom<?> room) {
-        if (room.getJoinRefusal() != null) {
+        if (room.findJoinRefusal() != null) {
             return texts.get(GameText.ROOM_OTHER_VERSION);
         }
 
@@ -43,7 +43,7 @@ public final class RoomTextUtils {
      * @return the line
      */
     public static @NotNull String describeRefusal(@NotNull GameTexts texts, @NotNull FoundRoom<?> room) {
-        JoinRefusal refusal = room.getJoinRefusal();
+        JoinRefusal refusal = room.findJoinRefusal();
 
         if (refusal != null) {
             return texts.get(describe(refusal));
@@ -60,7 +60,7 @@ public final class RoomTextUtils {
      * @return the line
      */
     public static @NotNull String describe(@NotNull GameTexts texts, @Nullable LobbyFailure failure) {
-        JoinRefusal refusal = failure == null ? null : failure.getRefusal();
+        JoinRefusal refusal = failure == null ? null : failure.findRefusal();
 
         if (failure == null) {
             return texts.get(GameText.ROOM_CLOSED);

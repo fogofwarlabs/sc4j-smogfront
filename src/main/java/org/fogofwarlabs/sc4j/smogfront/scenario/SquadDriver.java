@@ -41,8 +41,8 @@ final class SquadDriver implements TickInputs {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         List<Unit> units = new ArrayList<>();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getOwner() == player && unit.isInGame()) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findOwner() == player && unit.isInGame()) {
                 units.add(unit);
             }
         }

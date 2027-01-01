@@ -114,7 +114,7 @@ public final class UnitItem extends MapItem {
     @Override
     public boolean matchesImage(@NotNull MapItem other) {
         return other instanceof UnitItem unit && unit.unit.getType() == this.unit.getType() &&
-               unit.unit.getResourceKind() == this.unit.getResourceKind();
+               unit.unit.findResourceKind() == this.unit.findResourceKind();
     }
 
     /**
@@ -158,7 +158,7 @@ public final class UnitItem extends MapItem {
         }
 
         return new PreplacedUnit(this.unit.getType(), this.unit.getOwnerSlotIndex(), placedX, placedY,
-                                 this.unit.getResourceKind(), this.unit.getResourceAmount());
+                                 this.unit.findResourceKind(), this.unit.getResourceAmount());
     }
 
     /**
@@ -169,7 +169,7 @@ public final class UnitItem extends MapItem {
      */
     public @NotNull UnitItem withOwner(int slot) {
         return new UnitItem(new PreplacedUnit(this.unit.getType(), slot, this.unit.getX(), this.unit.getY(),
-                                              this.unit.getResourceKind(), this.unit.getResourceAmount()), this.sizes);
+                                              this.unit.findResourceKind(), this.unit.getResourceAmount()), this.sizes);
     }
 
     /**
@@ -181,7 +181,7 @@ public final class UnitItem extends MapItem {
      */
     public @NotNull UnitItem withType(@NotNull EditorMap map, @NotNull UnitType type) {
         UnitItem retyped = new UnitItem(new PreplacedUnit(type, this.unit.getOwnerSlotIndex(), this.unit.getX(), this.unit.getY(),
-                                                          this.unit.getResourceKind(), this.unit.getResourceAmount()), this.sizes);
+                                                          this.unit.findResourceKind(), this.unit.getResourceAmount()), this.sizes);
 
         return new UnitItem(retyped.withPlace(map, this.unit.getX(), this.unit.getY()), this.sizes);
     }
@@ -193,12 +193,12 @@ public final class UnitItem extends MapItem {
      * @return the unit
      */
     public @NotNull UnitItem withAmount(int amount) {
-        if (this.unit.getResourceKind() == null) {
+        if (this.unit.findResourceKind() == null) {
             return this;
         }
 
         return new UnitItem(new PreplacedUnit(this.unit.getType(), this.unit.getOwnerSlotIndex(), this.unit.getX(), this.unit.getY(),
-                                              this.unit.getResourceKind(), amount), this.sizes);
+                                              this.unit.findResourceKind(), amount), this.sizes);
     }
 
     /**

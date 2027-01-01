@@ -38,7 +38,7 @@ public final class HudSounds implements HudListener {
      * @param units the selected units in selection order
      */
     public void playSelection(@NotNull List<@NotNull Unit> units) {
-        UnitType type = units.isEmpty() ? null : units.getFirst().getType();
+        UnitType type = units.isEmpty() ? null : units.getFirst().findType();
 
         if (type != null) {
             boolean structure = this.unitTypes.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE);

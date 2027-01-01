@@ -170,9 +170,9 @@ public final class StandardTriggerEventCounters implements TriggerEventCounters,
             WorldRegion region = triggers instanceof StandardTriggerSystem standard ? standard.getRegions().resolve(location) : location;
             EventCounter counter = this.counters.get(index);
 
-            for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-                Player owner = unit.getOwner();
-                boolean in = owner != null && unit.isInGame() && this.passes(counter, owner, unit.getType()) &&
+            for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+                Player owner = unit.findOwner();
+                boolean in = owner != null && unit.isInGame() && this.passes(counter, owner, unit.findType()) &&
                              region.contains(unit.getPositionX(), unit.getPositionY());
 
                 if (in != this.isInside(index, unit.getIndex())) {
@@ -344,18 +344,18 @@ public final class StandardTriggerEventCounters implements TriggerEventCounters,
             return;
         }
 
-        Player owner = unit.getOwner();
-        Player killer = event.getCredit().getAttackerPlayer();
-        int typeIndex = types.indexOf(unit.getType());
+        Player owner = unit.findOwner();
+        Player killer = event.getCredit().findAttackerPlayer();
+        int typeIndex = types.indexOf(unit.findType());
 
         if (owner != null && typeIndex >= 0) {
             this.deaths[owner.getIndex() * types.getCount() + typeIndex]++;
-            this.countEvents(EventCounter.Event.DEATHS, owner, unit.getType());
+            this.countEvents(EventCounter.Event.DEATHS, owner, unit.findType());
         }
 
         if (killer != null && typeIndex >= 0) {
             this.kills[killer.getIndex() * types.getCount() + typeIndex]++;
-            this.countEvents(EventCounter.Event.KILLS, killer, unit.getType());
+            this.countEvents(EventCounter.Event.KILLS, killer, unit.findType());
         }
 
         this.revision++;
@@ -363,10 +363,10 @@ public final class StandardTriggerEventCounters implements TriggerEventCounters,
 
     private void onConstructionCompleted(@NotNull ConstructionCompletedEvent event) {
         Unit building = event.getBuilding();
-        Player owner = building.getOwner();
+        Player owner = building.findOwner();
 
         if (owner != null) {
-            this.countEvents(EventCounter.Event.CONSTRUCTIONS, owner, building.getType());
+            this.countEvents(EventCounter.Event.CONSTRUCTIONS, owner, building.findType());
         }
     }
 

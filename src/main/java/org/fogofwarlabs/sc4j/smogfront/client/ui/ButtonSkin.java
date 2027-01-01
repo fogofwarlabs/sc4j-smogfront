@@ -238,7 +238,7 @@ public final class ButtonSkin implements WidgetSkin<Button> {
         float width = button.getWidth();
         float height = button.getHeight();
         float scale = theme.getSize(InterfaceThemeUtils.SCALE);
-        Icon icon = button.getIcon();
+        Icon icon = button.findIcon();
 
         if (icon != null) {
             float inset = theme.getSize(Button.ICON_INSET) * scale;

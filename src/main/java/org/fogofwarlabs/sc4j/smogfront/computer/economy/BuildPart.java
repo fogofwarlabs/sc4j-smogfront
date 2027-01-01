@@ -230,7 +230,7 @@ public final class BuildPart implements ComputerPart {
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit structure = world.getStructures().get(index);
 
-            placed |= structure.getType() == blueprint.getStructure() &&
+            placed |= structure.findType() == blueprint.getStructure() &&
                       IntegerMathUtils.isWithinDistance(structure.getPositionX(), structure.getPositionY(), field.getX(), field.getY(),
                                                         FieldCensus.HOLD_REACH);
         }
@@ -492,7 +492,7 @@ public final class BuildPart implements ComputerPart {
         List<Unit> candidates = blueprint.isVehicle() ? world.getStructures() : world.getWorkers();
 
         for (int index = 0; index < candidates.size(); index++) {
-            if (candidates.get(index).getType() == blueprint.getSource() && candidates.get(index).isComplete()) {
+            if (candidates.get(index).findType() == blueprint.getSource() && candidates.get(index).isComplete()) {
                 return candidates.get(index);
             }
         }
@@ -582,7 +582,7 @@ public final class BuildPart implements ComputerPart {
         }
 
         for (int index = 0; index < world.getBases().size(); index++) {
-            UnitType type = world.getBases().get(index).getType();
+            UnitType type = world.getBases().get(index).findType();
 
             room += type != null ? world.getCatalog().getBandSize(type) : 0;
         }
@@ -604,7 +604,7 @@ public final class BuildPart implements ComputerPart {
 
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit structure = world.getStructures().get(index);
-            UnitType type = structure.getType();
+            UnitType type = structure.findType();
 
             if (type == null || !world.getKit().isArmyProducer(world.getCatalog().getMainType(type))) {
                 continue;
@@ -710,7 +710,7 @@ public final class BuildPart implements ComputerPart {
 
     private @NotNull Unit findStructure(@NotNull ComputerWorld world, @NotNull UnitType structure, @NotNull Unit fallback) {
         for (int index = 0; index < world.getStructures().size(); index++) {
-            if (world.getStructures().get(index).getType() == structure) {
+            if (world.getStructures().get(index).findType() == structure) {
                 return world.getStructures().get(index);
             }
         }
@@ -757,7 +757,7 @@ public final class BuildPart implements ComputerPart {
     private boolean hasStructureNear(@NotNull ComputerWorld world, @NotNull Blueprint blueprint, int x, int y) {
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit structure = world.getStructures().get(index);
-            UnitType type = structure.getType();
+            UnitType type = structure.findType();
 
             if (type != null && world.getCatalog().getMainType(type) == blueprint.getStructure() &&
                 IntegerMathUtils.isWithinDistance(structure.getPositionX(), structure.getPositionY(), x, y, CLEANER_REACH)) {

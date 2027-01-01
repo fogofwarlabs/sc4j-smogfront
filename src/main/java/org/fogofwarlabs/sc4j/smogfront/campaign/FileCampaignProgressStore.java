@@ -1,7 +1,8 @@
 package org.fogofwarlabs.sc4j.smogfront.campaign;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
-import org.fogofwarlabs.sc4j.base.io.AtomicFileUtils;
+import org.fogofwarlabs.sc4j.base.file.LocalFile;
+import org.fogofwarlabs.sc4j.base.file.LocalFolder;
 import org.fogofwarlabs.sc4j.base.json.JsonObjectReader;
 import org.fogofwarlabs.sc4j.base.json.JsonWriterUtils;
 import org.fogofwarlabs.sc4j.base.log.Logger;
@@ -10,10 +11,6 @@ import org.fogofwarlabs.sc4j.smogfront.trigger.CarriedValues;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -118,19 +115,19 @@ public final class FileCampaignProgressStore implements CampaignProgressStore {
     }
 
 
-    private final @NotNull Path folder;
+    private final @NotNull LocalFolder folder;
 
     /**
      * Creates a {@link FileCampaignProgressStore} instance.
      *
      * @param folder the folder of the files, created with the first file
      */
-    public FileCampaignProgressStore(@NotNull Path folder) {
+    public FileCampaignProgressStore(@NotNull LocalFolder folder) {
         this.folder = folder;
     }
 
-    private @NotNull Path getFile(@NotNull String campaignId) {
-        return this.folder.resolve(campaignId + FILE_EXTENSION);
+    private @NotNull LocalFile getFile(@NotNull String campaignId) {
+        return this.folder.getFile(campaignId + FILE_EXTENSION);
     }
 
 
@@ -144,14 +141,14 @@ public final class FileCampaignProgressStore implements CampaignProgressStore {
      */
     @Override
     public @NotNull CampaignProgress load(@NotNull String campaignId) {
-        Path file = this.getFile(campaignId);
+        LocalFile file = this.getFile(campaignId);
 
-        if (!Files.exists(file)) {
+        if (!file.exists()) {
             return CampaignProgress.EMPTY;
         }
 
         try {
-            return read(JsonObjectReader.parse(Files.readAllBytes(file), file.getFileName().toString()));
+            return read(JsonObjectReader.parse(file.readAllBytes(), file.getName()));
         } catch (IOException | RuntimeException exception) {
             LOGGER.warning("CAMPAIGN PROGRESS NOT READ: {0}", exception.getMessage());
 
@@ -161,9 +158,9 @@ public final class FileCampaignProgressStore implements CampaignProgressStore {
         }
     }
 
-    private void keepBroken(@NotNull Path file) {
+    private void keepBroken(@NotNull LocalFile file) {
         try {
-            Files.move(file, file.resolveSibling(file.getFileName() + BROKEN_EXTENSION), StandardCopyOption.REPLACE_EXISTING);
+            file.moveTo(this.folder.getFile(file.getName() + BROKEN_EXTENSION));
         } catch (IOException exception) {
             LOGGER.warning("BROKEN CAMPAIGN PROGRESS NOT KEPT: {0}", exception.getMessage());
         }
@@ -178,6 +175,6 @@ public final class FileCampaignProgressStore implements CampaignProgressStore {
      */
     @Override
     public void save(@NotNull String campaignId, @NotNull CampaignProgress progress) throws IOException {
-        AtomicFileUtils.write(this.getFile(campaignId), JsonWriterUtils.write(write(progress)).getBytes(StandardCharsets.UTF_8));
+        this.getFile(campaignId).writeText(JsonWriterUtils.write(write(progress)));
     }
 }

@@ -100,7 +100,7 @@ public final class UnitStatusLine {
 
         if (cargo != null) {
             for (Unit passenger : cargo.getPassengers(unit)) {
-                UnitType type = passenger.getType();
+                UnitType type = passenger.findType();
 
                 if (type != null) {
                     iconX = this.drawIcon(canvas, icons.find(HudIcons.PORTRAIT, type), teamColor, iconX, y, size, pitch, right);

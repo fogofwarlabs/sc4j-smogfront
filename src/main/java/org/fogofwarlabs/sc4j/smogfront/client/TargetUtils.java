@@ -25,8 +25,8 @@ public final class TargetUtils {
      * @return the unit, or {@code null} for a target on the ground
      */
     public static @Nullable Unit findUnit(@NotNull Game game, @NotNull CommandTarget target, @Nullable SightingMemory memory) {
-        if (target.getUnit() != null || memory == null) {
-            return target.getUnit();
+        if (target.findUnit() != null || memory == null) {
+            return target.findUnit();
         }
 
         for (Sighting sighting : memory.getSightings()) {
@@ -55,8 +55,8 @@ public final class TargetUtils {
      */
     public static boolean isRememberedEnemy(@NotNull Game game, @NotNull Player player, @NotNull CommandTarget target,
                                             @Nullable SightingMemory memory) {
-        Sighting covering = target.getUnit() == null && memory != null ? memory.findSightingAt(target.getX(), target.getY()) : null;
-        Player owner = covering != null ? covering.getOwner() : null;
+        Sighting covering = target.findUnit() == null && memory != null ? memory.findSightingAt(target.getX(), target.getY()) : null;
+        Player owner = covering != null ? covering.findOwner() : null;
 
         return owner != null && !isMapObject(game, covering.getType()) && game.getRelations().isEnemy(player, owner);
     }

@@ -82,7 +82,7 @@ public final class MarkGroundAction implements TriggerAction {
         int height = this.region.getBottom() - this.region.getTop();
 
         if (this.player == PlayerSelector.ALL) {
-            presentation.markGround(null, this.mark, context.getCurrentPlayer(),
+            presentation.markGround(null, this.mark, context.findCurrentPlayer(),
                                     current.getCenterX(), current.getCenterY(), width, height, this.duration);
 
             return true;
@@ -92,7 +92,7 @@ public final class MarkGroundAction implements TriggerAction {
             Player player = game.getPlayer(index);
 
             if (this.player.selects(context, player)) {
-                presentation.markGround(player, this.mark, context.getCurrentPlayer(),
+                presentation.markGround(player, this.mark, context.findCurrentPlayer(),
                                         current.getCenterX(), current.getCenterY(), width, height, this.duration);
             }
         }

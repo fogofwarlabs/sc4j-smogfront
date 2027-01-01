@@ -216,7 +216,7 @@ public final class CloudSystem implements GameSystem, TickPhase {
         IntColumn endColumn = requireAttached(this.ends);
         int tick = game.getTick();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             int end = endColumn.get(unit.getIndex());
 
             if (end == NO_TICK || !unit.isInGame()) {
@@ -245,8 +245,8 @@ public final class CloudSystem implements GameSystem, TickPhase {
      */
     private void gas(@NotNull Game game, @NotNull Unit cloud) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        UnitType type = cloud.getType();
-        Player owner = cloud.getOwner();
+        UnitType type = cloud.findType();
+        Player owner = cloud.findOwner();
 
         if (type == null || owner == null) {
             return;
@@ -297,8 +297,8 @@ public final class CloudSystem implements GameSystem, TickPhase {
         Game attachedGame = requireAttached(this.game);
         TypeTable<UnitType> table = requireAttached(this.unitTable);
         Player owner = this.gasOwner;
-        UnitType type = unit.getType();
-        Player unitOwner = unit.getOwner();
+        UnitType type = unit.findType();
+        Player unitOwner = unit.findOwner();
 
         return owner != null && type != null && unitOwner != null && unit.isInGame() && unit.isComplete() &&
                attachedGame.getRelations().isEnemy(owner, unitOwner) &&
@@ -311,8 +311,8 @@ public final class CloudSystem implements GameSystem, TickPhase {
      */
     private void puff(@NotNull Unit cloud, int tick) {
         Game attachedGame = requireAttached(this.game);
-        UnitType type = cloud.getType();
-        Player owner = cloud.getOwner();
+        UnitType type = cloud.findType();
+        Player owner = cloud.findOwner();
         UnitType puffType = type != null ? requireAttached(this.definition).getDefinition(type).get(CaligoProperties.PUFF) : null;
 
         if (type == null || owner == null || puffType == null) {

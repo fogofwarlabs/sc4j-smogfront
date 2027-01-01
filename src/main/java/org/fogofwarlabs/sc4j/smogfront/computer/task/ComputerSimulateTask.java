@@ -1,16 +1,13 @@
 package org.fogofwarlabs.sc4j.smogfront.computer.task;
 
+import org.fogofwarlabs.sc4j.base.file.LocalFile;
 import org.fogofwarlabs.sc4j.engine.content.type.Faction;
 import org.fogofwarlabs.sc4j.engine.file.GameFileFormat;
+import org.fogofwarlabs.sc4j.engine.file.GameFileStart;
 import org.fogofwarlabs.sc4j.engine.file.GameRecording;
-import org.fogofwarlabs.sc4j.engine.file.RecordingStart;
 import org.fogofwarlabs.sc4j.engine.game.*;
-import org.fogofwarlabs.sc4j.engine.mod.HeadlessTask;
-import org.fogofwarlabs.sc4j.engine.mod.LaunchRequest;
-import org.fogofwarlabs.sc4j.engine.mod.ModException;
-import org.fogofwarlabs.sc4j.engine.mod.ModRun;
+import org.fogofwarlabs.sc4j.engine.mod.*;
 import org.fogofwarlabs.sc4j.engine.mod.task.SimulateTask;
-import org.fogofwarlabs.sc4j.engine.mod.task.TaskArguments;
 import org.fogofwarlabs.sc4j.engine.mod.task.TaskOutputUtils;
 import org.fogofwarlabs.sc4j.engine.simulation.Simulation;
 import org.fogofwarlabs.sc4j.smogfront.computer.ComputerLevel;
@@ -23,18 +20,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Runs games of computer players without window, audio and input and reports how they played: the headless task
+ * Runs games of computer players without window, audio and input and reports how they played: the task
  * {@value #NAME}, which takes the place of the engine's task of that name and keeps its options. Beyond them the task takes the factions,
  * the teams and the levels of the slots of the map, a slot that a person who does nothing plays, and a number of games, which are played with
  * one seed after the other. The task logs one line per game with the outcome and, for each side, what {@link SideReport} observed.
  */
-public final class ComputerSimulateTask implements HeadlessTask {
+public final class ComputerSimulateTask implements ModTask {
     /**
      * The name of the task.
      */
@@ -166,7 +162,7 @@ public final class ComputerSimulateTask implements HeadlessTask {
      */
     @Override
     public void run(@NotNull ModRun run, @NotNull LaunchRequest request) throws ModException {
-        TaskArguments arguments = TaskArguments.parse(NAME, run.getContext().getArguments(), VALUE_OPTIONS, Set.of());
+        ProgramOptions arguments = run.getContext().getArguments().parseOptions(NAME, VALUE_OPTIONS, Set.of());
         SmogfrontGames games = new SmogfrontGames(run.getGameDefinition(), this.content, this.maps);
         MapReference map = TaskOutputUtils.requireMap(NAME, run.requireGames(), arguments.find(MAP_OPTION));
 
@@ -235,13 +231,13 @@ public final class ComputerSimulateTask implements HeadlessTask {
         return levels;
     }
 
-    private void play(@NotNull ModRun run, @NotNull TaskArguments arguments, @NotNull SmogfrontGames games, @NotNull GameSetup setup,
+    private void play(@NotNull ModRun run, @NotNull ProgramOptions arguments, @NotNull SmogfrontGames games, @NotNull GameSetup setup,
                       int tickLimit, boolean first) throws ModException {
         Game game = games.createGame(setup);
         Simulation simulation = new Simulation(game);
 
-        Path hashFile = first ? arguments.findPath(TICK_HASHES_OPTION) : null;
-        Path recordFile = first ? arguments.findPath(RECORD_OPTION) : null;
+        LocalFile hashFile = first ? arguments.findSaveFile(TICK_HASHES_OPTION) : null;
+        LocalFile recordFile = first ? arguments.findSaveFile(RECORD_OPTION) : null;
         GameRecording recording = recordFile == null ? null : this.createRecording(run, game);
 
         UnitCatalog catalog = new UnitCatalog(this.content, game);
@@ -251,7 +247,7 @@ public final class ComputerSimulateTask implements HeadlessTask {
         for (int index = 0; index < game.getPlayers().size(); index++) {
             PlayerSlot slot = game.findSlot(game.getPlayers().get(index));
 
-            if (slot != null && slot.getFaction() != null) {
+            if (slot != null && slot.findFaction() != null) {
                 sides.add(new SideReport(game, catalog, game.getPlayers().get(index)));
             }
         }
@@ -273,11 +269,11 @@ public final class ComputerSimulateTask implements HeadlessTask {
         try {
             if (first) {
                 TaskOutputUtils.writeTickHashes(hashFile, tickHashes);
-                TaskOutputUtils.writeOutcome(arguments.findPath(OUTCOME_OPTION), game);
+                TaskOutputUtils.writeOutcome(arguments.findSaveFile(OUTCOME_OPTION), game);
             }
 
             if (recordFile != null && recording != null) {
-                TaskOutputUtils.writeFile(recordFile, recording.write());
+                recordFile.write(recording.write());
             }
         } catch (IOException exception) {
             throw ModException.create(exception, "The task {0} cannot write its files: {1}", NAME, exception.getMessage());
@@ -294,8 +290,8 @@ public final class ComputerSimulateTask implements HeadlessTask {
     }
 
     private @NotNull GameRecording createRecording(@NotNull ModRun run, @NotNull Game game) throws ModException {
-        GameFileFormat<?> format = run.findRecordingFormat();
-        GameRecording recording = format == null ? null : format.createRecording(RecordingStart.of(game), CHECKPOINT_INTERVAL);
+        GameFileFormat<?> format = run.getReplays().findWritingFormat();
+        GameRecording recording = format == null ? null : format.createRecording(GameFileStart.of(game), CHECKPOINT_INTERVAL);
 
         if (recording == null) {
             throw ModException.create("The task {0} records replays in the first replay format of the mod, which records no games: {1}.", NAME,

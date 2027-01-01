@@ -102,7 +102,7 @@ public final class FlightSystem implements GameSystem {
      */
     public int getAltitude(@NotNull Unit unit) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (!AirProperties.isAirborne(table, type)) {
             return 0;

@@ -36,7 +36,7 @@ public final class CustomGameUtils {
         List<LoadingScene.Entrant> entrants = new ArrayList<>(slots.size());
 
         for (PlayerSlot slot : slots) {
-            entrants.add(new LoadingScene.Entrant(describeSide(shared, data, slot), slot.getFaction(), SetupScene.getColor(slot.getColorIndex())));
+            entrants.add(new LoadingScene.Entrant(describeSide(shared, data, slot), slot.findFaction(), SetupScene.getColor(slot.getColorIndex())));
         }
 
         return new LoadingScene(shared, game, map, entrants, findStartColors(map, slots), null);

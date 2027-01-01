@@ -137,7 +137,7 @@ public final class BandSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public @Nullable UnitType findBand(@NotNull Unit camp) {
-        UnitType type = camp.getType();
+        UnitType type = camp.findType();
 
         return type != null ? requireAttached(this.unitTable).get(CaligoProperties.BAND, type) : null;
     }
@@ -150,7 +150,7 @@ public final class BandSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public int getBandSize(@NotNull Unit camp) {
-        UnitType type = camp.getType();
+        UnitType type = camp.findType();
 
         return type != null ? requireAttached(this.unitTable).get(CaligoProperties.BAND_SIZE, type) : 0;
     }
@@ -163,7 +163,7 @@ public final class BandSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public int getLevel(@NotNull Unit camp) {
-        UnitType type = camp.getType();
+        UnitType type = camp.findType();
 
         return type != null ? requireAttached(this.unitTable).get(CaligoProperties.CAMP_LEVEL, type) : 0;
     }
@@ -178,7 +178,7 @@ public final class BandSystem implements GameSystem, TickPhase {
     public @Nullable Unit findCamp(@NotNull Unit unit) {
         Unit camp = requireAttached(this.camps).get(unit.getIndex());
 
-        return camp != null && camp.isInGame() && camp.getOwner() == unit.getOwner() ? camp : null;
+        return camp != null && camp.isInGame() && camp.findOwner() == unit.findOwner() ? camp : null;
     }
 
     /**
@@ -193,7 +193,7 @@ public final class BandSystem implements GameSystem, TickPhase {
         EntityRefColumn<Unit> column = requireAttached(this.camps);
         int count = 0;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (unit.isInGame() && column.get(unit.getIndex()) == camp) {
                 count++;
             }
@@ -273,7 +273,7 @@ public final class BandSystem implements GameSystem, TickPhase {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         CombatSystem combat = game.getSystem(CombatSystem.KEY);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (this.isOrphan(unit)) {
                 combat.setHitPoints(unit, Math.min(combat.getHitPoints(unit), combat.getMaximumHitPoints(unit)));
 
@@ -284,9 +284,9 @@ public final class BandSystem implements GameSystem, TickPhase {
         ProductionSystem production = game.getSystem(ProductionSystem.KEY);
         EconomySystem economy = game.getSystem(EconomySystem.KEY);
 
-        for (Unit camp = pool.getFirstUsed(); camp != null; camp = pool.getNextUsed(camp)) {
+        for (Unit camp = pool.findFirstUsed(); camp != null; camp = pool.findNextUsed(camp)) {
             UnitType band = this.findBand(camp);
-            Player owner = camp.getOwner();
+            Player owner = camp.findOwner();
 
             if (band != null && owner != null && camp.isInGame() && camp.isComplete() && production.getQueueLength(camp) == 0 &&
                 this.countMembers(camp) < this.getBandSize(camp) && economy.hasCapacityFor(owner, band)) {
@@ -302,7 +302,7 @@ public final class BandSystem implements GameSystem, TickPhase {
         Unit camp = event.getProducer();
         Unit unit = event.getUnit();
 
-        if (unit.getType() != null && this.findBand(camp) == unit.getType()) {
+        if (unit.findType() != null && this.findBand(camp) == unit.findType()) {
             this.join(unit, camp);
         }
     }
@@ -311,10 +311,10 @@ public final class BandSystem implements GameSystem, TickPhase {
      * Checks whether a unit is a complete unit of a player whose type is the band of a camp type and that belongs to no camp.
      */
     private boolean isOrphan(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         TypeTable<UnitType> table = requireAttached(this.unitTable);
 
-        return type != null && unit.getOwner() != null && unit.isInGame() && unit.isComplete() &&
+        return type != null && unit.findOwner() != null && unit.isInGame() && unit.isComplete() &&
                requireAttached(this.memberTypes)[table.indexOf(type)] && this.findCamp(unit) == null;
     }
 
@@ -323,8 +323,8 @@ public final class BandSystem implements GameSystem, TickPhase {
      * has room.
      */
     private void adopt(@NotNull EntityPool<Unit> pool, @NotNull Unit unit) {
-        for (Unit camp = pool.getFirstUsed(); camp != null; camp = pool.getNextUsed(camp)) {
-            if (camp.getOwner() == unit.getOwner() && camp.isInGame() && camp.isComplete() && this.findBand(camp) == unit.getType() &&
+        for (Unit camp = pool.findFirstUsed(); camp != null; camp = pool.findNextUsed(camp)) {
+            if (camp.findOwner() == unit.findOwner() && camp.isInGame() && camp.isComplete() && this.findBand(camp) == unit.findType() &&
                 this.hasRoom(camp)) {
                 this.join(unit, camp);
 

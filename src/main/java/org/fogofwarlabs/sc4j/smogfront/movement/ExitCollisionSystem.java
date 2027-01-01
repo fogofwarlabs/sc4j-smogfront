@@ -126,7 +126,7 @@ public final class ExitCollisionSystem extends StandardCollisionSystem {
     private boolean findExit(@NotNull Unit producer, @NotNull Unit unit, @NotNull MutablePoint position) {
         Game attachedGame = requireAttached(this.game);
         UnitBounds bounds = attachedGame.getUnitBounds();
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null) {
             return false;

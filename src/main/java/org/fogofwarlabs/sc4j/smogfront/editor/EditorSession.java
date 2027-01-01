@@ -1,6 +1,8 @@
 package org.fogofwarlabs.sc4j.smogfront.editor;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
+import org.fogofwarlabs.sc4j.base.file.LocalFile;
+import org.fogofwarlabs.sc4j.base.file.LocalFolder;
 import org.fogofwarlabs.sc4j.engine.map.PreplacedUnit;
 import org.fogofwarlabs.sc4j.engine.map.RectangleRegion;
 import org.fogofwarlabs.sc4j.engine.map.StartLocation;
@@ -17,9 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.function.UnaryOperator;
 
@@ -30,7 +29,8 @@ import java.util.function.UnaryOperator;
  */
 public final class EditorSession {
     private static final @NotNull String MAP_FILE_EXTENSION = ".json";
-    private static final @NotNull String PARTIAL_SUFFIX = ".part";
+    private static final @NotNull String MAP_FILE_PREFIX = "map-";
+    private static final @NotNull String DEFAULT_MAP_FILE = "map";
 
     private static final float LOCATION_EDGE = 6;
     private static final float LOCATION_LABEL_HEIGHT = 18;
@@ -156,17 +156,12 @@ public final class EditorSession {
      * @param folder the folder
      * @param name   the name
      * @return the file
+     * @throws IOException if the folder cannot be read
      */
-    public static @NotNull Path findFreeFile(@NotNull Path folder, @NotNull String name) {
+    public static @NotNull LocalFile findFreeFile(@NotNull LocalFolder folder, @NotNull String name) throws IOException {
         String stem = name.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", "-").replaceAll("^-+|-+$", "");
-        String base = stem.isEmpty() ? "map" : stem;
-        Path candidate = folder.resolve(base + MAP_FILE_EXTENSION);
 
-        for (int number = 2; Files.exists(candidate); number++) {
-            candidate = folder.resolve(base + "-" + number + MAP_FILE_EXTENSION);
-        }
-
-        return candidate;
+        return folder.getFreeFile(getMapFile(folder, stem).getName());
     }
 
     /**
@@ -176,14 +171,27 @@ public final class EditorSession {
      * @param name   the typed name
      * @return the file
      */
-    public static @NotNull Path toFile(@NotNull Path folder, @NotNull String name) {
+    public static @NotNull LocalFile toFile(@NotNull LocalFolder folder, @NotNull String name) {
         String stripped = name.strip();
         String stem = stripped.toLowerCase(Locale.ROOT).endsWith(MAP_FILE_EXTENSION)
                       ? stripped.substring(0, stripped.length() - MAP_FILE_EXTENSION.length())
                       : stripped;
         String safe = stem.replaceAll("[\\\\/:*?\"<>|]+", "-");
 
-        return folder.resolve((safe.isEmpty() ? "map" : safe) + MAP_FILE_EXTENSION);
+        return getMapFile(folder, safe);
+    }
+
+    /**
+     * Returns the map file of a name in a folder. A name no file may have, such as {@code con}, gets the prefix {@value #MAP_FILE_PREFIX}.
+     */
+    private static @NotNull LocalFile getMapFile(@NotNull LocalFolder folder, @NotNull String stem) {
+        String fileName = (stem.isEmpty() ? DEFAULT_MAP_FILE : stem) + MAP_FILE_EXTENSION;
+
+        try {
+            return folder.getFile(fileName);
+        } catch (IllegalArgumentException exception) {
+            return folder.getFile(MAP_FILE_PREFIX + fileName);
+        }
     }
 
     private final @NotNull SmogfrontContent content;
@@ -198,7 +206,7 @@ public final class EditorSession {
     private @NotNull EditorMap map;
     private @NotNull EditHistory history;
     private @NotNull GroundTiling tiling;
-    private @Nullable Path file;
+    private @Nullable LocalFile file;
     private int revision;
 
     private final @NotNull Selection selection;
@@ -320,7 +328,7 @@ public final class EditorSession {
     /**
      * @return the file the map saves to, or {@code null} for a map without one
      */
-    public @Nullable Path getFile() {
+    public @Nullable LocalFile getFile() {
         return this.file;
     }
 
@@ -413,7 +421,7 @@ public final class EditorSession {
      * @param edited the map
      * @param path   the file it saves to, or {@code null} for a map without one
      */
-    public void startEditing(@NotNull EditorMap edited, @Nullable Path path) {
+    public void startEditing(@NotNull EditorMap edited, @Nullable LocalFile path) {
         this.finishLongChange();
 
         this.map     = edited;
@@ -434,7 +442,7 @@ public final class EditorSession {
      * @param edited the map
      * @param path   the file it saves to, or {@code null} for a map without one
      */
-    public void startRecovered(@NotNull EditorMap edited, @Nullable Path path) {
+    public void startRecovered(@NotNull EditorMap edited, @Nullable LocalFile path) {
         this.startEditing(edited, path);
         this.history.markUnsaved();
         this.fire(Change.CONTENT);
@@ -1035,7 +1043,7 @@ public final class EditorSession {
             for (PreplacedUnit placed : this.map.getUnits()) {
                 if (placed.getOwnerSlotIndex() == neutral) {
                     units.add(new PreplacedUnit(placed.getType(), count, placed.getX(), placed.getY(),
-                                                placed.getResourceKind(), placed.getResourceAmount()));
+                                                placed.findResourceKind(), placed.getResourceAmount()));
                 } else if (placed.getOwnerSlotIndex() < count) {
                     units.add(placed);
                 }
@@ -1087,13 +1095,8 @@ public final class EditorSession {
      * @param target the file
      * @throws IOException if the file cannot be written
      */
-    public void save(@NotNull Path target) throws IOException {
-        byte[] contents = this.write();
-        Path partial = target.resolveSibling(target.getFileName() + PARTIAL_SUFFIX);
-
-        Files.createDirectories(target.toAbsolutePath().getParent());
-        Files.write(partial, contents);
-        Files.move(partial, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    public void save(@NotNull LocalFile target) throws IOException {
+        target.write(this.write());
 
         this.file = target;
 

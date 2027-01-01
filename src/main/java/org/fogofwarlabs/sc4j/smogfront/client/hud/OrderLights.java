@@ -52,7 +52,7 @@ public final class OrderLights implements CommandGrid.Lights {
         Unit active = this.panel.findActiveUnit();
 
         if (active != null) {
-            OrderType order = this.view.getUnitView(active).getOrderType();
+            OrderType order = this.view.getUnitView(active).findOrderType();
             OrderType named = order != null ? this.content.findValue(order, HudProperties.LIGHTS) : null;
 
             this.litOrder = named != null ? named : order;

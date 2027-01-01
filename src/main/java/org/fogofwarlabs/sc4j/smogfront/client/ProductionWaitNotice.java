@@ -62,7 +62,7 @@ public final class ProductionWaitNotice implements PresentationListener<Producti
      */
     @Override
     public void onEvent(@NotNull ProductionWaitStartedEvent event) {
-        if (this.told || event.getProducer().getOwner() != this.person) {
+        if (this.told || event.getProducer().findOwner() != this.person) {
             return;
         }
 

@@ -14,6 +14,7 @@ import org.fogofwarlabs.sc4j.engine.math.FixedPointUtils;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
 import org.fogofwarlabs.sc4j.engine.player.Player;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.spatial.UnitFilter;
 import org.fogofwarlabs.sc4j.engine.visibility.VisibilitySystem;
@@ -140,7 +141,7 @@ final class ForceAttackScenarios {
                   this.sumShots(records, bystanders) + ", hit points of the idle wardens " + this.sumHitPoints(combat, bystanders) + "/" +
                   this.sumMaximumHitPoints(combat, bystanders) + ", of the attackers " + this.sumHitPoints(combat, attackers) + "/" +
                   this.sumMaximumHitPoints(combat, attackers) + ", attackers still in an attack order " +
-                  field.countOrder(attackers, orders.getAttack()));
+                  field.countOrder(attackers, orders.getType(StandardOrder.ATTACK)));
 
         verdict = this.orderAll(field, attackers, habitat);
 
@@ -152,13 +153,13 @@ final class ForceAttackScenarios {
         Unit followed = bystanders.getFirst();
         boolean acquired = combat.canAcquire(first, followed);
 
-        field.orderAll(attackers, orders.getMove(), OrderTarget.ofUnit(followed));
+        field.orderAll(attackers, orders.getType(StandardOrder.MOVE), OrderTarget.ofUnit(followed));
         field.run(MOVE_TICKS);
 
         lines.add("right press on an own warden: taken on its own " + acquired + ", so a move on it; after " + MOVE_TICKS +
                   " ticks its hit points " + this.toWhole(combat.getHitPoints(followed)) + "/" +
                   this.toWhole(combat.getMaximumHitPoints(followed)) + ", attackers in an attack order " +
-                  field.countOrder(attackers, orders.getAttack()));
+                  field.countOrder(attackers, orders.getType(StandardOrder.ATTACK)));
     }
 
     /**
@@ -204,7 +205,7 @@ final class ForceAttackScenarios {
         Unit enemy = field.spawn(field.getFaber(), "runt", ADVANCE_TARGET_X, ATTACKERS_Y);
 
         field.run(SETTLE_TICKS);
-        field.orderAll(movers, orders.getAttackMove(), OrderTarget.ofPoint(ADVANCE_TARGET_X, ATTACKERS_Y));
+        field.orderAll(movers, orders.getType(StandardOrder.ATTACK_MOVE), OrderTarget.ofPoint(ADVANCE_TARGET_X, ATTACKERS_Y));
 
         int ticks = this.runUntilGone(field, enemy, FIGHT_LIMIT);
 
@@ -229,7 +230,7 @@ final class ForceAttackScenarios {
 
         field.run(SETTLE_TICKS);
 
-        ActionVerdict verdict = field.order(zenith, this.content.getOrders().getAttack(), OrderTarget.ofUnit(habitat));
+        ActionVerdict verdict = field.order(zenith, this.content.getOrders().getType(StandardOrder.ATTACK), OrderTarget.ofUnit(habitat));
         int ticks = this.runUntilGone(field, habitat, SIEGE_LIMIT);
 
         lines.add("set-up zenith attacks an own habitat " + field.getDistance(zenith, ZENITH_HABITAT_X, ZENITH_HABITAT_Y) / CELL +
@@ -289,7 +290,7 @@ final class ForceAttackScenarios {
 
         Unit husk = game.getSystem(HarvestSystem.KEY).findResourceContainer(this.content.getAlloy(), ATTACKERS_X, ATTACKERS_Y, NEUTRAL_SEARCH,
                                                                             UnitFilter.ANY);
-        Player neutral = husk != null ? husk.getOwner() : null;
+        Player neutral = husk != null ? husk.findOwner() : null;
 
         if (husk == null || neutral == null) {
             throw Exceptions.newIllegalStateException("The map has no Husk with an owner.");
@@ -306,12 +307,12 @@ final class ForceAttackScenarios {
 
             field.run(SETTLE_TICKS);
 
-            ActionVerdict verdict = field.order(warden, this.content.getOrders().getAttack(), OrderTarget.ofUnit(target));
+            ActionVerdict verdict = field.order(warden, this.content.getOrders().getType(StandardOrder.ATTACK), OrderTarget.ofUnit(target));
 
             field.run(REFUSAL_TICKS);
 
             String name = target == husk ? "husk" : "stack";
-            OrderType order = orders.getOrderType(warden);
+            OrderType order = orders.findOrderType(warden);
 
             lines.add("warden attacks a " + name + ": verdict " + verdict + ", can attack " + combat.canAttack(warden, target) + ", hit points " +
                       this.toWhole(combat.getHitPoints(target)) + ", order " + REFUSAL_TICKS + " ticks later " +
@@ -328,7 +329,7 @@ final class ForceAttackScenarios {
         ActionVerdict result = ActionVerdict.ALLOWED;
 
         for (Unit unit : units) {
-            ActionVerdict verdict = field.order(unit, this.content.getOrders().getAttack(), OrderTarget.ofUnit(target));
+            ActionVerdict verdict = field.order(unit, this.content.getOrders().getType(StandardOrder.ATTACK), OrderTarget.ofUnit(target));
 
             if (!verdict.isAllowed()) {
                 result = verdict;

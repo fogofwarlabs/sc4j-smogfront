@@ -350,7 +350,7 @@ public abstract class MenuScene implements ClientScene {
 
         boolean moved = false;
 
-        for (int step = menu.getFocused() != null ? 1 : 0; step < focusable; step++) {
+        for (int step = menu.findFocused() != null ? 1 : 0; step < focusable; step++) {
             moved = menu.focusNext() || moved;
         }
 

@@ -1,7 +1,7 @@
 package org.fogofwarlabs.sc4j.smogfront.trigger.map;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
-import org.fogofwarlabs.sc4j.engine.map.MapDataKey;
+import org.fogofwarlabs.sc4j.engine.content.type.DataKey;
 import org.fogofwarlabs.sc4j.engine.map.MapModel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +20,7 @@ public final class OffTriggers {
     /**
      * The key of the switched off triggers of a map.
      */
-    public static final @NotNull MapDataKey<OffTriggers> KEY = MapDataKey.of("smogfront:off-triggers", OffTriggers.class);
+    public static final @NotNull DataKey<OffTriggers> KEY = DataKey.of("smogfront:off-triggers", OffTriggers.class);
 
 
     private final @NotNull List<@NotNull Integer> positions;

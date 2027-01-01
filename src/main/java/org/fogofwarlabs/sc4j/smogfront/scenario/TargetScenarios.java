@@ -6,6 +6,7 @@ import org.fogofwarlabs.sc4j.engine.entity.Unit;
 import org.fogofwarlabs.sc4j.engine.math.FixedPointUtils;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.smogfront.combat.SmogfrontCombatSystem;
 import org.fogofwarlabs.sc4j.smogfront.content.SmogfrontContent;
 import org.jetbrains.annotations.NotNull;
@@ -80,7 +81,7 @@ final class TargetScenarios {
         Unit smelter = field.spawn(field.getFaber(), "smelter", SMELTER_X, SMELTER_Y);
         Unit picket = field.spawn(field.getFaber(), "picket", PICKET_X, PICKET_Y);
 
-        field.orderAll(wardens, this.content.getOrders().getAttackMove(), OrderTarget.ofPoint(ADVANCE_X, ADVANCE_Y));
+        field.orderAll(wardens, this.content.getOrders().getType(StandardOrder.ATTACK_MOVE), OrderTarget.ofPoint(ADVANCE_X, ADVANCE_Y));
 
         for (int step = 1; step <= STEPS; step++) {
             field.run(STEP_TICKS);
@@ -90,8 +91,8 @@ final class TargetScenarios {
             int hitPoints = 0;
 
             for (Unit warden : wardens) {
-                Unit target = warden.isInGame() ? orders.getOrderTargetUnit(warden) : null;
-                UnitType type = target != null ? target.getType() : null;
+                Unit target = warden.isInGame() ? orders.findOrderTargetUnit(warden) : null;
+                UnitType type = target != null ? target.findType() : null;
 
                 line.append(' ').append(warden.isInGame() ? type != null ? type.getId().getName() : "none" : "dead");
                 inRange += warden.isInGame() && picket.isInGame() && combat.isInRange(warden, picket) ? 1 : 0;

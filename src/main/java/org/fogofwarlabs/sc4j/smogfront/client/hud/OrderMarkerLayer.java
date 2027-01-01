@@ -21,6 +21,7 @@ import org.fogofwarlabs.sc4j.engine.order.IssueOrderCommand;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.production.ConstructBuildingCommand;
 import org.fogofwarlabs.sc4j.engine.production.SetRallyPointCommand;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -201,17 +202,17 @@ public final class OrderMarkerLayer implements WorldLayer {
         }
 
         Unit unit = this.resolve(command.getUnit());
-        Unit target = this.resolve(command.getTargetUnit());
+        Unit target = this.resolve(command.findTargetUnit());
 
         this.add(command.getTargetX(), command.getTargetY(), target != unit ? target : null, this.findColor(types.get(index)));
     }
 
     private int findColor(@NotNull OrderType order) {
-        if (order == this.orders.getMove() || order == this.orders.getPatrol()) {
+        if (order == this.orders.getType(StandardOrder.MOVE) || order == this.orders.getType(StandardOrder.PATROL)) {
             return MOVE_COLOR;
         }
 
-        if (order == this.orders.getAttack() || order == this.orders.getAttackMove()) {
+        if (order == this.orders.getType(StandardOrder.ATTACK) || order == this.orders.getType(StandardOrder.ATTACK_MOVE)) {
             return ATTACK_COLOR;
         }
 
@@ -246,7 +247,7 @@ public final class OrderMarkerLayer implements WorldLayer {
         long flashMilliseconds = FLASH_MILLISECONDS * 2 * FLASHES;
 
         for (Mark mark : this.marks) {
-            mark.age += Math.max(time.getMilliseconds(), 0);
+            mark.age += Math.max(time.getMillis(), 0);
         }
 
         this.marks.removeIf(mark -> mark.age >= (mark.unit != null ? flashMilliseconds : RING_MILLISECONDS) ||

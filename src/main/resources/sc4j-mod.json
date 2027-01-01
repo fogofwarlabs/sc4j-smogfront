@@ -11,6 +11,10 @@
   "website": "https://github.com/fogofwarlabs/sc4j-smogfront",
   "images": {"icon": "meta/icon.png", "banner": "meta/banner.png"},
   "tools": [
-    {"id": "check-pack", "description": {"en": "Reads every picture of the pack.", "ko": "팩의 모든 그림을 읽어 봅니다."}}
+    {
+      "id": "check-pack",
+      "entry": "org.fogofwarlabs.sc4j.smogfront.tool.PackCheckTool",
+      "description": {"en": "Reads every picture of the pack.", "ko": "팩의 모든 그림을 읽어 봅니다."}
+    }
   ]
 }

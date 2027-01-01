@@ -413,7 +413,7 @@ public final class BoxPathfindingSystem implements PathfindingSystem, TickPhase,
             return true;
         }
 
-        GroundAreas layerAreas = this.areas[requireAttached(this.layerRules).getLayerIndex(unit.getType())];
+        GroundAreas layerAreas = this.areas[requireAttached(this.layerRules).getLayerIndex(unit.findType())];
 
         return layerAreas != null && layerAreas.isConnected(unit.getPositionX(), unit.getPositionY(), targetX, targetY);
     }
@@ -872,7 +872,7 @@ public final class BoxPathfindingSystem implements PathfindingSystem, TickPhase,
      * read since the game was created or the unit pool grew.
      */
     private @Nullable ClearanceGrid findGrid(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         UnitLayerRules rules = requireAttached(this.layerRules);
 
         if (type == null || !rules.hasPathing(type)) {
@@ -1013,7 +1013,7 @@ public final class BoxPathfindingSystem implements PathfindingSystem, TickPhase,
     }
 
     private boolean isStructure(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && unit.isInGame() && requireAttached(this.bounds).isPlaced(unit) && requireAttached(this.layerRules).isObstacle(type);
     }
@@ -1060,11 +1060,11 @@ public final class BoxPathfindingSystem implements PathfindingSystem, TickPhase,
 
     private boolean isObstacle(@NotNull Unit other) {
         Unit unit = this.searchedUnit;
-        UnitType type = other.getType();
+        UnitType type = other.findType();
         UnitLayerRules rules = requireAttached(this.layerRules);
 
         return unit != null && other != unit && requireAttached(this.bounds).isPlaced(other) && rules.isObstacle(type) &&
-               rules.isColliding(unit.getType(), type);
+               rules.isColliding(unit.findType(), type);
     }
 
     /**
@@ -1091,7 +1091,7 @@ public final class BoxPathfindingSystem implements PathfindingSystem, TickPhase,
      */
     private boolean isGroundBlocked(@NotNull Unit unit, int left, int top, int right, int bottom) {
         GameTerrain attachedTerrain = this.terrain;
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         UnitLayerRules rules = requireAttached(this.layerRules);
 
         if (attachedTerrain == null || type == null || !rules.hasPathing(type)) {

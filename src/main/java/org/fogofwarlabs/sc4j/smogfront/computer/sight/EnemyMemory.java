@@ -332,7 +332,7 @@ public final class EnemyMemory {
     public void contributeStateHash(@NotNull StateHash hash) {
         for (Sighting sighting : this.memory.getSightings()) {
             Unit unit = sighting.findUnit();
-            Player owner = sighting.getOwner();
+            Player owner = sighting.findOwner();
 
             hash.mix(unit != null ? unit.getIndex() : NO_INDEX);
             hash.mix(this.catalog.indexOf(sighting.getType()));
@@ -399,7 +399,7 @@ public final class EnemyMemory {
     }
 
     private boolean isEnemy(@NotNull Unit unit) {
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         return owner != null && this.game.getRelations().isEnemy(this.player, owner);
     }

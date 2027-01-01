@@ -4,12 +4,14 @@ import org.fogofwarlabs.sc4j.base.exception.IgnoreException;
 import org.fogofwarlabs.sc4j.base.log.Logger;
 import org.fogofwarlabs.sc4j.engine.app.SceneClient;
 import org.fogofwarlabs.sc4j.engine.app.SettingVolume;
-import org.fogofwarlabs.sc4j.engine.client.audio.*;
+import org.fogofwarlabs.sc4j.engine.client.audio.AudioBus;
+import org.fogofwarlabs.sc4j.engine.client.audio.AudioMixer;
+import org.fogofwarlabs.sc4j.engine.client.audio.MusicChannel;
+import org.fogofwarlabs.sc4j.engine.client.audio.MusicPlayer;
 import org.fogofwarlabs.sc4j.engine.resource.ResourceKey;
 import org.fogofwarlabs.sc4j.engine.resource.ResourceTypes;
 import org.fogofwarlabs.sc4j.engine.resource.audio.EncodedSound;
-import org.fogofwarlabs.sc4j.engine.resource.audio.SoundClip;
-import org.fogofwarlabs.sc4j.engine.resource.audio.SoundCodecs;
+import org.fogofwarlabs.sc4j.engine.resource.audio.SoundStream;
 import org.fogofwarlabs.sc4j.engine.resource.pack.PackAssets;
 import org.fogofwarlabs.sc4j.manifest.settings.EngineSettings;
 import org.jetbrains.annotations.NotNull;
@@ -34,8 +36,9 @@ import java.util.concurrent.CompletionException;
  * settings ({@link EngineSettings#MUSIC_VOLUME}), and at {@link SoundMix#MUSIC_LOWERED_LEVEL} of that while the music is lowered
  * ({@link #setLowered}). A silent music volume stops the music, which starts again when the volume rises.
  * <p>
- * A track is read and decoded whole on the background lane of the client's work when it is about to play, and its samples are released when
- * it stops; no track is kept. A track that cannot be read or played is logged once and left out from then on.
+ * The file of a track is read on the background lane of the client's work when the track is about to play, and the same lane decodes the track
+ * in parts while it plays ({@link SoundStream}); no track is kept. A track that cannot be read or opened is logged once and left out from then
+ * on; a track whose decoding fails while it plays ends there.
  * <p>
  * The order of the tracks comes from a random generator of the music's own. {@link #update} runs the music once per frame.
  */
@@ -139,20 +142,6 @@ public final class SmogfrontMusic implements AutoCloseable {
         }
     }
 
-    /**
-     * Reads and decodes a track of a pack; runs on a thread of the client's work.
-     *
-     * @param pack   the pack
-     * @param codecs the sound codecs of the client platform
-     * @param track  the key of the raw file of the track
-     * @return the samples of the track
-     * @throws IOException if the pack has no such file, or the file cannot be read or decoded
-     */
-    private static @NotNull SoundClip decode(@NotNull PackAssets pack, @NotNull SoundCodecs codecs, @NotNull ResourceKey track) throws IOException {
-        return codecs.decode(EncodedSound.of(pack.load(ResourceTypes.FILE, track).getContents()));
-    }
-
-
     private final @NotNull SceneClient client;
     private final @NotNull PackAssets pack;
     private final @NotNull SettingVolume volume;
@@ -178,7 +167,7 @@ public final class SmogfrontMusic implements AutoCloseable {
     private @Nullable ResourceKey track;
     private boolean looping;
     private boolean started;
-    private @Nullable CompletableFuture<SoundClip> loading;
+    private @Nullable CompletableFuture<EncodedSound> loading;
     private long fadeTime;
 
     /**
@@ -233,7 +222,7 @@ public final class SmogfrontMusic implements AutoCloseable {
 
         for (int index = 0; index < DECK_COUNT; index++) {
             AudioBus bus = mixer.createBus();
-            MusicChannel channel = mixer.createMusicChannel(bus);
+            MusicChannel channel = mixer.createMusicChannel(bus, client.getWork().getBackground());
 
             channel.setGain(SoundMix.MUSIC_GAIN);
 
@@ -396,7 +385,7 @@ public final class SmogfrontMusic implements AutoCloseable {
             return;
         }
 
-        CompletableFuture<SoundClip> abandoned = this.loading;
+        CompletableFuture<EncodedSound> abandoned = this.loading;
 
         if (abandoned != null) {
             abandoned.cancel(false);
@@ -416,19 +405,18 @@ public final class SmogfrontMusic implements AutoCloseable {
         }
 
         PackAssets files = this.pack;
-        SoundCodecs codecs = this.client.getPlatform().getSoundCodecs();
 
-        this.loading = this.client.getWork().getBackground().submit(TASK, () -> decode(files, codecs, wanted));
+        this.loading = this.client.getWork().getBackground().submit(TASK, () -> EncodedSound.of(files.load(ResourceTypes.FILE, wanted).getContents()));
     }
 
     /**
      * Starts the track that was read on the player that does not hold the last track; a last track that still plays fades out while the
-     * started track fades in. A track that could not be read or cannot play is dropped.
+     * started track fades in. A track that could not be read or cannot be opened or played is dropped.
      *
      * @param now the client time in milliseconds
      */
     private void startLoaded(long now) {
-        CompletableFuture<SoundClip> loaded = this.loading;
+        CompletableFuture<EncodedSound> loaded = this.loading;
         ResourceKey loadedTrack = this.track;
         int enteringIndex = (this.deckIndex + 1) % DECK_COUNT;
         MusicPlayer leaving = this.decks[this.deckIndex];
@@ -441,14 +429,14 @@ public final class SmogfrontMusic implements AutoCloseable {
         this.loading = null;
 
         try {
-            AudioBuffer buffer = this.client.getAudio().createBuffer(loaded.join());
+            SoundStream stream = this.client.getPlatform().getSoundCodecs().open(loaded.join());
 
             if (leaving.isPlaying()) {
                 entering.startFadeIn();
             }
 
-            entering.play(buffer, this.looping);
-        } catch (RuntimeException exception) {
+            entering.play(stream, this.looping);
+        } catch (IOException | RuntimeException exception) {
             this.drop(now, loadedTrack, exception instanceof CompletionException && exception.getCause() != null ? exception.getCause() : exception);
 
             return;
@@ -491,7 +479,7 @@ public final class SmogfrontMusic implements AutoCloseable {
      */
     @Override
     public void close() {
-        CompletableFuture<SoundClip> abandoned = this.loading;
+        CompletableFuture<EncodedSound> abandoned = this.loading;
 
         this.loading = null;
         this.program = Program.NONE;

@@ -63,7 +63,7 @@ public final class OwnerOfCondition implements TriggerCondition {
     @Override
     public boolean test(@NotNull TriggerContext context) {
         Unit found = context.getGame().getSystem(NamedUnits.KEY).find(this.unit);
-        Player owner = found != null ? found.getOwner() : null;
+        Player owner = found != null ? found.findOwner() : null;
 
         if (found == null || owner == null || !this.player.selects(context, owner)) {
             return false;

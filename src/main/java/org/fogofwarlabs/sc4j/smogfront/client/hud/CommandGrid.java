@@ -265,7 +265,7 @@ public final class CommandGrid extends Widget implements CommandDisplay {
         CommandButton[] shown = new CommandButton[this.columns * this.rows];
 
         for (CommandButton replaced : this.buttons) {
-            Hotkey hotkey = replaced.getHotkey();
+            Hotkey hotkey = replaced.findHotkey();
             KeyBinding<CommandAction> binding = hotkey != null ? bindings.find(hotkey) : null;
 
             if (hotkey != null && binding != null && binding.getAction() == replaced.getAction()) {
@@ -278,7 +278,7 @@ public final class CommandGrid extends Widget implements CommandDisplay {
 
         for (int index = 0; index < buttons.size(); index++) {
             CommandButton button = buttons.get(index);
-            Hotkey hotkey = button.getHotkey();
+            Hotkey hotkey = button.findHotkey();
 
             shown[placed[index]] = button;
 
@@ -421,7 +421,7 @@ public final class CommandGrid extends Widget implements CommandDisplay {
      */
     public boolean runEscape() {
         for (CommandButton button : this.buttons) {
-            if (isEscape(button.getHotkey()) && this.isAvailable(button)) {
+            if (isEscape(button.findHotkey()) && this.isAvailable(button)) {
                 return this.issuer.run(button.getAction(), false);
             }
         }
@@ -475,7 +475,7 @@ public final class CommandGrid extends Widget implements CommandDisplay {
      */
     @Override
     protected boolean onPressed(float x, float y) {
-        UiLayer layer = this.getLayer();
+        UiLayer layer = this.findLayer();
         int cell = this.findCellAt(x, y);
         CommandButton button = cell != NO_CELL ? this.cells[cell] : null;
 
@@ -554,7 +554,7 @@ public final class CommandGrid extends Widget implements CommandDisplay {
         float centerY = cellY + size / HALF;
 
         boolean available = this.isAvailable(button);
-        boolean held = this.issuer.getPendingAction() == button.getAction();
+        boolean held = this.issuer.findPendingAction() == button.getAction();
         boolean pressed = held || hovered && this.isPressed();
         boolean lit = button == this.lit && !pressed;
 
@@ -609,8 +609,8 @@ public final class CommandGrid extends Widget implements CommandDisplay {
 
         boolean selected = !this.issuer.getSelection().isEmpty();
         CommandAction action = button.getAction();
-        Hotkey hotkey = button.getHotkey();
-        StyledText description = button.getDescription();
+        Hotkey hotkey = button.findHotkey();
+        StyledText description = button.findDescription();
         ActionVerdict refusal = selected ? action.findRefusal(this.issuer) : null;
         ActionVerdict warning = refusal == null && selected ? action.findWarning(this.issuer) : null;
         Tooltip shown = this.tooltip;

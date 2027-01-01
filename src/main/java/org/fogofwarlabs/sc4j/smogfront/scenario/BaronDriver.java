@@ -81,7 +81,7 @@ final class BaronDriver implements TickInputs {
         }
 
         private boolean includes(@NotNull Unit unit) {
-            return this.types.contains(unit.getType().getId().getName());
+            return this.types.contains(unit.findType().getId().getName());
         }
     }
 
@@ -161,8 +161,8 @@ final class BaronDriver implements TickInputs {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         int count = 0;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            count += unit.getOwner() == player && unit.isInGame() && group.includes(unit) ? 1 : 0;
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            count += unit.findOwner() == player && unit.isInGame() && group.includes(unit) ? 1 : 0;
         }
 
         return count;
@@ -181,7 +181,7 @@ final class BaronDriver implements TickInputs {
     }
 
     private static int getStrength(@NotNull Unit unit) {
-        return switch (unit.getType().getId().getName()) {
+        return switch (unit.findType().getId().getName()) {
             case "runt" -> RUNT_STRENGTH;
             case "jack" -> JACK_STRENGTH;
             case "hauler" -> HAULER_STRENGTH;
@@ -289,8 +289,8 @@ final class BaronDriver implements TickInputs {
 
         baron.marching = baron.marching ? army >= HOLD_BELOW : army >= MARCH_FROM;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getOwner() == player && group.includes(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findOwner() == player && group.includes(unit)) {
                 strength += getStrength(unit);
                 sumX += unit.getPositionX();
                 sumY += unit.getPositionY();
@@ -306,8 +306,8 @@ final class BaronDriver implements TickInputs {
             RectangleRegion ring = getLocation(game, "ring-" + stack);
             long rivals = 0;
 
-            for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-                if (unit.getOwner() != player && isFighter(unit) && visibility.isUnitVisible(player, unit) &&
+            for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+                if (unit.findOwner() != player && isFighter(unit) && visibility.isUnitVisible(player, unit) &&
                     Math.hypot(unit.getPositionX() - ring.getCenterX(), unit.getPositionY() - ring.getCenterY()) < RIVAL_REACH) {
                     rivals += getStrength(unit);
                 }
@@ -344,8 +344,8 @@ final class BaronDriver implements TickInputs {
 
         this.target.setPoint(region.getCenterX(), region.getCenterY());
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getOwner() == player && unit.isInGame() && group.includes(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findOwner() == player && unit.isInGame() && group.includes(unit)) {
                 sink.submit(player, this.command, this.command.create(game, unit, findOrder(game, order), this.target, false));
             }
         }

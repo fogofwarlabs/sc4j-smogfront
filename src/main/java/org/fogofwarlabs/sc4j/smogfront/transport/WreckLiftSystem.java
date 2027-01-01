@@ -186,7 +186,7 @@ public final class WreckLiftSystem implements GameSystem {
      */
     public @NotNull ActionVerdict checkLift(@NotNull Unit transport, @NotNull Unit wreck) {
         Game attachedGame = requireAttached(this.game);
-        UnitType type = transport.getType();
+        UnitType type = transport.findType();
 
         if (type == null || !this.canLift(type) || !transport.isComplete()) {
             return ActionVerdict.UNSUPPORTED;
@@ -214,7 +214,7 @@ public final class WreckLiftSystem implements GameSystem {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean lift(@NotNull Unit transport, @NotNull Unit wreck) {
-        UnitType type = wreck.getType();
+        UnitType type = wreck.findType();
 
         if (type == null || !this.checkLift(transport, wreck).isAllowed()) {
             return false;
@@ -240,9 +240,9 @@ public final class WreckLiftSystem implements GameSystem {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isDepot(@NotNull Unit transport, @NotNull Unit depot) {
-        UnitType type = depot.getType();
+        UnitType type = depot.findType();
 
-        return type != null && depot.isInGame() && depot.isComplete() && depot.getOwner() == transport.getOwner() &&
+        return type != null && depot.isInGame() && depot.isComplete() && depot.findOwner() == transport.findOwner() &&
                requireAttached(this.unitTable).has(UnitProperties.TAGS, type, UnitTag.RESOURCE_DEPOT);
     }
 
@@ -284,8 +284,8 @@ public final class WreckLiftSystem implements GameSystem {
      * @throws IllegalStateException if the system is not attached
      */
     public int deliver(@NotNull Unit transport, @NotNull Unit depot) {
-        UnitType depotType = depot.getType();
-        Player owner = transport.getOwner();
+        UnitType depotType = depot.findType();
+        Player owner = transport.findOwner();
         int amount = this.getLiftedAmount(transport);
 
         if (depotType == null || owner == null || amount <= 0 || !this.isDepot(transport, depot)) {
@@ -315,7 +315,7 @@ public final class WreckLiftSystem implements GameSystem {
      */
     private boolean acceptsDepot(@NotNull Unit unit) {
         Unit transport = this.searchingUnit;
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return transport != null && type != null && this.isDepot(transport, unit) &&
                (!this.searchingBonus || requireAttached(this.unitTable).get(WorkProperties.WRECK_BONUS, type) > 0);

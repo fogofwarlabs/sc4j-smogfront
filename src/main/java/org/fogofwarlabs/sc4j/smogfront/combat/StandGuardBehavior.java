@@ -73,7 +73,7 @@ public final class StandGuardBehavior implements OrderBehavior<OrderContext> {
      */
     @Override
     public void update(@NotNull OrderContext context, @NotNull Unit unit) {
-        Unit target = context.getOrders().getOrderTargetUnit(unit);
+        Unit target = context.getOrders().findOrderTargetUnit(unit);
 
         if (target == null || !this.isTarget(unit, target)) {
             target = this.findTarget(context.getGame(), unit);
@@ -89,7 +89,7 @@ public final class StandGuardBehavior implements OrderBehavior<OrderContext> {
     }
 
     private @Nullable Unit findTarget(@NotNull Game game, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null) {
             return null;

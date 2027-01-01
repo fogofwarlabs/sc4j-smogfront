@@ -138,10 +138,10 @@ public final class ModuleSwaps implements GameSystem {
         Unit nearest = null;
         int nearestGap = RANGE + 1;
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
-            UnitType type = other.getType();
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
+            UnitType type = other.findType();
 
-            if (other == unit || type == null || other.getOwner() != unit.getOwner() || !other.isInWorld() || !other.isComplete() ||
+            if (other == unit || type == null || other.findOwner() != unit.findOwner() || !other.isInWorld() || !other.isComplete() ||
                 !table.get(WorkProperties.SWAP_STATION, type) || target != null && !isStationFor(attachedGame, type, target)) {
                 continue;
             }
@@ -168,7 +168,7 @@ public final class ModuleSwaps implements GameSystem {
      */
     public boolean isResearched(@NotNull Unit unit, @NotNull UnitType target) {
         TechType tech = requireAttached(this.unitTable).get(SmogfrontUnitProperties.REQUIRED_TECH, target);
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         if (tech == null || owner == null) {
             return tech == null;

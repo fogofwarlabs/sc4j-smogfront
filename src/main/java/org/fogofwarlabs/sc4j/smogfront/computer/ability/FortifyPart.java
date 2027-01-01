@@ -64,7 +64,7 @@ public final class FortifyPart implements ComputerPart {
 
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit structure = world.getStructures().get(index);
-            UnitType type = structure.getType();
+            UnitType type = structure.findType();
 
             if (type == null || !structure.isComplete() || transformations.isTransforming(structure)) {
                 continue;

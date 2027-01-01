@@ -30,8 +30,8 @@ public final class SmogArmorModifier implements StatModifier<UnitType> {
      */
     @Override
     public int apply(@NotNull StatQuery<UnitType> query, int value) {
-        Unit unit = query.getUnit();
-        UnitType type = unit != null ? unit.getType() : null;
+        Unit unit = query.findUnit();
+        UnitType type = unit != null ? unit.findType() : null;
 
         if (unit == null || type == null) {
             return value;

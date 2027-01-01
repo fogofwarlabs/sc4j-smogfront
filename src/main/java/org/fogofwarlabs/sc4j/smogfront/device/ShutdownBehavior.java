@@ -51,7 +51,7 @@ public final class ShutdownBehavior implements OrderBehavior<OrderContext> {
     public void update(@NotNull OrderContext context, @NotNull Unit unit) {
         Game game = context.getGame();
         DeviceSystem devices = game.getSystem(DeviceSystem.KEY);
-        Unit device = context.getOrders().getOrderTargetUnit(unit);
+        Unit device = context.getOrders().findOrderTargetUnit(unit);
 
         if (device == null || !devices.checkShutdown(unit, device).isAllowed()) {
             this.end(context, devices, unit);

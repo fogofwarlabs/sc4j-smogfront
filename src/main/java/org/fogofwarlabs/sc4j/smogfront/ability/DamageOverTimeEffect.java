@@ -29,13 +29,13 @@ public final class DamageOverTimeEffect implements AbilityEffect {
      */
     @Override
     public void apply(@NotNull AbilityCast cast) {
-        Unit target = cast.getTarget().getUnit();
+        Unit target = cast.getTarget().findUnit();
 
         if (target != null) {
             int amount = AbilityProperties.getValue(cast, AbilityProperties.AMOUNT);
             int duration = AbilityProperties.getValue(cast, AbilityProperties.DURATION);
 
-            cast.getGame().getSystem(StatusSystem.KEY).apply(target, SmogfrontStatuses.DAMAGE, amount, duration, cast.getCaster().getOwner());
+            cast.getGame().getSystem(StatusSystem.KEY).apply(target, SmogfrontStatuses.DAMAGE, amount, duration, cast.getCaster().findOwner());
         }
     }
 }

@@ -149,8 +149,8 @@ public final class SiteQueue implements WorldLayer {
      * Drops the sites of one worker that its orders no longer hold.
      */
     private void trim(@NotNull Unit worker, int tick) {
-        boolean building = this.orders.getOrderType(worker) == this.buildOrder;
-        boolean placed = building && this.construction.getConstructedBuilding(worker) != null;
+        boolean building = this.orders.findOrderType(worker) == this.buildOrder;
+        boolean placed = building && this.construction.findConstructedBuilding(worker) != null;
         int current = building ? this.findCurrent(worker) : -1;
 
         if (current >= 0) {

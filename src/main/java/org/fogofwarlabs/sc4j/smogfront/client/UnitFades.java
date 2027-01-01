@@ -72,8 +72,8 @@ final class UnitFades {
         this.update += time.hasJumped() || viewed != this.player ? 2 : 1;
         this.player = viewed;
 
-        this.updateUnits(this.view.getUnits(), time.getMilliseconds());
-        this.updateUnits(this.view.getDyingUnits(), time.getMilliseconds());
+        this.updateUnits(this.view.getUnits(), time.getMillis());
+        this.updateUnits(this.view.getDyingUnits(), time.getMillis());
     }
 
     /**

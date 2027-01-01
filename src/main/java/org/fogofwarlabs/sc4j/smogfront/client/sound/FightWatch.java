@@ -76,7 +76,7 @@ public final class FightWatch {
     }
 
     private void addFight(@NotNull Unit unit) {
-        if (this.person == null || unit.getOwner() == this.person) {
+        if (this.person == null || unit.findOwner() == this.person) {
             this.fights.put(unit, this.view.getGameTime());
         }
     }

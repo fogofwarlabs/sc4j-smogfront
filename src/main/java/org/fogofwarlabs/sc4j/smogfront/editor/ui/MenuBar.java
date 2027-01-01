@@ -156,7 +156,7 @@ public final class MenuBar extends EditorWidget {
     }
 
     private void openMenu(int index) {
-        UiLayer layer = this.getLayer();
+        UiLayer layer = this.findLayer();
 
         if (layer == null) {
             return;
@@ -180,7 +180,7 @@ public final class MenuBar extends EditorWidget {
     }
 
     private boolean handleOutside(@NotNull InputEvent event, int openIndex) {
-        UiLayer layer = this.getLayer();
+        UiLayer layer = this.findLayer();
 
         if (layer == null) {
             return false;

@@ -103,8 +103,8 @@ public final class AbilityPart implements ComputerPart {
 
         for (int index = 0; index < world.getSoldiers().size(); index++) {
             Unit unit = world.getSoldiers().get(index);
-            UnitType type = unit.getType();
-            OrderType current = orders.getOrderType(unit);
+            UnitType type = unit.findType();
+            OrderType current = orders.findOrderType(unit);
             boolean casting = current != null && SmogfrontAbilitySystem.isAbility(world.getGame(), current);
 
             if (world.getMarks().get(unit) == UnitMarks.CASTER && !casting) {
@@ -257,7 +257,7 @@ public final class AbilityPart implements ComputerPart {
 
         for (int entry = 0; entry < memory.getVisibleCount(); entry++) {
             Unit enemy = memory.getVisibleUnit(entry);
-            UnitType type = enemy != null ? enemy.getType() : null;
+            UnitType type = enemy != null ? enemy.findType() : null;
 
             if (type != null && !world.getCatalog().isStructure(type) && this.isWithin(center, enemy.getPositionX(), enemy.getPositionY(), radius) &&
                 abilities.isSelected(unit, ability, enemy)) {
@@ -290,7 +290,7 @@ public final class AbilityPart implements ComputerPart {
 
         for (int entry = 0; entry < memory.getVisibleCount(); entry++) {
             Unit enemy = memory.getVisibleUnit(entry);
-            UnitType type = enemy != null ? enemy.getType() : null;
+            UnitType type = enemy != null ? enemy.findType() : null;
 
             if (type == null || !this.isWithin(unit, enemy.getPositionX(), enemy.getPositionY(), reach) ||
                 world.getCatalog().getValue(type) <= bestValue || !abilities.isSelected(unit, ability, enemy)) {
@@ -312,7 +312,7 @@ public final class AbilityPart implements ComputerPart {
         Unit best = null;
         int bestValue = 0;
 
-        for (Unit wreck = pool.getFirstUsed(); wreck != null; wreck = pool.getNextUsed(wreck)) {
+        for (Unit wreck = pool.findFirstUsed(); wreck != null; wreck = pool.findNextUsed(wreck)) {
             UnitType source = wreck.isInGame() && wrecks.isWreck(wreck) ? wrecks.findSourceType(wreck) : null;
 
             if (source == null || !this.isWithin(unit, wreck.getPositionX(), wreck.getPositionY(), WRECK_REACH) ||
@@ -389,7 +389,7 @@ public final class AbilityPart implements ComputerPart {
                                                                 unit.getPositionX(), unit.getPositionY());
             boolean wanted = seizing
                              ? holder == null && world.getMemory().sumVisibleStrength(device.getPositionX(), device.getPositionY(), DANGER_REACH) == 0
-                             : holder != null && holder.getOwner() != world.getPlayer() && !devices.isStopped(device);
+                             : holder != null && holder.findOwner() != world.getPlayer() && !devices.isStopped(device);
 
             if (!device.isInGame() || !wanted || distance > nearestDistance ||
                 !abilities.check(unit, ability, OrderTarget.ofUnit(device)).isAllowed()) {

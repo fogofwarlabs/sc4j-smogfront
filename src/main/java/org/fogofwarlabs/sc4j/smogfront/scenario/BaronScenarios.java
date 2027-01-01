@@ -1,13 +1,13 @@
 package org.fogofwarlabs.sc4j.smogfront.scenario;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
+import org.fogofwarlabs.sc4j.base.file.LocalFile;
 import org.fogofwarlabs.sc4j.engine.file.GameFileFormat;
+import org.fogofwarlabs.sc4j.engine.file.GameFileStart;
 import org.fogofwarlabs.sc4j.engine.file.GameRecording;
-import org.fogofwarlabs.sc4j.engine.file.RecordingStart;
 import org.fogofwarlabs.sc4j.engine.game.*;
 import org.fogofwarlabs.sc4j.engine.mod.ModException;
 import org.fogofwarlabs.sc4j.engine.mod.ModRun;
-import org.fogofwarlabs.sc4j.engine.mod.task.TaskOutputUtils;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.simulation.Simulation;
 import org.fogofwarlabs.sc4j.smogfront.content.SmogfrontContent;
@@ -19,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -130,9 +129,9 @@ final class BaronScenarios {
      * @param lines receives the lines of the report
      * @throws ModException if the mod records no replays or the file cannot be written
      */
-    void runReplay(@NotNull ModRun run, @NotNull SmogfrontGames games, long seed, @Nullable Path file,
+    void runReplay(@NotNull ModRun run, @NotNull SmogfrontGames games, long seed, @Nullable LocalFile file,
                    @NotNull List<@NotNull String> lines) throws ModException {
-        GameFileFormat<?> format = file != null ? run.findRecordingFormat() : null;
+        GameFileFormat<?> format = file != null ? run.getReplays().findWritingFormat() : null;
         GameRecording recording = this.play(games, seed, List.of(new BaronDriver.Baron(0, true)), format, lines);
 
         if (file == null) {
@@ -144,7 +143,7 @@ final class BaronScenarios {
         }
 
         try {
-            TaskOutputUtils.writeFile(file, recording.write());
+            file.write(recording.write());
         } catch (IOException exception) {
             throw ModException.create(exception, "The replay cannot be written: {0}", exception.getMessage());
         }
@@ -154,7 +153,7 @@ final class BaronScenarios {
                                          @Nullable GameFileFormat<?> format, @NotNull List<@NotNull String> lines) {
         Game game = this.createGame(games, seed, barons);
         Simulation simulation = new Simulation(game, new BaronDriver(this.content, barons));
-        GameRecording recording = format == null ? null : format.createRecording(RecordingStart.of(game), CHECKPOINT_INTERVAL);
+        GameRecording recording = format == null ? null : format.createRecording(GameFileStart.of(game), CHECKPOINT_INTERVAL);
         int winner = -1;
 
         simulation.setRecorder(recording);

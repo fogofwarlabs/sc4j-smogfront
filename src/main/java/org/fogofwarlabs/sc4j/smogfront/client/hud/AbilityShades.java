@@ -63,7 +63,7 @@ public final class AbilityShades implements CommandGrid.Shades {
 
         for (int index = 0; index < units.size(); index++) {
             Unit unit = units.get(index);
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type != null && SmogfrontAbilitySystem.getAbilities(this.game, type).contains(ability)) {
                 least = Math.min(least, abilities.getCooldown(unit, ability));

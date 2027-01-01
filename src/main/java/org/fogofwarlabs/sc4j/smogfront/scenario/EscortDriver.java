@@ -228,8 +228,8 @@ final class EscortDriver implements TickInputs {
     @Nullable Unit findCore(@NotNull Game game) {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.isInGame() && unit.getType() == this.core) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.isInGame() && unit.findType() == this.core) {
                 return unit;
             }
         }
@@ -249,8 +249,8 @@ final class EscortDriver implements TickInputs {
         List<Unit> units = new ArrayList<>();
         List<Unit> helpers = new ArrayList<>();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getOwner() == player && unit.isInGame()) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findOwner() == player && unit.isInGame()) {
                 (this.isFighter(unit) ? units : helpers).add(unit);
             }
         }
@@ -268,9 +268,9 @@ final class EscortDriver implements TickInputs {
         int place = leader.slotIndex + this.shift;
 
         for (Unit unit : units) {
-            if (unit.getType() == this.scrubber || unit.getType() == this.workingScrubber) {
+            if (unit.findType() == this.scrubber || unit.findType() == this.workingScrubber) {
                 this.leadScrubber(game, sink, player, unit, core, edge);
-            } else if (unit.getType() == this.proctor) {
+            } else if (unit.findType() == this.proctor) {
                 if (get(game, "health", player) < REPAIR_HEALTH &&
                     MinuteEnergySystem.getPoints(game.getSystem(EnergySystem.KEY), unit) >= REPAIR_ENERGY) {
                     this.target.setUnit(core);
@@ -299,7 +299,7 @@ final class EscortDriver implements TickInputs {
 
     private void leadScrubber(@NotNull Game game, @NotNull CommandSink sink, @NotNull Player player,
                               @NotNull Unit unit, @NotNull Unit core, @Nullable RectangleRegion edge) {
-        boolean working = unit.getType() == this.workingScrubber;
+        boolean working = unit.findType() == this.workingScrubber;
         boolean onEdge = edge != null && getDistance(unit, edge.getCenterX(), edge.getCenterY()) <= EDGE_DISTANCE;
 
         if (working != onEdge) {
@@ -359,8 +359,8 @@ final class EscortDriver implements TickInputs {
         Unit nearest = null;
         int distance = THREAT_DISTANCE;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.isInGame() && unit.getOwner() != null && game.getRelations().isEnemy(player, unit.getOwner()) &&
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.isInGame() && unit.findOwner() != null && game.getRelations().isEnemy(player, unit.findOwner()) &&
                 visibility.isUnitVisible(player, unit) &&
                 getDistance(unit, core.getPositionX(), core.getPositionY()) < distance) {
                 distance = getDistance(unit, core.getPositionX(), core.getPositionY());
@@ -372,7 +372,7 @@ final class EscortDriver implements TickInputs {
     }
 
     private boolean isFighter(@NotNull Unit unit) {
-        return unit.getType() != this.scrubber && unit.getType() != this.workingScrubber && unit.getType() != this.proctor;
+        return unit.findType() != this.scrubber && unit.findType() != this.workingScrubber && unit.findType() != this.proctor;
     }
 
     private void submit(@NotNull Game game, @NotNull CommandSink sink, @NotNull Player player, @NotNull Unit unit,

@@ -311,7 +311,7 @@ final class EditorScenarios {
         List<MapItem> stocked = new ArrayList<>();
 
         for (MapItem item : units) {
-            if (item instanceof UnitItem unit && unit.getUnit().getResourceKind() != null) {
+            if (item instanceof UnitItem unit && unit.getUnit().findResourceKind() != null) {
                 stocked.add(item);
             }
         }

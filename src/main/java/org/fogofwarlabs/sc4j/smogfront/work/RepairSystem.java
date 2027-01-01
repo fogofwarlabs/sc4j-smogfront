@@ -181,7 +181,7 @@ public final class RepairSystem implements GameSystem {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean canRepair(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && unit.isInGame() && unit.isComplete() && this.getRepairRate(type) > 0;
     }
@@ -197,10 +197,10 @@ public final class RepairSystem implements GameSystem {
      */
     public boolean isMendable(@NotNull Unit unit, @NotNull Unit target) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        UnitType type = target.getType();
+        UnitType type = target.findType();
 
-        return type != null && target != unit && target.isInWorld() && target.isComplete() && target.getOwner() != null &&
-               target.getOwner() == unit.getOwner() && table.get(UnitProperties.HIT_POINTS, type) > 0 &&
+        return type != null && target != unit && target.isInWorld() && target.isComplete() && target.findOwner() != null &&
+               target.findOwner() == unit.findOwner() && table.get(UnitProperties.HIT_POINTS, type) > 0 &&
                !table.has(UnitProperties.TAGS, type, this.infantryTag);
     }
 
@@ -229,10 +229,10 @@ public final class RepairSystem implements GameSystem {
      */
     public boolean isSite(@NotNull Unit unit, @NotNull Unit target) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        UnitType type = unit.getType();
-        UnitType targetType = target.getType();
+        UnitType type = unit.findType();
+        UnitType targetType = target.findType();
 
-        if (type == null || targetType == null || !target.isInGame() || target.getOwner() == null || target.getOwner() != unit.getOwner() ||
+        if (type == null || targetType == null || !target.isInGame() || target.findOwner() == null || target.findOwner() != unit.findOwner() ||
             target.getLifecycleState() != UnitLifecycleState.UNDER_CONSTRUCTION) {
             return false;
         }
@@ -253,9 +253,9 @@ public final class RepairSystem implements GameSystem {
      * @throws IllegalStateException if the system is not attached
      */
     public @NotNull ActionVerdict checkRepair(@NotNull Unit unit, @NotNull Unit target) {
-        UnitType type = unit.getType();
-        UnitType targetType = target.getType();
-        Player owner = unit.getOwner();
+        UnitType type = unit.findType();
+        UnitType targetType = target.findType();
+        Player owner = unit.findOwner();
 
         if (type == null || owner == null || !this.canRepair(unit)) {
             return ActionVerdict.UNSUPPORTED;
@@ -307,9 +307,9 @@ public final class RepairSystem implements GameSystem {
         IntColumn paid = requireAttached(this.credits);
         BooleanColumn working = requireAttached(this.active);
 
-        UnitType type = unit.getType();
-        UnitType targetType = target.getType();
-        Player owner = unit.getOwner();
+        UnitType type = unit.findType();
+        UnitType targetType = target.findType();
+        Player owner = unit.findOwner();
         int index = unit.getIndex();
 
         working.set(index, false);
@@ -380,8 +380,8 @@ public final class RepairSystem implements GameSystem {
         Unit nearest = null;
         long nearestDistance = (long) SEARCH_RANGE * SEARCH_RANGE;
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
-            if (other.getOwner() != unit.getOwner() || !this.isRepairable(unit, other)) {
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
+            if (other.findOwner() != unit.findOwner() || !this.isRepairable(unit, other)) {
                 continue;
             }
 

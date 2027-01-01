@@ -87,7 +87,7 @@ public final class ResourcePlate extends Widget implements ResourceDisplay {
      * @return the player whose resources the plate shows, or {@code null} for those of the sides
      */
     @Override
-    public @Nullable Player getViewedPlayer() {
+    public @Nullable Player findViewedPlayer() {
         return this.viewedPlayer;
     }
 

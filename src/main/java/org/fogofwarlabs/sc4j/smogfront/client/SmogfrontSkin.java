@@ -18,6 +18,7 @@ import org.fogofwarlabs.sc4j.engine.client.ui.theme.*;
 import org.fogofwarlabs.sc4j.engine.content.type.*;
 import org.fogofwarlabs.sc4j.engine.resource.ResourceKey;
 import org.fogofwarlabs.sc4j.engine.resource.graphics.Picture;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.smogfront.client.hud.*;
 import org.fogofwarlabs.sc4j.smogfront.client.menu.MenuSkin;
@@ -161,12 +162,12 @@ public final class SmogfrontSkin implements AutoCloseable {
         StandardOrders orders = content.getOrders();
         ResourceKey supply = ResourceKey.of(RESOURCE_FOLDER + SUPPLY + SEPARATOR + faction.getId().getName());
 
-        icons.put(HudIcons.ORDER, orders.getMove(), pictures.getPicture(MOVE_ICON));
-        icons.put(HudIcons.ORDER, orders.getStop(), pictures.getPicture(STOP_ICON));
-        icons.put(HudIcons.ORDER, orders.getAttack(), pictures.getPicture(ATTACK_ICON));
-        icons.put(HudIcons.ORDER, orders.getPatrol(), pictures.getPicture(PATROL_ICON));
-        icons.put(HudIcons.ORDER, orders.getHoldPosition(), pictures.getPicture(HOLD_ICON));
-        icons.put(HudIcons.ORDER, orders.getGather(), pictures.getPicture(GATHER_ICON));
+        icons.put(HudIcons.ORDER, orders.getType(StandardOrder.MOVE), pictures.getPicture(MOVE_ICON));
+        icons.put(HudIcons.ORDER, orders.getType(StandardOrder.STOP), pictures.getPicture(STOP_ICON));
+        icons.put(HudIcons.ORDER, orders.getType(StandardOrder.ATTACK), pictures.getPicture(ATTACK_ICON));
+        icons.put(HudIcons.ORDER, orders.getType(StandardOrder.PATROL), pictures.getPicture(PATROL_ICON));
+        icons.put(HudIcons.ORDER, orders.getType(StandardOrder.HOLD_POSITION), pictures.getPicture(HOLD_ICON));
+        icons.put(HudIcons.ORDER, orders.getType(StandardOrder.GATHER), pictures.getPicture(GATHER_ICON));
 
         icons.put(HudIcons.COMMAND, HudIcons.CANCEL_COMMAND, pictures.getPicture(CANCEL_ICON));
         icons.put(HudIcons.COMMAND, HudIcons.RALLY_COMMAND, pictures.getPicture(RALLY_ICON));
@@ -274,10 +275,10 @@ public final class SmogfrontSkin implements AutoCloseable {
         cursors.setCursor(CursorContext.SCROLL_LEFT, scroll);
         cursors.setCursor(CursorContext.SCROLL_RIGHT, scroll);
 
-        cursors.setOrderCursor(orders.getMove(), move);
-        cursors.setOrderCursor(orders.getPatrol(), move);
-        cursors.setOrderCursor(orders.getAttack(), attack);
-        cursors.setOrderCursor(orders.getAttackMove(), attack);
+        cursors.setOrderCursor(orders.getType(StandardOrder.MOVE), move);
+        cursors.setOrderCursor(orders.getType(StandardOrder.PATROL), move);
+        cursors.setOrderCursor(orders.getType(StandardOrder.ATTACK), attack);
+        cursors.setOrderCursor(orders.getType(StandardOrder.ATTACK_MOVE), attack);
 
         return cursors;
     }
@@ -411,49 +412,49 @@ public final class SmogfrontSkin implements AutoCloseable {
         BoxStyle tooltip = new FlatBox(this.menu.getTextures(), TOOLTIP_FILL, PaletteUtils.EDGE, TOOLTIP_LIGHT, FlatBox.Accent.LEFT, accent,
                                        thickness);
 
-        return Theme.builder()
-                    .set(Widget.FONT, this.bodyFont)
-                    .set(Widget.TEXT_COLOR, PaletteUtils.TEXT)
-                    .set(Widget.DISABLED_TEXT_COLOR, PaletteUtils.TEXT_MUTED)
-                    .set(InterfaceThemeUtils.HEADING_FONT, this.headingFont)
-                    .set(InterfaceThemeUtils.SCALE, value)
-                    .set(HudThemeUtils.ACCENT, accent)
-                    .set(HudThemeUtils.TEXTURES, this.menu.getTextures())
-                    .set(HudThemeUtils.PORTRAIT, glass)
-                    .set(HudThemeUtils.WELL, well)
-                    .set(HudThemeUtils.FRAME, new SlicedBox(this.pictures, this.frame, SliceFill.REPEAT, value, PictureRenderer.OPAQUE_WHITE))
-                    .set(HudThemeUtils.BOX_TITLE_FONT, new ScaledFont(this.menu.getHeadingFont(scale), BOX_TITLE_SHARE))
-                    .set(HudThemeUtils.COUNTDOWN_FONT, new ScaledFont(this.menu.getHeadingFont(scale), COUNTDOWN_SHARE))
-                    .set(HudThemeUtils.BOX_FONT, new ScaledFont(this.menu.getBodyFont(scale), BOX_TEXT_SHARE))
-                    .set(HudStyles.CONSOLE, this.createBox(this.console, value))
-                    .set(HudStyles.RESOURCE_BAR, this.createBox(this.resources, value))
-                    .set(HudStyles.SELECTION_PANEL, ColorBoxStyle.NONE)
-                    .set(HudStyles.SELECTION_SLOT, glass)
-                    .set(HudStyles.SLOT_SIZE, scale.of(SLOT_SIZE))
-                    .set(HudStyles.QUEUE_PANEL, ColorBoxStyle.NONE)
-                    .set(HudStyles.QUEUE_PANEL_WIDTH, scale.of(QUEUE_WIDTH))
-                    .set(HudStyles.COMMAND_CARD, ColorBoxStyle.NONE)
-                    .set(HudStyles.MINIMAP_BACKGROUND, new ColorBoxStyle(PaletteUtils.INK))
-                    .set(HudStyles.MINIMAP_BORDER, ColorBoxStyle.NONE)
-                    .set(HudStyles.MINIMAP, new SmogfrontMinimapStyle())
-                    .set(HudStyles.BUTTON, button)
-                    .set(Button.ICON_INSET, scale.of(ICON_INSET))
-                    .set(Tooltip.STYLE, tooltip)
-                    .set(Tooltip.PADDING, scale.of(TOOLTIP_PADDING))
-                    .set(HudStyles.DIALOG, this.createBox(this.panel, value))
-                    .set(HudStyles.DIALOG_PADDING, scale.of(DIALOG_PADDING))
-                    .set(HudStyles.ICONS, icons)
-                    .set(HudStyles.TEXT_COLOR, PaletteUtils.TEXT)
-                    .set(HudStyles.NAME_COLOR, PaletteUtils.TEXT)
-                    .set(HudStyles.COST_COLOR, PaletteUtils.AMBER_BRIGHT)
-                    .set(HudStyles.STAT_COLOR, PaletteUtils.TEXT_SECONDARY)
-                    .set(HudStyles.ACTIVITY_COLOR, PaletteUtils.AMBER_BRIGHT)
-                    .set(HudStyles.REFUSAL_COLOR, PaletteUtils.DANGER)
-                    .set(HudStyles.WARNING_COLOR, PaletteUtils.AMBER)
-                    .set(HudStyles.PROGRESS_COLOR, PaletteUtils.AMBER)
-                    .set(HudStyles.MESSAGE_COLOR, PaletteUtils.TEXT)
-                    .set(HudStyles.STATUS_COLOR, PaletteUtils.TEXT_SECONDARY)
-                    .build();
+        return new Theme.Builder()
+                .set(Widget.FONT, this.bodyFont)
+                .set(Widget.TEXT_COLOR, PaletteUtils.TEXT)
+                .set(Widget.DISABLED_TEXT_COLOR, PaletteUtils.TEXT_MUTED)
+                .set(InterfaceThemeUtils.HEADING_FONT, this.headingFont)
+                .set(InterfaceThemeUtils.SCALE, value)
+                .set(HudThemeUtils.ACCENT, accent)
+                .set(HudThemeUtils.TEXTURES, this.menu.getTextures())
+                .set(HudThemeUtils.PORTRAIT, glass)
+                .set(HudThemeUtils.WELL, well)
+                .set(HudThemeUtils.FRAME, new SlicedBox(this.pictures, this.frame, SliceFill.REPEAT, value, PictureRenderer.OPAQUE_WHITE))
+                .set(HudThemeUtils.BOX_TITLE_FONT, new ScaledFont(this.menu.getHeadingFont(scale), BOX_TITLE_SHARE))
+                .set(HudThemeUtils.COUNTDOWN_FONT, new ScaledFont(this.menu.getHeadingFont(scale), COUNTDOWN_SHARE))
+                .set(HudThemeUtils.BOX_FONT, new ScaledFont(this.menu.getBodyFont(scale), BOX_TEXT_SHARE))
+                .set(HudStyles.CONSOLE, this.createBox(this.console, value))
+                .set(HudStyles.RESOURCE_BAR, this.createBox(this.resources, value))
+                .set(HudStyles.SELECTION_PANEL, ColorBoxStyle.NONE)
+                .set(HudStyles.SELECTION_SLOT, glass)
+                .set(HudStyles.SLOT_SIZE, scale.of(SLOT_SIZE))
+                .set(HudStyles.QUEUE_PANEL, ColorBoxStyle.NONE)
+                .set(HudStyles.QUEUE_PANEL_WIDTH, scale.of(QUEUE_WIDTH))
+                .set(HudStyles.COMMAND_CARD, ColorBoxStyle.NONE)
+                .set(HudStyles.MINIMAP_BACKGROUND, new ColorBoxStyle(PaletteUtils.INK))
+                .set(HudStyles.MINIMAP_BORDER, ColorBoxStyle.NONE)
+                .set(HudStyles.MINIMAP, new SmogfrontMinimapStyle())
+                .set(HudStyles.BUTTON, button)
+                .set(Button.ICON_INSET, scale.of(ICON_INSET))
+                .set(Tooltip.STYLE, tooltip)
+                .set(Tooltip.PADDING, scale.of(TOOLTIP_PADDING))
+                .set(HudStyles.DIALOG, this.createBox(this.panel, value))
+                .set(HudStyles.DIALOG_PADDING, scale.of(DIALOG_PADDING))
+                .set(HudStyles.ICONS, icons)
+                .set(HudStyles.TEXT_COLOR, PaletteUtils.TEXT)
+                .set(HudStyles.NAME_COLOR, PaletteUtils.TEXT)
+                .set(HudStyles.COST_COLOR, PaletteUtils.AMBER_BRIGHT)
+                .set(HudStyles.STAT_COLOR, PaletteUtils.TEXT_SECONDARY)
+                .set(HudStyles.ACTIVITY_COLOR, PaletteUtils.AMBER_BRIGHT)
+                .set(HudStyles.REFUSAL_COLOR, PaletteUtils.DANGER)
+                .set(HudStyles.WARNING_COLOR, PaletteUtils.AMBER)
+                .set(HudStyles.PROGRESS_COLOR, PaletteUtils.AMBER)
+                .set(HudStyles.MESSAGE_COLOR, PaletteUtils.TEXT)
+                .set(HudStyles.STATUS_COLOR, PaletteUtils.TEXT_SECONDARY)
+                .build();
     }
 
     private @NotNull BoxStyle createBox(@NotNull DetailSet<Picture> picture, float scale) {

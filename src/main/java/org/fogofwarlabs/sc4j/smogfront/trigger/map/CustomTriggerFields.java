@@ -2,7 +2,7 @@ package org.fogofwarlabs.sc4j.smogfront.trigger.map;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
 import org.fogofwarlabs.sc4j.base.json.JsonObjectReader;
-import org.fogofwarlabs.sc4j.engine.map.format.json.JsonTriggerFields;
+import org.fogofwarlabs.sc4j.engine.map.format.json.JsonTriggerFieldReader;
 import org.fogofwarlabs.sc4j.engine.resource.ResourceKey;
 import org.fogofwarlabs.sc4j.engine.trigger.PlayerSelector;
 import org.fogofwarlabs.sc4j.engine.trigger.TriggerUnitFilter;
@@ -16,7 +16,7 @@ import java.io.IOException;
  * of custom maps: named units, texts, pictures, choices, flags and timers.
  */
 public final class CustomTriggerFields {
-    private final @NotNull JsonTriggerFields fields;
+    private final @NotNull JsonTriggerFieldReader fields;
     private final @Nullable CustomMapData data;
 
     /**
@@ -24,7 +24,7 @@ public final class CustomTriggerFields {
      *
      * @param fields the engine fields of the object, with the declarations of the map ({@link CustomMapData})
      */
-    public CustomTriggerFields(@NotNull JsonTriggerFields fields) {
+    public CustomTriggerFields(@NotNull JsonTriggerFieldReader fields) {
         this.fields = fields;
         this.data   = fields.findMapData(CustomMapData.KEY);
     }
@@ -32,7 +32,7 @@ public final class CustomTriggerFields {
     /**
      * @return the engine fields of the object: players, content types, locations, variables, comparisons, operations, numbers, texts and unit filters
      */
-    public @NotNull JsonTriggerFields getEngineFields() {
+    public @NotNull JsonTriggerFieldReader getEngineFields() {
         return this.fields;
     }
 
@@ -65,7 +65,7 @@ public final class CustomTriggerFields {
     public @NotNull TriggerUnitFilter getUnitFilter(@NotNull PlayerSelector defaultPlayer) throws IOException {
         TriggerUnitFilter filter = this.fields.getUnitFilter();
 
-        return new TriggerUnitFilter(this.getPlayer("player", defaultPlayer), filter.getUnitType(), filter.getUnitTag(), filter.getRegion());
+        return new TriggerUnitFilter(this.getPlayer("player", defaultPlayer), filter.findUnitType(), filter.findUnitTag(), filter.findRegion());
     }
 
     /**

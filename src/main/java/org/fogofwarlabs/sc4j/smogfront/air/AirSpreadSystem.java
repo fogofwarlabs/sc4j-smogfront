@@ -118,7 +118,7 @@ public final class AirSpreadSystem implements GameSystem, TickPhase {
 
         this.found.ensureCapacity(pool.getCapacity());
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (this.isResting(unit)) {
                 this.spread(game, unit);
             }
@@ -201,7 +201,7 @@ public final class AirSpreadSystem implements GameSystem, TickPhase {
      * Checks whether a unit is a resting air unit: an air unit in the game and placed that can move and stands at its destination.
      */
     private boolean isResting(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         Game attachedGame = requireAttached(this.game);
         MovementSystem movement = attachedGame.getSystem(MovementSystem.KEY);
 

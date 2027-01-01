@@ -277,7 +277,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      */
     public boolean isCapped(@NotNull Unit device) {
         Unit holder = this.findHolder(device);
-        UnitType holderType = holder != null ? holder.getType() : null;
+        UnitType holderType = holder != null ? holder.findType() : null;
 
         return holder != null && holderType != null && holder.isComplete() &&
                requireAttached(this.unitTable).get(DeviceProperties.SITE, holderType) != null;
@@ -292,7 +292,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      */
     public boolean isSealed(@NotNull Unit device) {
         Unit holder = this.findHolder(device);
-        UnitType holderType = holder != null ? holder.getType() : null;
+        UnitType holderType = holder != null ? holder.findType() : null;
 
         return holderType != null && this.isCapped(device) && requireAttached(this.unitTable).get(DeviceProperties.SEALS, holderType);
     }
@@ -305,7 +305,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean isStopped(@NotNull Unit device) {
-        UnitType type = device.getType();
+        UnitType type = device.findType();
 
         return type != null && requireAttached(this.unitTable).get(DeviceProperties.RUNNING, type) != null;
     }
@@ -318,7 +318,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean canStop(@NotNull Unit device) {
-        UnitType type = device.getType();
+        UnitType type = device.findType();
 
         return type != null && requireAttached(this.unitTable).get(DeviceProperties.STOPPED, type) != null;
     }
@@ -343,7 +343,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public int getIncome(@NotNull Unit holder, @NotNull ResourceKind kind) {
-        UnitType type = holder.getType();
+        UnitType type = holder.findType();
         Unit device = this.findDevice(holder);
 
         if (type == null || device == null || !this.isEarning(holder, device)) {
@@ -406,8 +406,8 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      */
     public @NotNull ActionVerdict checkShutdown(@NotNull Unit worker, @NotNull Unit device) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        UnitType workerType = worker.getType();
-        UnitType deviceType = device.getType();
+        UnitType workerType = worker.findType();
+        UnitType deviceType = device.findType();
 
         if (workerType == null || table.get(DeviceProperties.SHUTDOWN_TIME, workerType) <= 0) {
             return ActionVerdict.UNSUPPORTED;
@@ -418,9 +418,9 @@ public final class DeviceSystem implements GameSystem, TickPhase {
         }
 
         Unit holder = this.findHolder(device);
-        UnitType holderType = holder != null ? holder.getType() : null;
-        Player owner = worker.getOwner();
-        Player holderOwner = holder != null ? holder.getOwner() : null;
+        UnitType holderType = holder != null ? holder.findType() : null;
+        Player owner = worker.findOwner();
+        Player holderOwner = holder != null ? holder.findOwner() : null;
 
         if (holderType != null && owner != null && holderOwner != null && table.get(DeviceProperties.CAPTURE, holderType) != null &&
             requireAttached(this.game).getRelations().isEnemy(owner, holderOwner)) {
@@ -476,8 +476,8 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean work(@NotNull Unit worker, @NotNull Unit device) {
-        UnitType workerType = worker.getType();
-        UnitType deviceType = device.getType();
+        UnitType workerType = worker.findType();
+        UnitType deviceType = device.findType();
 
         if (workerType == null || deviceType == null || !this.checkShutdown(worker, device).isAllowed()) {
             return false;
@@ -510,7 +510,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean stopFor(@NotNull Unit device, int ticks) {
-        UnitType type = device.getType();
+        UnitType type = device.findType();
         IntColumn blocks = requireAttached(this.blockTimes);
 
         if (type == null || !this.canStop(device) && !this.isStopped(device)) {
@@ -550,7 +550,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public boolean seize(@NotNull Unit holder, @NotNull Unit device, int ticks) {
-        UnitType type = device.getType();
+        UnitType type = device.findType();
 
         if (type == null || this.findHolder(device) != null || this.findDevice(holder) != null || !this.canStop(device) && !this.isStopped(device)) {
             return false;
@@ -597,7 +597,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      */
     private void onUnitSpawned(@NotNull UnitSpawnedEvent event) {
         Unit unit = event.getUnit();
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         Unit device = type != null ? this.findSite(type, unit.getPositionX(), unit.getPositionY()) : null;
 
         if (device != null) {
@@ -613,9 +613,9 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      */
     private void onUnitTypeChanged(@NotNull UnitTypeChangedEvent event) {
         Unit unit = event.getUnit();
-        UnitType previousType = event.getPreviousType();
+        UnitType previousType = event.findPreviousType();
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         boolean captures = type != null && table.get(DeviceProperties.CAPTURE, type) != null;
         boolean captured = previousType != null && table.get(DeviceProperties.CAPTURE, previousType) != null;
 
@@ -669,15 +669,15 @@ public final class DeviceSystem implements GameSystem, TickPhase {
         IntColumn works = requireAttached(this.workTimes);
         OrderSystem orders = game.getSystem(OrderSystem.KEY);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
             Unit device = held.get(unit.getIndex());
 
             if (type != null && device != null) {
                 this.runHolder(game, unit, type, device);
             }
 
-            if (works.get(unit.getIndex()) > 0 && orders.getOrderType(unit) != this.shutdownOrder) {
+            if (works.get(unit.getIndex()) > 0 && orders.findOrderType(unit) != this.shutdownOrder) {
                 works.set(unit.getIndex(), 0);
             }
 
@@ -713,7 +713,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
     private void runHolder(@NotNull Game attachedGame, @NotNull Unit holder, @NotNull UnitType type, @NotNull Unit device) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
         IntColumn incomes = requireAttached(this.incomeTimes);
-        UnitType deviceType = device.getType();
+        UnitType deviceType = device.findType();
         UnitType running = deviceType != null ? table.get(DeviceProperties.RUNNING, deviceType) : null;
 
         if (!holder.isComplete() || attachedGame.getSystem(TransformationSystem.KEY).isTransforming(holder)) {
@@ -770,7 +770,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
         List<ResourceKind> kinds = requireAttached(this.resourceKinds);
         EconomySystem economy = attachedGame.getSystem(EconomySystem.KEY);
-        Player owner = holder.getOwner();
+        Player owner = holder.findOwner();
 
         for (int index = 0; owner != null && index < kinds.size(); index++) {
             ResourceKind kind = kinds.get(index);
@@ -842,7 +842,7 @@ public final class DeviceSystem implements GameSystem, TickPhase {
      * Checks whether a unit is a device of the searched tag that no unit other than the searching unit holds.
      */
     private boolean isFreeDevice(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         UnitTag tag = this.searchedTag;
         Unit holder = this.findHolder(unit);
 

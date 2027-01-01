@@ -115,7 +115,7 @@ public final class SiteDeployAction implements CommandAction {
      * @return {@code true} if the command card of the unit shows the action, {@code false} otherwise
      */
     public boolean isOffered(@NotNull Player player, @NotNull Unit unit) {
-        return unit.getOwner() == player && unit.getType() == this.vehicle && unit.isComplete();
+        return unit.findOwner() == player && unit.findType() == this.vehicle && unit.isComplete();
     }
 
     /**

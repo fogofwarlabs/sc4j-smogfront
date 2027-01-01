@@ -82,7 +82,7 @@ public final class AdvanceBehavior implements OrderBehavior<OrderContext> {
     private boolean engage(@NotNull OrderContext context, @NotNull Unit unit) {
         OrderSystem orders = context.getOrders();
         GuardPosts posts = context.getGame().getSystem(GuardPosts.KEY);
-        Unit target = orders.getOrderTargetUnit(unit);
+        Unit target = orders.findOrderTargetUnit(unit);
 
         if (target != null && !this.combat.canAttack(unit, target)) {
             target = null;

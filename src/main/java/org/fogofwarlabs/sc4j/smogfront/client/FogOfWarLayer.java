@@ -55,7 +55,7 @@ public final class FogOfWarLayer implements WorldLayer, AutoCloseable {
                                                       FogLayer.createPainter(FogLayer.DEFAULT_FOG_COLOR, FogLayer.DEFAULT_UNEXPLORED_COLOR));
 
         field.setSmoothingPasses(SMOOTHING_PASSES);
-        field.setFadeMilliseconds(FADE_MILLISECONDS);
+        field.setFadeMillis(FADE_MILLISECONDS);
 
         this.view = view;
         this.grid = tiles;
@@ -78,7 +78,7 @@ public final class FogOfWarLayer implements WorldLayer, AutoCloseable {
         this.sampled = this.sampled && !time.hasJumped();
 
         this.sample();
-        this.fog.update(time.getMilliseconds());
+        this.fog.update(time.getMillis());
     }
 
     /**

@@ -57,7 +57,7 @@ public final class UnitRankCondition implements TriggerCondition {
      */
     @Override
     public boolean test(@NotNull TriggerContext context) {
-        Player current = context.getCurrentPlayer();
+        Player current = context.findCurrentPlayer();
 
         if (current == null) {
             return false;
@@ -66,14 +66,14 @@ public final class UnitRankCondition implements TriggerCondition {
         Game game = context.getGame();
         PlayerSelector others = this.units.getPlayer();
         TriggerUnitFilter counted = new TriggerUnitFilter((evaluated, player) -> player == current || others.selects(evaluated, player),
-                                                          this.units.getUnitType(), this.units.getUnitTag(), this.units.getRegion());
+                                                          this.units.findUnitType(), this.units.findUnitTag(), this.units.findRegion());
         int[] counts = new int[game.getPlayerCount()];
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         TypeTable<UnitType> table = game.getContent().getTable(UnitType.KIND);
         WorldRegion area = counted.findCurrentRegion(context);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            Player owner = unit.getOwner();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            Player owner = unit.findOwner();
 
             if (owner != null && owner.getIndex() < counts.length && counted.matches(context, table, area, unit)) {
                 counts[owner.getIndex()]++;

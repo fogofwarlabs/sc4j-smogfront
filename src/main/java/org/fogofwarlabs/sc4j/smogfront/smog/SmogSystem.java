@@ -575,7 +575,7 @@ public final class SmogSystem implements GameSystem, TickPhase, StateHashContrib
      */
     public int getSightRange(@NotNull Unit unit, @NotNull UnitType type, int range) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
         int x = unit.getPositionX();
         int y = unit.getPositionY();
         int seen = this.isSmog(x, y) && !table.get(DeviceProperties.IGNORES_SMOG, type) ? this.getSmogSight(type, range) : range;
@@ -591,7 +591,7 @@ public final class SmogSystem implements GameSystem, TickPhase, StateHashContrib
      * @return the range in world units
      */
     public int getWeaponRange(@NotNull Unit unit, int range) {
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         return owner != null ? range + this.getRangeBonus(owner, unit.getPositionX(), unit.getPositionY()) : range;
     }
@@ -637,8 +637,8 @@ public final class SmogSystem implements GameSystem, TickPhase, StateHashContrib
         Arrays.fill(this.sightBonuses, 0);
         Arrays.fill(this.rangeBonuses, 0);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
             if (type != null) {
                 this.updateReach(unit, type, tiles);
@@ -649,7 +649,7 @@ public final class SmogSystem implements GameSystem, TickPhase, StateHashContrib
             }
         }
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             int reach = this.getReach(unit);
 
             if (reach > 0) {
@@ -798,7 +798,7 @@ public final class SmogSystem implements GameSystem, TickPhase, StateHashContrib
      */
     private boolean isCaptured(@NotNull Unit unit) {
         Unit holder = requireAttached(this.devices).findHolder(unit);
-        UnitType holderType = holder != null ? holder.getType() : null;
+        UnitType holderType = holder != null ? holder.findType() : null;
 
         return holderType != null && requireAttached(this.unitTable).get(DeviceProperties.CAPTURE, holderType) != null;
     }
@@ -809,7 +809,7 @@ public final class SmogSystem implements GameSystem, TickPhase, StateHashContrib
      */
     private void clean(@NotNull Unit unit, @NotNull UnitType type, @NotNull GridTopology tiles, int mark) {
         TypeTable<UnitType> table = requireAttached(this.unitTable);
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         int radius = table.get(DeviceProperties.CLEAR_RADIUS, type);
         int rate = table.get(DeviceProperties.CLEAR_RATE, type);
@@ -855,8 +855,8 @@ public final class SmogSystem implements GameSystem, TickPhase, StateHashContrib
      * reaches; the smog of a unit without refill keeps out of clean cells.
      */
     private void spread(@NotNull Unit unit, int reach, @NotNull GridTopology tiles, int mark) {
-        Player owner = unit.getOwner();
-        UnitType type = unit.getType();
+        Player owner = unit.findOwner();
+        UnitType type = unit.findType();
         boolean capped = owner != null && this.neutralPlayers[owner.getIndex()];
         int refill = type != null ? requireAttached(this.unitTable).get(DeviceProperties.SMOG_REFILL, type) : 0;
 

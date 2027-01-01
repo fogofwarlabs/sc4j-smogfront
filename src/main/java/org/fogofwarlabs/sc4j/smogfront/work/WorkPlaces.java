@@ -362,7 +362,7 @@ public final class WorkPlaces implements GameSystem {
         MotionState motion = attachedGame.getSystem(MovementSystem.KEY).requireMotionState();
         EntityPool<Unit> pool = attachedGame.getPool(Unit.KIND);
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
             int index = other.getIndex();
 
             if (other == worker || !other.isInWorld() || attachedObjects.get(index) != object || attachedStates.get(index) == NONE) {

@@ -131,7 +131,7 @@ public final class SmogfrontRules {
     public void define(GameDefinition.@NotNull Builder builder) {
         ContentRegistry registry = builder.getContent();
 
-        builder.setTickRate(TickRate.ofMilliseconds(TICK_MILLISECONDS))
+        builder.setTickRate(TickRate.ofMillis(TICK_MILLISECONDS))
                .setMaps(this.maps.getCatalog())
                .setMapPopulator(new SmogfrontMapPopulator());
 

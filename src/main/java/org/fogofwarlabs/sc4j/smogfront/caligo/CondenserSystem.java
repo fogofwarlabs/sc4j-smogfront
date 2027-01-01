@@ -171,7 +171,7 @@ public final class CondenserSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public int getEarnings(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null ? this.getRate(type) * this.getDensity(type, unit.getPositionX(), unit.getPositionY()) : 0;
     }
@@ -200,8 +200,8 @@ public final class CondenserSystem implements GameSystem, TickPhase {
         long spacing = requireAttached(this.unitTable).get(CaligoProperties.CONDENSE_SPACING, type);
         EntityPool<Unit> pool = attachedGame.getPool(Unit.KIND);
 
-        for (Unit other = pool.getFirstUsed(); other != null; other = pool.getNextUsed(other)) {
-            UnitType otherType = other.getType();
+        for (Unit other = pool.findFirstUsed(); other != null; other = pool.findNextUsed(other)) {
+            UnitType otherType = other.findType();
             long distanceX = other.getPositionX() - x;
             long distanceY = other.getPositionY() - y;
             boolean near = distanceX * distanceX + distanceY * distanceY < spacing * spacing;
@@ -235,9 +235,9 @@ public final class CondenserSystem implements GameSystem, TickPhase {
         IntColumn column = requireAttached(this.earned);
         int point = MINUTE_SECONDS * SmogSystem.FULL_DENSITY;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            Player owner = unit.getOwner();
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            Player owner = unit.findOwner();
+            UnitType type = unit.findType();
 
             if (owner == null || type == null || !unit.isInGame() || !unit.isComplete() || this.getRate(type) <= 0 ||
                 transformations.isTransforming(unit)) {

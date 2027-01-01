@@ -55,7 +55,7 @@ public final class ResearchPart implements ComputerPart {
 
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit producer = world.getStructures().get(index);
-            UnitType type = producer.getType();
+            UnitType type = producer.findType();
 
             if (type == null || !producer.isComplete() || !world.getKit().getResearchers().contains(type) || research.isResearching(producer) ||
                 transformations.isTransforming(producer)) {

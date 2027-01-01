@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * Gives the engine the games of Smogfront ({@link ModGames}): its maps, a game of computer players ({@link #createSetup}) and a game of a
- * setup in its start state, for the engine's default headless tasks and the rooms on a network.
+ * setup in its start state, for the engine's default tasks and the rooms on a network.
  */
 public final class SmogfrontModGames implements ModGames {
     private final @NotNull SmogfrontGames games;

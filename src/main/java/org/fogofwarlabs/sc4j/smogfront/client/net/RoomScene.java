@@ -163,8 +163,8 @@ public final class RoomScene<A> extends PageScene {
          * @param line the chat line
          */
         @Override
-        public void onChatLine(@NotNull LobbyChatLine line) {
-            RoomState current = RoomScene.this.room.getLobby().getRoom();
+        public void onChatLine(@NotNull RoomChatLine line) {
+            RoomState current = RoomScene.this.room.getLobby().findRoom();
             RoomMember sender = current == null ? null : current.findMember(line.getPeer());
             RoomSlot slot = sender == null ? null : current.findSlot(sender);
 
@@ -451,7 +451,7 @@ public final class RoomScene<A> extends PageScene {
     }
 
     private void changeSlot(int slotIndex, @NotNull ComboBox box, @NotNull SlotChange change) {
-        RoomState state = this.room.getLobby().getRoom();
+        RoomState state = this.room.getLobby().findRoom();
         RoomSlot slot = state == null ? null : state.findSlot(slotIndex);
 
         if (slot != null && !this.refreshing && box.getSelection() != ComboBox.NO_SELECTION) {
@@ -467,7 +467,7 @@ public final class RoomScene<A> extends PageScene {
      * Makes the change of the room's options that sets the level of a computer player's slot and keeps the levels of the other slots.
      */
     private @NotNull RoomChange createLevelChange(@NotNull RoomSlot slot, int choice) {
-        RoomState state = this.room.getLobby().getRoom();
+        RoomState state = this.room.getLobby().findRoom();
         int levels = state == null ? ComputerLevelUtils.DEFAULT : state.getOptions().get(ComputerLevelUtils.OPTION);
 
         return RoomChange.option(ComputerLevelUtils.OPTION, ComputerLevelUtils.setLevel(levels, slot.getIndex(), SetupScene.LEVELS.get(choice)));
@@ -477,7 +477,7 @@ public final class RoomScene<A> extends PageScene {
      * Asks the host for another map of the room.
      */
     private void chooseMap() {
-        RoomState state = this.room.getLobby().getRoom();
+        RoomState state = this.room.getLobby().findRoom();
         int chosen = MapBrowser.NO_MAP;
 
         for (int index = 0; index < this.maps.size() && state != null; index++) {
@@ -495,7 +495,7 @@ public final class RoomScene<A> extends PageScene {
      * on the new map refuses the change.
      */
     private void changeMap(@NotNull MapReference map) {
-        RoomState state = this.room.getLobby().getRoom();
+        RoomState state = this.room.getLobby().findRoom();
         MapCatalog catalog = this.getShared().getMaps().getCatalog();
 
         if (state == null || this.ended || map.isSameMap(state.getMap())) {
@@ -535,8 +535,8 @@ public final class RoomScene<A> extends PageScene {
      */
     private void changeSeat() {
         GameLobby<?> lobby = this.room.getLobby();
-        RoomState state = lobby.getRoom();
-        RoomMember local = lobby.getLocalMember();
+        RoomState state = lobby.findRoom();
+        RoomMember local = lobby.findLocalMember();
 
         if (state == null || local == null) {
             return;
@@ -558,7 +558,7 @@ public final class RoomScene<A> extends PageScene {
     }
 
     private void changeReady() {
-        RoomMember local = this.room.getLobby().getLocalMember();
+        RoomMember local = this.room.getLobby().findLocalMember();
 
         if (local != null) {
             this.request(RoomChange.ready(!local.isReady()));
@@ -659,13 +659,13 @@ public final class RoomScene<A> extends PageScene {
         LobbyState state = lobby.getLobbyState();
 
         if (state == LobbyState.REFUSED || state == LobbyState.CLOSED) {
-            this.end(RoomTextUtils.describe(this.getShared().getTexts(), lobby.getFailure()));
+            this.end(RoomTextUtils.describe(this.getShared().getTexts(), lobby.findFailure()));
 
             return;
         }
 
-        RoomState current = lobby.getRoom();
-        RoomMember local = lobby.getLocalMember();
+        RoomState current = lobby.findRoom();
+        RoomMember local = lobby.findLocalMember();
 
         if (current == null || local == null) {
             return;
@@ -686,7 +686,7 @@ public final class RoomScene<A> extends PageScene {
         this.runCountdown(time);
         this.showState(lobby, current, state, time);
 
-        if (game.isStarted() && game.getGame() != null) {
+        if (game.isStarted() && game.findGame() != null) {
             this.handOver(current);
         }
     }
@@ -704,7 +704,7 @@ public final class RoomScene<A> extends PageScene {
             if (slot.isPlayed()) {
                 String name = this.describeOccupant(current, slot);
 
-                entrants.add(new LoadingScene.Entrant(name, slot.getFaction(), SetupScene.getColor(slot.getColorIndex())));
+                entrants.add(new LoadingScene.Entrant(name, slot.findFaction(), SetupScene.getColor(slot.getColorIndex())));
             }
         }
 
@@ -741,7 +741,7 @@ public final class RoomScene<A> extends PageScene {
     }
 
     private @NotNull String describeOccupant(@NotNull RoomState current, @NotNull RoomSlot slot) {
-        RoomMember member = slot.getMember() == null ? null : current.findMember(slot.getMember());
+        RoomMember member = slot.findMember() == null ? null : current.findMember(slot.findMember());
         GameTexts texts = this.getShared().getTexts();
 
         return switch (slot.getState()) {
@@ -874,7 +874,7 @@ public final class RoomScene<A> extends PageScene {
      * the slot and, for a computer player, by the host, who also changes its level.
      */
     private void showSlot(@NotNull SlotRow row, @NotNull RoomState current, @NotNull RoomSlot slot, @NotNull RoomMember local, boolean host) {
-        RoomMember member = slot.getMember() == null ? null : current.findMember(slot.getMember());
+        RoomMember member = slot.findMember() == null ? null : current.findMember(slot.findMember());
         boolean person = slot.getState() == SlotState.HUMAN;
         boolean own = person && member != null && member.getPeer().getNumber() == local.getPeer().getNumber();
         boolean changeable = own || host && slot.getState() == SlotState.COMPUTER;
@@ -903,7 +903,7 @@ public final class RoomScene<A> extends PageScene {
 
         row.factionBox.setVisible(slot.isPlayed());
         row.factionBox.setEnabled(changeable);
-        row.factionBox.setSelection(Math.max(this.factions.indexOf(slot.getFaction()), 0));
+        row.factionBox.setSelection(Math.max(this.factions.indexOf(slot.findFaction()), 0));
 
         if (!colorNames.equals(row.colorBox.getEntries())) {
             row.colorBox.setColors(colorNames, swatches);
@@ -935,7 +935,7 @@ public final class RoomScene<A> extends PageScene {
 
             if (slot != null && model.findStartLocation(index) != null) {
                 skin.drawSide(canvas, scale, x, y + scale.of(index * ROW_STEP), width, scale.of(ROW_HEIGHT), index + 1,
-                              slot.isPlayed() ? skin.getAccent(slot.getFaction()) : PaletteUtils.EDGE,
+                              slot.isPlayed() ? skin.getAccent(slot.findFaction()) : PaletteUtils.EDGE,
                               slot.isPlayed() ? SetupScene.getColor(slot.getColorIndex()) : 0);
             }
         }

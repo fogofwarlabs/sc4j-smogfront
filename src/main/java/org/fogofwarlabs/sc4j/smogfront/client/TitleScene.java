@@ -89,7 +89,7 @@ public final class TitleScene extends MenuScene {
                                                         @NotNull SmogfrontMaps maps, @NotNull CampaignLibrary campaigns) throws ModException {
         ModRun run = client.getRun();
         RoomSessionFactory rooms = new RoomSessionFactory(client.getWork(), NetworkClock.SYSTEM, run.getIdentity(), run.requireGames(),
-                                                          SmogfrontRoomRules.createNetworkSettings(), run.findRecordingFormat());
+                                                          SmogfrontRoomRules.createNetworkSettings(), run.getReplays().findWritingFormat());
         SmogfrontClient shared;
 
         try {

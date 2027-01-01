@@ -59,7 +59,7 @@ public final class MarchBehavior implements OrderBehavior<OrderContext> {
     public void start(@NotNull OrderContext context, @NotNull Unit unit) {
         Game game = context.getGame();
         TrafficSystem traffic = game.getSystem(TrafficSystem.KEY);
-        Unit leader = context.getOrders().getOrderTargetUnit(unit);
+        Unit leader = context.getOrders().findOrderTargetUnit(unit);
 
         if (leader != null && leader != unit && leader.isInWorld() && !traffic.isStructure(leader)) {
             traffic.endTrip(unit);
@@ -85,7 +85,7 @@ public final class MarchBehavior implements OrderBehavior<OrderContext> {
     public void update(@NotNull OrderContext context, @NotNull Unit unit) {
         Game game = context.getGame();
         MovementSystem movement = game.getSystem(MovementSystem.KEY);
-        Unit leader = context.getOrders().getOrderTargetUnit(unit);
+        Unit leader = context.getOrders().findOrderTargetUnit(unit);
 
         if (leader == null) {
             if (this.travel(context, unit)) {

@@ -11,6 +11,7 @@ import org.fogofwarlabs.sc4j.engine.order.OrderContext;
 import org.fogofwarlabs.sc4j.engine.order.OrderRegistry;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.production.*;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.rules.StandardRulesetSettings;
 import org.fogofwarlabs.sc4j.engine.rules.requirement.RequirementSystem;
@@ -118,7 +119,7 @@ public final class EconomyRules {
      */
     private @NotNull StandardConstructionSystem createConstruction() {
         return new StandardConstructionSystem.Builder()
-                .setBuildOrder(this.content.getOrders().getBuild())
+                .setBuildOrder(this.content.getOrders().getType(StandardOrder.BUILD))
                 .setConstructionStartPercent(CONSTRUCTION_START_PERCENT)
                 .setPlacementRulesFactory(SmogfrontPlacementRules::new)
                 .build();
@@ -140,11 +141,12 @@ public final class EconomyRules {
                .useSystem(WorkerSystem.KEY, context -> this.createWorkers())
                .useSystem(WorkPlaces.KEY, context -> new WorkPlaces())
                .useSystem(WreckSystem.KEY, context -> new WreckSystem(this.content.getWreckTag(), this.content.getAlloy(),
-                                                                      this.content.getOrders().getGather(),
-                                                                      this.content.getOrders().getReturnResources()))
+                                                                      this.content.getOrders().getType(StandardOrder.GATHER),
+                                                                      this.content.getOrders().getType(StandardOrder.RETURN_RESOURCES)))
                .useSystem(RepairSystem.KEY, context -> new RepairSystem(this.content.getRepairOrder(), this.content.getInfantryTag(),
                                                                         this.content.getAlloy()))
-               .useSystem(BuildCrews.KEY, context -> new BuildCrews(this.content.getOrders().getBuild(), this.content.getRepairOrder()))
+               .useSystem(BuildCrews.KEY, context -> new BuildCrews(this.content.getOrders().getType(StandardOrder.BUILD),
+                                                                    this.content.getRepairOrder()))
                .useSystem(ModuleSwaps.KEY, context -> new ModuleSwaps())
                .useSystem(CheatSystem.KEY, context -> new CheatSystem(this.content.getAlloy(), this.content.getCondensate(),
                                                                       this.content.getSupply(), SmogfrontRules.SUPPLY_LIMIT));
@@ -157,7 +159,7 @@ public final class EconomyRules {
     private @NotNull DispatchRallyPoints createRallyPoints() {
         StandardOrders orders = this.content.getOrders();
 
-        return new DispatchRallyPoints(orders.getMove(), orders.getGather(), this.content.getDeployAtOrder());
+        return new DispatchRallyPoints(orders.getType(StandardOrder.MOVE), orders.getType(StandardOrder.GATHER), this.content.getDeployAtOrder());
     }
 
     /**
@@ -167,8 +169,8 @@ public final class EconomyRules {
     private @NotNull WorkerSystem createWorkers() {
         StandardOrders orders = this.content.getOrders();
 
-        return new WorkerSystem(orders.getGather(), orders.getReturnResources(), orders.getBuild(), this.content.getRepairOrder(),
-                                this.settings.getResourceSearchRange());
+        return new WorkerSystem(orders.getType(StandardOrder.GATHER), orders.getType(StandardOrder.RETURN_RESOURCES),
+                                orders.getType(StandardOrder.BUILD), this.content.getRepairOrder(), this.settings.getResourceSearchRange());
     }
 
     /**
@@ -272,8 +274,9 @@ public final class EconomyRules {
     public void registerWorkBehaviors(@NotNull OrderRegistry<OrderBehavior<OrderContext>> behaviors) {
         StandardOrders orders = this.content.getOrders();
 
-        behaviors.register(orders.getGather(), new WorkerGatherBehavior(orders.getReturnResources(), this.settings.getResourceSearchRange()));
-        behaviors.register(orders.getReturnResources(), new WorkerReturnBehavior(orders.getGather()));
+        behaviors.register(orders.getType(StandardOrder.GATHER),
+                           new WorkerGatherBehavior(orders.getType(StandardOrder.RETURN_RESOURCES), this.settings.getResourceSearchRange()));
+        behaviors.register(orders.getType(StandardOrder.RETURN_RESOURCES), new WorkerReturnBehavior(orders.getType(StandardOrder.GATHER)));
 
         behaviors.register(this.content.getVehicleOrder(), new SiteBuildBehavior());
         behaviors.register(this.content.getDeployAtOrder(), new SiteDeployBehavior());

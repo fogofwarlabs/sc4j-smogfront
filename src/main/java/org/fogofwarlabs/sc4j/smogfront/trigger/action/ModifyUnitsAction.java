@@ -159,7 +159,7 @@ public final class ModifyUnitsAction implements TriggerAction {
         TypeTable<UnitType> table = game.getContent().getTable(UnitType.KIND);
         WorldRegion area = this.units.findCurrentRegion(context);
 
-        for (Unit candidate = pool.getFirstUsed(); candidate != null; candidate = pool.getNextUsed(candidate)) {
+        for (Unit candidate = pool.findFirstUsed(); candidate != null; candidate = pool.findNextUsed(candidate)) {
             if (candidate.isInGame() && this.units.matches(context, table, area, candidate)) {
                 this.modify(game, candidate);
             }

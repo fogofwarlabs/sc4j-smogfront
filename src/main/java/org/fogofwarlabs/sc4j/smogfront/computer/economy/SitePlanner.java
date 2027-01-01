@@ -181,7 +181,7 @@ public final class SitePlanner {
      * @return {@code true} if the site takes the structure, {@code false} otherwise
      */
     public boolean isAllowed(@NotNull ComputerWorld world, @NotNull Blueprint blueprint, @NotNull Unit builder, int x, int y) {
-        UnitType type = builder.getType();
+        UnitType type = builder.findType();
 
         if (blueprint.isVehicle()) {
             return world.getGame().getSystem(DeploySites.KEY).checkSite(builder, blueprint.getOrdered(), x, y).isAllowed() &&
@@ -375,11 +375,11 @@ public final class SitePlanner {
         this.lanePointCount = 0;
         this.shadowCount    = 0;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            UnitType type = unit.getType();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            UnitType type = unit.findType();
 
             if (type == null || !unit.isInGame() || !catalog.isStructure(type) ||
-                unit.getOwner() != world.getPlayer() && !visibility.isExplored(world.getPlayer(), unit.getPositionX(), unit.getPositionY())) {
+                unit.findOwner() != world.getPlayer() && !visibility.isExplored(world.getPlayer(), unit.getPositionX(), unit.getPositionY())) {
                 continue;
             }
 
@@ -387,7 +387,7 @@ public final class SitePlanner {
 
             this.addObstacle(unit.getPositionX() - shape.getLeft(), unit.getPositionY() - shape.getUp(),
                              unit.getPositionX() + shape.getRight(), unit.getPositionY() + shape.getDown(),
-                             unit.getOwner() == world.getPlayer() && catalog.getMainType(type) != world.getKit().getTownHall());
+                             unit.findOwner() == world.getPlayer() && catalog.getMainType(type) != world.getKit().getTownHall());
         }
 
         this.collectPlans(world);
@@ -448,9 +448,9 @@ public final class SitePlanner {
 
         for (int index = 0; index < world.getVehicles().size(); index++) {
             Unit vehicle = world.getVehicles().get(index);
-            UnitType type = vehicle.getType();
+            UnitType type = vehicle.findType();
 
-            if (type != null && orders.getOrderType(vehicle) == world.getContent().getDeployAtOrder()) {
+            if (type != null && orders.findOrderType(vehicle) == world.getContent().getDeployAtOrder()) {
                 this.addPlan(world, world.getCatalog().getMainType(type), orders.getOrderTargetX(vehicle), orders.getOrderTargetY(vehicle));
             }
         }
@@ -511,7 +511,7 @@ public final class SitePlanner {
 
         for (int base = 0; base < world.getBases().size(); base++) {
             Unit hall = world.getBases().get(base);
-            UnitType type = hall.getType();
+            UnitType type = hall.findType();
             int length = Math.max(1, IntegerMathUtils.getDistance(hall.getPositionX(), hall.getPositionY(), world.getEnemyX(), world.getEnemyY()));
             int reach = Math.min(length, ROAD_REACH);
 

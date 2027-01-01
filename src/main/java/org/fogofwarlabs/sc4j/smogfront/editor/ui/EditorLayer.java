@@ -92,7 +92,7 @@ public class EditorLayer extends UiLayer {
             this.restStart = Long.MAX_VALUE;
         }
 
-        if (event.getType() == InputEvent.Type.BUTTON_PRESSED && event.getButton() == PointerButton.RIGHT && this.openContextMenu(event)) {
+        if (event.getType() == InputEvent.Type.BUTTON_PRESSED && event.findButton() == PointerButton.RIGHT && this.openContextMenu(event)) {
             return true;
         }
 
@@ -107,7 +107,7 @@ public class EditorLayer extends UiLayer {
         float y = event.getY() - this.getY();
         Widget widget = this.findWidgetAt(x, y);
 
-        for (Widget current = widget; current != null && current != this; current = current.getParent()) {
+        for (Widget current = widget; current != null && current != this; current = current.findParent()) {
             if (current instanceof ContextMenuSource source) {
                 List<MenuItem> items = source.findContextMenu(x - current.getLeft(), y - current.getTop());
 
@@ -153,7 +153,7 @@ public class EditorLayer extends UiLayer {
     public void draw(@NotNull Canvas canvas) {
         super.draw(canvas);
 
-        Widget hovered = this.getHovered();
+        Widget hovered = this.findHovered();
         long now = System.currentTimeMillis();
 
         if (hovered != this.restWidget) {

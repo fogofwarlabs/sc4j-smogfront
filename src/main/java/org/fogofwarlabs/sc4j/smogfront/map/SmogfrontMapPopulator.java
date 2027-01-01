@@ -73,7 +73,7 @@ public final class SmogfrontMapPopulator implements MapPopulator {
 
         for (Player player : game.getPlayers()) {
             PlayerSlot slot = game.findSlot(player);
-            Faction faction = slot != null ? slot.getFaction() : null;
+            Faction faction = slot != null ? slot.findFaction() : null;
             StartLocation start = map.findStartLocation(player.getIndex());
 
             if (faction != null && start != null && CustomMapUtils.hasStartUnits(map, player.getIndex())) {
@@ -91,7 +91,7 @@ public final class SmogfrontMapPopulator implements MapPopulator {
     private void spawnPreplacedUnit(@NotNull Game game, @NotNull PreplacedUnit preplaced) {
         Player owner = game.getPlayer(preplaced.getOwnerSlotIndex());
         Unit unit = spawnUnit(game, owner, preplaced.getType(), preplaced.getX(), preplaced.getY(), null);
-        ResourceKind resourceKind = preplaced.getResourceKind();
+        ResourceKind resourceKind = preplaced.findResourceKind();
 
         if (unit != null && resourceKind != null) {
             game.getSystem(HarvestSystem.KEY).setResources(unit, resourceKind, preplaced.getResourceAmount());

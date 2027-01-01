@@ -127,13 +127,29 @@ public final class DrawUtils {
      * @param y      the top edge
      * @param offset the offset of the shadow
      * @param color  the packed text colour
-     * @return the advance of the text
+     * @return the pen position after the text
      */
     public static float drawShadowed(@NotNull Canvas canvas, @NotNull Font font, @NotNull CharSequence text, float x, float y, float offset,
                                      int color) {
-        font.draw(canvas, text, x + offset, y + offset, PaletteUtils.withAlpha(SHADOW_COLOR, SHADOW_ALPHA * PaletteUtils.getAlpha(color)));
+        drawShadow(canvas, font, text, x, y, offset, color);
 
         return font.draw(canvas, text, x, y, color);
+    }
+
+    /**
+     * Draws the soft shadow of a text below it to the right, without the text.
+     *
+     * @param canvas the canvas
+     * @param font   the font
+     * @param text   the text
+     * @param x      the left edge of the text
+     * @param y      the top edge of the text
+     * @param offset the offset of the shadow
+     * @param color  the packed text colour, whose alpha weakens the shadow
+     */
+    public static void drawShadow(@NotNull Canvas canvas, @NotNull Font font, @NotNull CharSequence text, float x, float y, float offset,
+                                  int color) {
+        font.draw(canvas, text, x + offset, y + offset, PaletteUtils.withAlpha(SHADOW_COLOR, SHADOW_ALPHA * PaletteUtils.getAlpha(color)));
     }
 
     /**

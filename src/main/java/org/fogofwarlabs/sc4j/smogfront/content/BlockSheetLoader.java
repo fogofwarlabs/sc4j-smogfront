@@ -125,9 +125,9 @@ public final class BlockSheetLoader implements ResourceLoader<SpriteSheet> {
         }
 
         JsonObjectReader anchor = sheet.getObject(ANCHOR_FIELD);
-        SpriteLayout.Builder layout = SpriteLayout.builder(frameWidth, frameHeight, header.getInt(WIDTH_FIELD), header.getInt(HEIGHT_FIELD))
-                                                  .setAnchor(anchor.getInt(X_FIELD), anchor.getInt(Y_FIELD))
-                                                  .setUnitsPerPixel(sheet.getInt(TEXELS_PER_UNIT_FIELD, 1));
+        SpriteLayout.Builder layout = new SpriteLayout.Builder(frameWidth, frameHeight, header.getInt(WIDTH_FIELD), header.getInt(HEIGHT_FIELD))
+                .setAnchor(anchor.getInt(X_FIELD), anchor.getInt(Y_FIELD))
+                .setUnitsPerPixel(sheet.getInt(TEXELS_PER_UNIT_FIELD, 1));
 
         for (int frame = 0; frame < frameCount; frame++) {
             layout.addFrame(new SpriteFrame(0, 0, frameWidth, frameHeight, frame % atlasColumns * frameWidth, frame / atlasColumns * frameHeight));

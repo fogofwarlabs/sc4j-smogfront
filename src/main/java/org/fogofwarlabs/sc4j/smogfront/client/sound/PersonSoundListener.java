@@ -25,6 +25,7 @@ import org.fogofwarlabs.sc4j.engine.order.OrderStartedEvent;
 import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.production.ResearchCompletedEvent;
 import org.fogofwarlabs.sc4j.engine.production.UnitProducedEvent;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.smogfront.client.text.GameText;
 import org.fogofwarlabs.sc4j.smogfront.client.text.GameTexts;
 import org.fogofwarlabs.sc4j.smogfront.content.SmogfrontContent;
@@ -159,7 +160,7 @@ public final class PersonSoundListener implements CommandIssuer.Listener {
      * {@link #notifyProduced}.
      */
     private void notifyComplete(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (!this.customMap || type != null && this.unitTypes.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE)) {
             this.notifyDone(unit);
@@ -167,7 +168,7 @@ public final class PersonSoundListener implements CommandIssuer.Listener {
     }
 
     private void notifyProduced(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (this.customMap && type != null && !this.unitTypes.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE)) {
             this.notifyDone(unit);
@@ -181,9 +182,9 @@ public final class PersonSoundListener implements CommandIssuer.Listener {
     }
 
     private void notifyDone(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
-        if (!this.economyShown || type == null || unit.getOwner() != this.person ||
+        if (!this.economyShown || type == null || unit.findOwner() != this.person ||
             this.unitTypes.has(UnitProperties.TAGS, type, this.content.getMarkerTag())) {
             return;
         }
@@ -205,11 +206,11 @@ public final class PersonSoundListener implements CommandIssuer.Listener {
 
     private void notifyAttack(@NotNull UnitDamagedEvent event) {
         Unit unit = event.getTargetUnit();
-        MinimapDisplay minimap = this.screen.getHud().getMinimapDisplay();
+        MinimapDisplay minimap = this.screen.getHud().findMinimapDisplay();
         int time = this.view.getGameTime();
 
-        if (unit.getOwner() != this.person || !unit.isComplete() || event.getDamage() <= 0 || event.isLethal() ||
-            this.isFriendly(event.getCredit().getAttackerPlayer()) || Math.abs(time - this.lastAttackTime) < SoundMix.ATTACK_ALERT_TICKS) {
+        if (unit.findOwner() != this.person || !unit.isComplete() || event.getDamage() <= 0 || event.isLethal() ||
+            this.isFriendly(event.getCredit().findAttackerPlayer()) || Math.abs(time - this.lastAttackTime) < SoundMix.ATTACK_ALERT_TICKS) {
             return;
         }
 
@@ -227,7 +228,7 @@ public final class PersonSoundListener implements CommandIssuer.Listener {
     }
 
     private void playPlacement(@NotNull OrderStartedEvent event) {
-        if (event.getUnit().getOwner() == this.person && event.getOrderType() == this.content.getOrders().getBuild()) {
+        if (event.getUnit().findOwner() == this.person && event.getOrderType() == this.content.getOrders().getType(StandardOrder.BUILD)) {
             this.sounds.playInterface(SmogfrontSounds.PLACE_BUILDING);
         }
     }
@@ -237,7 +238,7 @@ public final class PersonSoundListener implements CommandIssuer.Listener {
      */
     private void alert(@NotNull Unit unit, @NotNull String sound, @NotNull String message) {
         UnitView shown = this.view.getUnitView(unit);
-        MessageDisplay messages = this.screen.getHud().getMessageDisplay();
+        MessageDisplay messages = this.screen.getHud().findMessageDisplay();
 
         this.sounds.playAlert(sound);
 

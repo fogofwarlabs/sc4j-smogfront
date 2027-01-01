@@ -201,7 +201,7 @@ final class MissionScenarios {
             Map<String, Integer> counts = new TreeMap<>();
 
             for (Unit unit : SquadDriver.findUnits(game, player)) {
-                counts.merge(unit.getType().getId().getName(), 1, Integer::sum);
+                counts.merge(unit.findType().getId().getName(), 1, Integer::sum);
             }
 
             if (player == person || game.getRelations().isEnemy(person, player)) {

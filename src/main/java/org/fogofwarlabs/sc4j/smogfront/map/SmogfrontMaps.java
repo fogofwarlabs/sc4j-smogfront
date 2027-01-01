@@ -23,7 +23,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.util.*;
 
 /**
@@ -88,7 +87,7 @@ public final class SmogfrontMaps implements LobbyMaps {
         }
 
         FolderLobbyMaps folderMaps = new FolderLobbyMaps(folders, MAP_FILE_EXTENSION, FolderLobbyMaps.DEFAULT_MAXIMUM_MAP_LENGTH, (map, file) -> {
-            byte[] contents = Files.readAllBytes(file);
+            byte[] contents = file.readAllBytes();
 
             catalog.add(map.getName(), contents, readMap(format, contents, map.getName()));
         });

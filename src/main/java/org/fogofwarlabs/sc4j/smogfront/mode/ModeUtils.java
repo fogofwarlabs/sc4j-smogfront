@@ -199,7 +199,7 @@ public final class ModeUtils {
      * @return the verdict of the transformation system, or {@link ActionVerdict#UNSUPPORTED} if the type of the unit has no such transformation
      */
     public static @NotNull ActionVerdict checkOrder(@NotNull Game game, @NotNull Unit unit, @NotNull OrderType order) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         Transformation found = type != null ? findTransformation(game, type, order) : null;
 
         return found != null ? game.getSystem(TransformationSystem.KEY).checkTransformation(unit, found.getTarget()) : ActionVerdict.UNSUPPORTED;

@@ -2,17 +2,16 @@ package org.fogofwarlabs.sc4j.smogfront.client.net;
 
 import org.fogofwarlabs.sc4j.engine.app.ClientScene;
 import org.fogofwarlabs.sc4j.engine.net.room.RoomSessionFactory;
+import org.fogofwarlabs.sc4j.net.NetworkAddress;
 import org.fogofwarlabs.sc4j.smogfront.client.SmogfrontClient;
 import org.fogofwarlabs.sc4j.smogfront.client.menu.MenuPage;
 import org.fogofwarlabs.sc4j.smogfront.net.SmogfrontRoomRules;
 import org.jetbrains.annotations.NotNull;
 
-import java.net.InetSocketAddress;
-
 /**
  * Shows the rooms of the local network ({@link LanRoomSource}) and beside them the chosen one.
  */
-public final class LanRoomsScene extends RoomListScene<InetSocketAddress> {
+public final class LanRoomsScene extends RoomListScene<NetworkAddress> {
     private static final @NotNull String NAME = "lan-rooms";
 
     private static final int DETAILS_WIDTH = 300;
@@ -40,7 +39,7 @@ public final class LanRoomsScene extends RoomListScene<InetSocketAddress> {
      * @return the created source
      */
     @Override
-    protected @NotNull RoomSource<InetSocketAddress> createSource(@NotNull RoomSessionFactory factory, @NotNull SmogfrontRoomRules rules) {
+    protected @NotNull RoomSource<NetworkAddress> createSource(@NotNull RoomSessionFactory factory, @NotNull SmogfrontRoomRules rules) {
         return new LanRoomSource(this.getShared().getClient().getRun(), factory, rules, this.getShared().getTexts());
     }
 

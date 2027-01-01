@@ -56,7 +56,7 @@ public final class LiftPart implements ComputerPart {
 
         for (int index = 0; index < world.getSoldiers().size(); index++) {
             Unit unit = world.getSoldiers().get(index);
-            UnitType type = unit.getType();
+            UnitType type = unit.findType();
 
             if (type == null || !unit.isComplete() || !lifts.canLift(type)) {
                 continue;
@@ -64,7 +64,7 @@ public final class LiftPart implements ComputerPart {
 
             world.getMarks().set(unit, UnitMarks.CARRIER);
 
-            if (orders.getOrderType(unit) == lift) {
+            if (orders.findOrderType(unit) == lift) {
                 continue;
             }
 
@@ -94,7 +94,7 @@ public final class LiftPart implements ComputerPart {
         Unit nearest = null;
         long nearestDistance = (long) WRECK_REACH * WRECK_REACH;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (!unit.isInGame() || !wrecks.isWreck(unit) || harvest.getResourceAmount(unit) <= 0 ||
                 !visibility.isVisible(world.getPlayer(), unit.getPositionX(), unit.getPositionY())) {
                 continue;
@@ -118,7 +118,7 @@ public final class LiftPart implements ComputerPart {
         for (int index = 0; index < world.getSoldiers().size(); index++) {
             Unit unit = world.getSoldiers().get(index);
 
-            if (orders.getOrderType(unit) == lift && orders.getOrderTargetUnit(unit) == wreck) {
+            if (orders.findOrderType(unit) == lift && orders.findOrderTargetUnit(unit) == wreck) {
                 return true;
             }
         }

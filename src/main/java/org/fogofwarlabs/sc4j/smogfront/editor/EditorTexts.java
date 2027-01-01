@@ -1,12 +1,10 @@
 package org.fogofwarlabs.sc4j.smogfront.editor;
 
-import org.fogofwarlabs.sc4j.base.exception.Exceptions;
-import org.fogofwarlabs.sc4j.smogfront.client.text.GameLanguage;
+import org.fogofwarlabs.sc4j.base.text.TextCatalog;
+import org.fogofwarlabs.sc4j.base.text.TextTable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
-import java.util.MissingResourceException;
-import java.util.ResourceBundle;
 
 /**
  * Reads the texts of the map editor in the language of a locale from the editor's translation table ({@link EditorText}): the names of the
@@ -22,10 +20,7 @@ public final class EditorTexts {
      */
     public static final @NotNull String GROUND_ORDER = ".prhm~";
 
-    private static final @NotNull String TABLE_NAME = "smogfront.text.editor";
-    private static final ResourceBundle.@NotNull Control NO_FALLBACK = ResourceBundle.Control.getNoFallbackControl(
-            ResourceBundle.Control.FORMAT_PROPERTIES
-    );
+    private static final @NotNull TextCatalog CATALOG = new TextCatalog("smogfront.text.editor", EditorTexts.class.getClassLoader());
 
     private static final @NotNull String TILESET_PREFIX = "tileset_";
     private static final @NotNull String GROUND_PREFIX = "ground_";
@@ -41,15 +36,13 @@ public final class EditorTexts {
      * @return the created {@link EditorTexts} instance
      */
     public static @NotNull EditorTexts of(@NotNull Locale locale) {
-        GameLanguage language = GameLanguage.of(locale);
-
-        return new EditorTexts(ResourceBundle.getBundle(TABLE_NAME, language.getLocale(), EditorTexts.class.getClassLoader(), NO_FALLBACK));
+        return new EditorTexts(new TextTable<>(CATALOG, EditorText.class, locale));
     }
 
-    private final @NotNull ResourceBundle table;
+    private final @NotNull TextTable<EditorText> texts;
 
-    private EditorTexts(@NotNull ResourceBundle table) {
-        this.table = table;
+    private EditorTexts(@NotNull TextTable<EditorText> texts) {
+        this.texts = texts;
     }
 
     /**
@@ -59,7 +52,7 @@ public final class EditorTexts {
      * @return the text in the language
      */
     public @NotNull String get(@NotNull EditorText text) {
-        return this.table.getString(text.getTranslationKey());
+        return this.texts.get(text);
     }
 
     /**
@@ -70,7 +63,7 @@ public final class EditorTexts {
      * @return the filled text in the language
      */
     public @NotNull String format(@NotNull EditorText text, @NotNull Object @NotNull ... values) {
-        return Exceptions.format(this.get(text), values);
+        return this.texts.format(text, values);
     }
 
     /**
@@ -111,10 +104,8 @@ public final class EditorTexts {
     }
 
     private @NotNull String find(@NotNull String key, @NotNull String fallback) {
-        try {
-            return this.table.getString(key);
-        } catch (MissingResourceException exception) {
-            return fallback;
-        }
+        String text = CATALOG.find(key, this.texts.getLocale());
+
+        return text != null ? text : fallback;
     }
 }

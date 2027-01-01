@@ -33,7 +33,7 @@ public final class UnitsFirstFilter extends SelectionFilter<Unit> {
     }
 
     private boolean isStructure(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null && this.types.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE);
     }

@@ -279,8 +279,8 @@ public final class CheatSystem implements GameSystem, TickPhase, StateHashContri
             return;
         }
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            Player owner = unit.getOwner();
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            Player owner = unit.findOwner();
 
             if (owner == null || !unit.isInGame() || !this.has(owner, FAST)) {
                 continue;
@@ -390,7 +390,7 @@ public final class CheatSystem implements GameSystem, TickPhase, StateHashContri
      * not advance in the tick.
      */
     private void onConstructionAdvancing(@NotNull ConstructionAdvancingEvent event) {
-        Player owner = event.getBuilding().getOwner();
+        Player owner = event.getBuilding().findOwner();
 
         if (!event.isCancelled() && event.getAmount() > 0 && owner != null && this.has(owner, FAST)) {
             event.setAmount(event.getAmount() + FAST_FACTOR - 1);

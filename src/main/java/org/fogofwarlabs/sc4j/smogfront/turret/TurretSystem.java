@@ -165,7 +165,7 @@ public final class TurretSystem implements GameSystem, TickPhase {
      * @throws IllegalStateException if the system is not attached
      */
     public @NotNull TurretMount getMount(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null ? requireAttached(this.mounts)[requireAttached(this.unitTable).indexOf(type)] : TurretMount.NONE;
     }
@@ -277,7 +277,7 @@ public final class TurretSystem implements GameSystem, TickPhase {
         IntColumn stepColumn = requireAttached(this.aimSteps);
         IntColumn tickColumn = requireAttached(this.aimTicks);
         int tick = game.getTick();
-        Unit unit = pool.getFirstUsed();
+        Unit unit = pool.findFirstUsed();
 
         while (unit != null) {
             int index = unit.getIndex();
@@ -293,7 +293,7 @@ public final class TurretSystem implements GameSystem, TickPhase {
                 turnColumn.set(index, resolution.getTurnDifference(hull, turned));
             }
 
-            unit = pool.getNextUsed(unit);
+            unit = pool.findNextUsed(unit);
         }
     }
 
@@ -310,7 +310,7 @@ public final class TurretSystem implements GameSystem, TickPhase {
      * Returns the step of the heading of the hull of a unit: half a turn for a unit type whose visual has one facing.
      */
     private int getHullStep(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         MotionState attachedMotion = requireAttached(this.motion);
 
         if (type != null && requireAttached(this.fixedHulls)[requireAttached(this.unitTable).indexOf(type)]) {

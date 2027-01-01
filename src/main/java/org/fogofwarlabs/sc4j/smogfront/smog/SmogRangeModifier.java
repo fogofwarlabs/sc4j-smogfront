@@ -29,7 +29,7 @@ public final class SmogRangeModifier implements StatModifier<WeaponType> {
      */
     @Override
     public int apply(@NotNull StatQuery<WeaponType> query, int value) {
-        Unit unit = query.getUnit();
+        Unit unit = query.findUnit();
 
         return unit != null ? query.getGame().getSystem(SmogSystem.KEY).getWeaponRange(unit, value) : value;
     }

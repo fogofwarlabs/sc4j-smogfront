@@ -11,6 +11,7 @@ import org.fogofwarlabs.sc4j.engine.lifecycle.RemovalCause;
 import org.fogofwarlabs.sc4j.engine.map.grid.GridTopology;
 import org.fogofwarlabs.sc4j.engine.order.OrderTarget;
 import org.fogofwarlabs.sc4j.engine.player.Player;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.simulation.Simulation;
 import org.fogofwarlabs.sc4j.engine.terrain.GameTerrain;
 import org.fogofwarlabs.sc4j.engine.visibility.VisibilitySystem;
@@ -302,7 +303,7 @@ final class SmogScenarios {
         lines.add("before the attack: the warden detects the jack " + visibility.isDetected(seren, jack) + ", gap " +
                   game.getUnitBounds().getGap(jack, warden));
 
-        field.order(jack, this.content.getOrders().getAttack(), OrderTarget.ofUnit(warden));
+        field.order(jack, this.content.getOrders().getType(StandardOrder.ATTACK), OrderTarget.ofUnit(warden));
 
         int ticks = 0;
 
@@ -517,8 +518,8 @@ final class SmogScenarios {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         List<Unit> units = new ArrayList<>();
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getType() == type) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findType() == type) {
                 units.add(unit);
             }
         }

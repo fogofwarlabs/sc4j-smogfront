@@ -43,7 +43,7 @@ public final class LiftBehavior implements OrderBehavior<OrderContext> {
         Game game = context.getGame();
         OrderSystem orders = context.getOrders();
         WreckLiftSystem lifts = game.getSystem(WreckLiftSystem.KEY);
-        Unit target = orders.getOrderTargetUnit(unit);
+        Unit target = orders.findOrderTargetUnit(unit);
 
         if (lifts.findLiftedType(unit) == null) {
             if (target == null || !lifts.checkLift(unit, target).isAllowed()) {

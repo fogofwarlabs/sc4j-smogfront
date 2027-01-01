@@ -229,7 +229,7 @@ public final class SmogfrontPlacementRules extends StandardPlacementRules {
      * Checks whether a unit is a resource container whose footprint overlaps the checked rectangle.
      */
     private boolean isResourceNear(@NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null || !this.unitTable.has(UnitProperties.TAGS, type, UnitTag.RESOURCE_CONTAINER) ||
             !this.unitTable.has(UnitProperties.TAGS, type, UnitTag.STRUCTURE)) {

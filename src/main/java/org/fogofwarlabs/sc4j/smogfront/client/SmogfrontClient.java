@@ -136,7 +136,7 @@ public final class SmogfrontClient implements AutoCloseable {
         this.content  = content;
         this.maps     = maps;
         this.games    = games;
-        this.campaign = new CampaignPlay(campaign, new FileCampaignProgressStore(context.getFiles().getStorageDirectory().resolve(CAMPAIGN_FOLDER)));
+        this.campaign = new CampaignPlay(campaign, new FileCampaignProgressStore(context.getFiles().getFolder(CAMPAIGN_FOLDER)));
 
         this.sprites   = sprites;
         this.residency = residency;

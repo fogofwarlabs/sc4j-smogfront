@@ -78,9 +78,9 @@ public final class AbilityAction implements CommandAction {
      * @return {@code true} if the command card of the unit shows the action, {@code false} otherwise
      */
     public boolean isOffered(@NotNull Player player, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
-        return unit.getOwner() == player && type != null && SmogfrontAbilitySystem.getAbilities(this.game, type).contains(this.ability);
+        return unit.findOwner() == player && type != null && SmogfrontAbilitySystem.getAbilities(this.game, type).contains(this.ability);
     }
 
     /**
@@ -106,7 +106,7 @@ public final class AbilityAction implements CommandAction {
 
         Player player = issuer.requirePlayer();
         AbilitySystem abilities = this.game.getSystem(AbilitySystem.KEY);
-        OrderTarget orderTarget = target != null ? OrderTarget.of(target.getX(), target.getY(), target.getUnit()) : OrderTarget.NONE;
+        OrderTarget orderTarget = target != null ? OrderTarget.of(target.getX(), target.getY(), target.findUnit()) : OrderTarget.NONE;
         ActionVerdict refusal = null;
         Unit closest = null;
         long closestDistance = Long.MAX_VALUE;

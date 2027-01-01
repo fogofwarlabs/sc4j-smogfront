@@ -57,7 +57,7 @@ public final class SiteBuildBehavior implements OrderBehavior<OrderContext> {
         ActionVerdict verdict = sites.checkSite(unit, type, x, y);
 
         if (verdict.isAllowed()) {
-            Player owner = unit.getOwner();
+            Player owner = unit.findOwner();
 
             verdict = owner != null ? production.enqueue(ActionRequest.of(owner), unit, type, OrderTarget.ofPoint(x, y)) : ActionVerdict.NOT_OWNED;
         }

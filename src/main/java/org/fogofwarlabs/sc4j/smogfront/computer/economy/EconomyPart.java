@@ -8,6 +8,7 @@ import org.fogofwarlabs.sc4j.engine.math.IntegerMathUtils;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
 import org.fogofwarlabs.sc4j.engine.production.QueueEntry;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.smogfront.computer.ComputerPart;
 import org.fogofwarlabs.sc4j.smogfront.computer.ComputerWorld;
 import org.fogofwarlabs.sc4j.smogfront.computer.UnitMarks;
@@ -141,11 +142,11 @@ public final class EconomyPart implements ComputerPart {
 
     private void employWorkers(@NotNull ComputerWorld world) {
         OrderSystem orders = world.getGame().getSystem(OrderSystem.KEY);
-        OrderType idle = world.getContent().getOrders().getIdle();
+        OrderType idle = world.getContent().getOrders().getType(StandardOrder.IDLE);
 
         for (int index = 0; index < world.getWorkers().size(); index++) {
             Unit worker = world.getWorkers().get(index);
-            OrderType order = orders.getOrderType(worker);
+            OrderType order = orders.findOrderType(worker);
 
             if (order != null && order != idle || world.getMarks().get(worker) != UnitMarks.NONE) {
                 continue;
@@ -155,7 +156,7 @@ public final class EconomyPart implements ComputerPart {
             Unit container = field >= 0 ? this.census.findContainer(world, field, worker.getIndex()) : null;
 
             if (container != null) {
-                world.orderUnit(worker, world.getContent().getOrders().getGather(), container);
+                world.orderUnit(worker, world.getContent().getOrders().getType(StandardOrder.GATHER), container);
             }
         }
     }
@@ -163,14 +164,14 @@ public final class EconomyPart implements ComputerPart {
     private void moveWorkers(@NotNull ComputerWorld world) {
         HarvestSystem harvest = world.getGame().getSystem(HarvestSystem.KEY);
         OrderSystem orders = world.getGame().getSystem(OrderSystem.KEY);
-        OrderType gather = world.getContent().getOrders().getGather();
+        OrderType gather = world.getContent().getOrders().getType(StandardOrder.GATHER);
         int moved = 0;
 
         for (int index = 0; index < world.getWorkers().size() && moved < MOVE_LIMIT; index++) {
             Unit worker = world.getWorkers().get(index);
-            Unit target = harvest.getGatherTarget(worker);
+            Unit target = harvest.findGatherTarget(worker);
 
-            if (target == null || orders.getOrderType(worker) != gather || harvest.getCarriedAmount(worker) > 0 ||
+            if (target == null || orders.findOrderType(worker) != gather || harvest.getCarriedAmount(worker) > 0 ||
                 world.getMarks().get(worker) != UnitMarks.NONE) {
                 continue;
             }

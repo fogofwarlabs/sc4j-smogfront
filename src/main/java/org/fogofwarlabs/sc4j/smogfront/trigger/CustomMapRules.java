@@ -128,7 +128,7 @@ public final class CustomMapRules {
 
         PlayerSlot slot = game.findSlot(player);
 
-        return new MapComputerController(player, slot != null && slot.getFaction() != null ? computer.create(game, player) : null);
+        return new MapComputerController(player, slot != null && slot.findFaction() != null ? computer.create(game, player) : null);
     }
 
     private void preparePlayers(@NotNull Game game) {

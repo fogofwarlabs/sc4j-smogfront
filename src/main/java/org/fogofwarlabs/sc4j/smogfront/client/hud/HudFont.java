@@ -44,7 +44,7 @@ public final class HudFont implements Font {
         TextStyle style = this.font.getDefaultStyle();
 
         this.scale        = scale;
-        this.defaultStyle = TextStyle.builder(style).setScale(style.getScale() * scale).build();
+        this.defaultStyle = new TextStyle.Builder(style).setScale(style.getScale() * scale).build();
     }
 
     /**

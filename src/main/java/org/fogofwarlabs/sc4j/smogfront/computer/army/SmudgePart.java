@@ -67,7 +67,7 @@ public final class SmudgePart implements ComputerPart {
     private boolean isCovered(@NotNull ComputerWorld world, @NotNull Blueprint maker, int x, int y) {
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit structure = world.getStructures().get(index);
-            UnitType type = structure.getType();
+            UnitType type = structure.findType();
             long distance = IntegerMathUtils.getSquaredDistance(structure.getPositionX(), structure.getPositionY(), x, y);
 
             if (type != null && world.getCatalog().getMainType(type) == maker.getStructure() && distance <= (long) SPACING * SPACING) {

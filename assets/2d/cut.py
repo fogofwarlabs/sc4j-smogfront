@@ -1,7 +1,7 @@
 # Cuts the pictures of source/ into game files in the pack: icons, cursors, effect sheets, projectiles, decals, emblems, logo and the
-# density picture of the smog, and the pictures of docs/branding/ into the launcher art of the mod. Each picture gets a base size and, for
-# interface pictures, a "-2x" version for larger interface scales. World pictures have one size; the effect sheets are block sheets
-# (assets/render/blocks.py) at the density of the sprites.
+# density picture of the smog, and the wide banner of docs/branding/ into the launcher banner of the mod. Each picture gets a base size
+# and, for interface pictures, a "-2x" version for larger interface scales. World pictures have one size; the effect sheets are block
+# sheets (assets/render/blocks.py) at the density of the sprites.
 # Usage: python assets/2d/cut.py, then python assets/pack_index.py
 import os, sys, json
 from PIL import Image
@@ -11,7 +11,7 @@ from blocks import write_blocks
 from scale import BASE_PPM, WORLD_PPM
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, 'source'); OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'src', 'main', 'resources', 'smogfront', 'pack'))
-META = os.path.normpath(os.path.join(HERE, '..', '..', 'src', 'main', 'resources', 'meta'))  # launcher icon and banner
+META = os.path.normpath(os.path.join(HERE, '..', '..', 'src', 'main', 'resources', 'meta'))  # launcher banner
 BRANDING = os.path.normpath(os.path.join(HERE, '..', '..', 'docs', 'branding'))
 report = []
 
@@ -172,12 +172,11 @@ for name in ('emblem-seren', 'emblem-faber', 'emblem-caligo'):
 part = split(clean_alpha(load('menu/logo.png'), 20.0), 1, 1, 24.0)[0]; h, w = part.shape[:2]
 for n, suffix in ((1, ''), (2, '-2x')): save(resize(part, (640 * n, round(h * 640 / w) * n)), 'screens/logo%s.png' % suffix)
 os.makedirs(META, exist_ok=True)
-Image.open(os.path.join(BRANDING, 'icon.png')).convert('RGB').resize((256, 256), Image.LANCZOS).save(os.path.join(META, 'icon.png'))
 banner = Image.open(os.path.join(BRANDING, 'banner-wide.png')).convert('RGB')
 # the launcher shows the banner as a strip of about 7:1 with the caption over its lower part: cut the band with the towers
 banner = banner.resize((1792, 1792 * banner.height // banner.width), Image.LANCZOS); top = round(banner.height * 0.34)
 banner.crop((0, top, 1792, top + 256)).save(os.path.join(META, 'banner.png'), optimize=True)
-report.append('emblems 128x128 and 2x; logo 640 wide and 2x; meta/icon.png 256x256; meta/banner.png 1792x256')
+report.append('emblems 128x128 and 2x; logo 640 wide and 2x; meta/banner.png 1792x256')
 
 # the density picture of the smog, 8 m wide
 smog = Image.open(os.path.join(ROOT, 'terrain/smog-overlay.png')).convert('L')

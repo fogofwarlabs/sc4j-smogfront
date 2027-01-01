@@ -322,7 +322,7 @@ public final class LinkLobbyScene extends RoomListScene<LinkParticipant> {
 
         if (current != null) {
             Locale locale = this.getShared().getClient().getRun().getContext().getLocale();
-            ChatChannel channel = current.getChannel();
+            ChatChannel channel = current.findChannel();
             List<String> names = new ArrayList<>();
 
             if (!locale.equals(current.getLocale())) {

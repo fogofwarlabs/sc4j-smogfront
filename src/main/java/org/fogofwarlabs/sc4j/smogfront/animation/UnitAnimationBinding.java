@@ -19,6 +19,7 @@ import org.fogofwarlabs.sc4j.engine.game.system.ColumnRegistrar;
 import org.fogofwarlabs.sc4j.engine.order.OrderSystem;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
 import org.fogofwarlabs.sc4j.engine.production.ResearchSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.smogfront.combat.ShotRecords;
 import org.fogofwarlabs.sc4j.smogfront.content.SmogfrontUnitProperties;
@@ -223,7 +224,7 @@ public final class UnitAnimationBinding extends UnitVisualBinding {
     @Override
     public int getAttackTime(@NotNull Unit unit) {
         TypeTable<UnitType> attachedUnitTypes = this.unitTypes;
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return attachedUnitTypes != null && type != null ? attachedUnitTypes.get(SmogfrontUnitProperties.ATTACK_TIME, type) : NO_ATTACK_TIME;
     }
@@ -253,7 +254,7 @@ public final class UnitAnimationBinding extends UnitVisualBinding {
         }
 
         AnimationKind kind = super.selectAnimation(unit);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         if (type == null || kind == AnimationKind.DEATH) {
             return kind;
@@ -358,13 +359,13 @@ public final class UnitAnimationBinding extends UnitVisualBinding {
      * a transport order ({@link CargoSystem}, {@link WreckLiftSystem}).
      */
     private boolean isWorking(@NotNull Game attachedGame, @NotNull Unit unit) {
-        OrderType order = attachedGame.getSystem(OrderSystem.KEY).getOrderType(unit);
+        OrderType order = attachedGame.getSystem(OrderSystem.KEY).findOrderType(unit);
         boolean carrying = attachedGame.getSystem(CargoSystem.KEY).getCapacity(unit) > 0 &&
-                           (order == this.orders.getLoad() || order == this.orders.getUnload() ||
+                           (order == this.orders.getType(StandardOrder.LOAD) || order == this.orders.getType(StandardOrder.UNLOAD) ||
                             order == attachedGame.getSystem(WreckLiftSystem.KEY).getLiftOrder());
 
         return carrying || attachedGame.getSystem(ProductionSystem.KEY).getQueueLength(unit) > 0 ||
-               attachedGame.getSystem(ResearchSystem.KEY).isResearching(unit) || order == this.orders.getGather() ||
+               attachedGame.getSystem(ResearchSystem.KEY).isResearching(unit) || order == this.orders.getType(StandardOrder.GATHER) ||
                attachedGame.getSystem(DeviceSystem.KEY).getWorkTime(unit) > 0 ||
                attachedGame.getSystem(RepairSystem.KEY).isRepairing(unit) ||
                attachedGame.getSystem(BuildCrews.KEY).findSite(unit) != null;

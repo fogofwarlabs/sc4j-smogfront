@@ -39,7 +39,7 @@ public final class SiteDeployBehavior implements OrderBehavior<OrderContext> {
      * Finds the structure a unit turns into on a site.
      */
     private static @Nullable UnitType findStructure(@NotNull OrderContext context, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
         return type != null ? ModeUtils.findSiteStructure(context.getGame(), type) : null;
     }
@@ -157,7 +157,7 @@ public final class SiteDeployBehavior implements OrderBehavior<OrderContext> {
         Game game = context.getGame();
         OrderSystem orders = context.getOrders();
         DeploySites sites = game.getSystem(DeploySites.KEY);
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         UnitType structure = findStructure(context, unit);
 
         if (type == null || structure == null) {

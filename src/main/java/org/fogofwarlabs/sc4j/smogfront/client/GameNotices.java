@@ -101,8 +101,8 @@ public final class GameNotices {
         EntityPool<Unit> pool = this.game.getPool(Unit.KIND);
         DeploySites sites = this.game.getSystem(DeploySites.KEY);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            int refusal = unit.isInGame() && unit.getOwner() == owner ? sites.getRefusal(unit) : DeploySites.NO_REFUSAL;
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            int refusal = unit.isInGame() && unit.findOwner() == owner ? sites.getRefusal(unit) : DeploySites.NO_REFUSAL;
             int index = unit.getIndex();
 
             if (refusal != this.refusals[index] && refusal != DeploySites.NO_REFUSAL) {

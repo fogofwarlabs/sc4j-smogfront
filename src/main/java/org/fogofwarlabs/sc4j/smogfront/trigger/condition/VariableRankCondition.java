@@ -57,7 +57,7 @@ public final class VariableRankCondition implements TriggerCondition {
      */
     @Override
     public boolean test(@NotNull TriggerContext context) {
-        Player current = context.getCurrentPlayer();
+        Player current = context.findCurrentPlayer();
 
         if (current == null) {
             return false;

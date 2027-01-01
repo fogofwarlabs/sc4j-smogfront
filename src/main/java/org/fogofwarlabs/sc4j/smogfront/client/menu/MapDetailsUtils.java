@@ -99,7 +99,7 @@ public final class MapDetailsUtils {
                 smogCount++;
             }
 
-            if (unit.getResourceKind() != null) {
+            if (unit.findResourceKind() != null) {
                 resourceCount++;
             }
         }

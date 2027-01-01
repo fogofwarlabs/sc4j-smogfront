@@ -87,7 +87,7 @@ public final class ProductionHold implements GameSystem {
         ContentDefinition definition = attachedGame.getContent().getDefinition();
         ProductionSystem production = attachedGame.getSystem(ProductionSystem.KEY);
         ResearchSystem research = attachedGame.getSystem(ResearchSystem.KEY);
-        UnitType type = producer.getType();
+        UnitType type = producer.findType();
         boolean training = production.getQueueLength(producer) > 0;
         boolean researching = research.isResearching(producer);
 
@@ -103,8 +103,8 @@ public final class ProductionHold implements GameSystem {
             return true;
         }
 
-        TechType tech = research.getResearchedTech(producer);
-        UpgradeType upgrade = research.getResearchedUpgrade(producer);
+        TechType tech = research.findResearchedTech(producer);
+        UpgradeType upgrade = research.findResearchedUpgrade(producer);
 
         return tech != null && !lists(definition, type, UnitProperties.RESEARCHES, tech) ||
                upgrade != null && !lists(definition, type, UnitProperties.UPGRADES, upgrade);

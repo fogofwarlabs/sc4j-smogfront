@@ -1,7 +1,7 @@
 package org.fogofwarlabs.sc4j.smogfront.trigger.map;
 
 import org.fogofwarlabs.sc4j.base.exception.Exceptions;
-import org.fogofwarlabs.sc4j.engine.map.MapDataKey;
+import org.fogofwarlabs.sc4j.engine.content.type.DataKey;
 import org.fogofwarlabs.sc4j.engine.map.MapModel;
 import org.fogofwarlabs.sc4j.engine.map.format.json.StandardMapData;
 import org.fogofwarlabs.sc4j.engine.trigger.TriggerVariable;
@@ -24,7 +24,7 @@ public final class CustomMapData {
     /**
      * The key of the data in a map.
      */
-    public static final @NotNull MapDataKey<CustomMapData> KEY = MapDataKey.of("smogfront:custom-map", CustomMapData.class);
+    public static final @NotNull DataKey<CustomMapData> KEY = DataKey.of("smogfront:custom-map", CustomMapData.class);
 
     /**
      * Builds {@link CustomMapData} instances, and finds what is declared so far while the triggers of a map file are read.

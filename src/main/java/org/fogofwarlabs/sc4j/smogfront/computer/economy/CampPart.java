@@ -175,7 +175,7 @@ public final class CampPart implements ComputerPart {
 
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit camp = world.getStructures().get(index);
-            UnitType type = camp.getType();
+            UnitType type = camp.findType();
 
             if (type == null || !camp.isComplete() || !this.isArmyCamp(world, type)) {
                 continue;
@@ -187,7 +187,7 @@ public final class CampPart implements ComputerPart {
         }
 
         for (int index = 0; index < world.getBases().size(); index++) {
-            UnitType type = world.getBases().get(index).getType();
+            UnitType type = world.getBases().get(index).findType();
 
             this.raisedCamps += type != null && type != catalog.getMainType(type) ? 1 : 0;
         }
@@ -386,7 +386,7 @@ public final class CampPart implements ComputerPart {
         UnitCatalog catalog = world.getCatalog();
 
         for (int index = 0; index < world.getStructures().size(); index++) {
-            UnitType type = world.getStructures().get(index).getType();
+            UnitType type = world.getStructures().get(index).findType();
 
             if (type != null && catalog.getMainType(type) == camp.getStructure() && catalog.findRaiseOrder(type) != null) {
                 return false;
@@ -431,7 +431,7 @@ public final class CampPart implements ComputerPart {
 
         for (int index = 0; index < world.getBases().size(); index++) {
             Unit base = world.getBases().get(index);
-            UnitType type = base.getType();
+            UnitType type = base.findType();
 
             if (type == null || !base.isComplete() || catalog.findRaiseOrder(type) == null) {
                 continue;
@@ -460,7 +460,7 @@ public final class CampPart implements ComputerPart {
 
         for (int index = 0; index < world.getBases().size(); index++) {
             Unit base = world.getBases().get(index);
-            UnitType type = base.getType();
+            UnitType type = base.findType();
 
             if (type == null) {
                 continue;
@@ -489,7 +489,7 @@ public final class CampPart implements ComputerPart {
 
         for (int index = 0; index < world.getStructures().size(); index++) {
             Unit camp = world.getStructures().get(index);
-            UnitType type = camp.getType();
+            UnitType type = camp.findType();
             UnitType band = type != null ? catalog.findBand(type) : null;
 
             if (type == null || band == null || !camp.isComplete() || transformations.isTransforming(camp) || !this.isArmyCamp(world, type) ||
@@ -514,7 +514,7 @@ public final class CampPart implements ComputerPart {
      */
     private boolean raise(@NotNull ComputerWorld world, @NotNull Unit camp) {
         TransformationSystem transformations = world.getGame().getSystem(TransformationSystem.KEY);
-        UnitType type = camp.getType();
+        UnitType type = camp.findType();
         OrderType order = type != null ? world.getCatalog().findRaiseOrder(type) : null;
         Transformation found = type != null && order != null ? ModeUtils.findTransformation(world.getGame(), type, order) : null;
 

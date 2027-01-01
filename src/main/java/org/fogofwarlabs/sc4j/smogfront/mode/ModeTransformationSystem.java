@@ -145,7 +145,7 @@ public final class ModeTransformationSystem extends StandardTransformationSystem
     }
 
     private boolean hasModeOrder(@NotNull Unit unit) {
-        OrderType order = this.requireGame().getSystem(OrderSystem.KEY).getOrderType(unit);
+        OrderType order = this.requireGame().getSystem(OrderSystem.KEY).findOrderType(unit);
 
         return order != null && ModeUtils.getKind(this.requireGame(), order) != ModeKind.NONE;
     }

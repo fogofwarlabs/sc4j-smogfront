@@ -140,7 +140,7 @@ public final class BuildCrews implements GameSystem {
      * @throws IllegalStateException if the system is not attached
      */
     public @Nullable Unit findSite(@NotNull Unit worker) {
-        OrderType order = worker.isInGame() ? requireAttached(this.game).getSystem(OrderSystem.KEY).getOrderType(worker) : null;
+        OrderType order = worker.isInGame() ? requireAttached(this.game).getSystem(OrderSystem.KEY).findOrderType(worker) : null;
 
         return order == this.helpOrder ? requireAttached(this.sites).get(worker.getIndex()) : null;
     }
@@ -170,8 +170,8 @@ public final class BuildCrews implements GameSystem {
 
         int count = 0;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            boolean builds = unit.isInGame() && orders.getOrderType(unit) == this.buildOrder && construction.getConstructedBuilding(unit) == site;
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            boolean builds = unit.isInGame() && orders.findOrderType(unit) == this.buildOrder && construction.findConstructedBuilding(unit) == site;
 
             if (builds || this.findSite(unit) == site) {
                 count++;

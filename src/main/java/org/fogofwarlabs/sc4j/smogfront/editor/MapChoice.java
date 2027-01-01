@@ -1,10 +1,10 @@
 package org.fogofwarlabs.sc4j.smogfront.editor;
 
+import org.fogofwarlabs.sc4j.base.file.LocalFile;
 import org.fogofwarlabs.sc4j.engine.game.MapReference;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.file.Path;
 import java.util.Locale;
 
 /**
@@ -22,8 +22,8 @@ final class MapChoice {
      * @param name the name of the map in the file
      * @return the created {@link MapChoice} instance
      */
-    static @NotNull MapChoice ofFile(@NotNull Path file, @NotNull String name) {
-        return new MapChoice(file, null, name, file.getFileName().toString(), toKey(file));
+    static @NotNull MapChoice ofFile(@NotNull LocalFile file, @NotNull String name) {
+        return new MapChoice(file, null, name, file.getName(), toKey(file));
     }
 
     /**
@@ -42,8 +42,8 @@ final class MapChoice {
      * @param file the file
      * @return the key
      */
-    static @NotNull String toKey(@NotNull Path file) {
-        return FILE_PREFIX + file.toAbsolutePath().normalize();
+    static @NotNull String toKey(@NotNull LocalFile file) {
+        return FILE_PREFIX + file.getLocation();
     }
 
     /**
@@ -56,13 +56,13 @@ final class MapChoice {
         return GAME_PREFIX + game.getName();
     }
 
-    private final @Nullable Path file;
+    private final @Nullable LocalFile file;
     private final @Nullable MapReference game;
     private final @NotNull String name;
     private final @NotNull String fileName;
     private final @NotNull String key;
 
-    private MapChoice(@Nullable Path file, @Nullable MapReference game, @NotNull String name, @NotNull String fileName, @NotNull String key) {
+    private MapChoice(@Nullable LocalFile file, @Nullable MapReference game, @NotNull String name, @NotNull String fileName, @NotNull String key) {
         this.file     = file;
         this.game     = game;
         this.name     = name;
@@ -74,7 +74,7 @@ final class MapChoice {
     /**
      * @return the file, or {@code null} for a map of the game
      */
-    @Nullable Path getFile() {
+    @Nullable LocalFile getFile() {
         return this.file;
     }
 

@@ -120,12 +120,12 @@ public final class WalkCycles {
         this.lastX[index] = x;
         this.lastY[index] = y;
 
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         ClipTimeline cycle = this.cycles[this.visualTypes.indexOf(visual)];
         int clipSpeed = type != null ? this.clipSpeeds[this.unitTypes.indexOf(type)] : 0;
         VisualState visuals = this.game.getSystem(AnimationSystem.KEY).findVisuals(Unit.KIND);
 
-        if (cycle == null || clipSpeed <= 0 || visuals == null || visuals.getAnimationKind(unit) != AnimationKind.WALK) {
+        if (cycle == null || clipSpeed <= 0 || visuals == null || visuals.findAnimationKind(unit) != AnimationKind.WALK) {
             return frame;
         }
 

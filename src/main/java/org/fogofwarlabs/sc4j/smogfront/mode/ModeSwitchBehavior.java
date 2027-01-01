@@ -30,8 +30,8 @@ public final class ModeSwitchBehavior implements OrderBehavior<OrderContext> {
      * @return the transformation, or {@code null} for a unit without type or order and for an order that starts none for the unit's type
      */
     private static @Nullable Transformation findTransformation(@NotNull OrderContext context, @NotNull Unit unit) {
-        UnitType type = unit.getType();
-        OrderType order = context.getOrders().getOrderType(unit);
+        UnitType type = unit.findType();
+        OrderType order = context.getOrders().findOrderType(unit);
 
         return type != null && order != null ? ModeUtils.findTransformation(context.getGame(), type, order) : null;
     }
@@ -71,7 +71,7 @@ public final class ModeSwitchBehavior implements OrderBehavior<OrderContext> {
      */
     @Override
     public void update(@NotNull OrderContext context, @NotNull Unit unit) {
-        OrderType order = context.getOrders().getOrderType(unit);
+        OrderType order = context.getOrders().findOrderType(unit);
 
         if (order == null || context.getGame().getSystem(TransformationSystem.KEY).isTransforming(unit)) {
             return;
@@ -104,7 +104,7 @@ public final class ModeSwitchBehavior implements OrderBehavior<OrderContext> {
      * @return {@code true} if the unit faces the heading or the transformation needs none, {@code false} if the unit still turns
      */
     private boolean face(@NotNull OrderContext context, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
         Transformation found = findTransformation(context, unit);
 
         return type == null || found == null || !ModeUtils.entersStructure(context.getGame(), type, found) ||

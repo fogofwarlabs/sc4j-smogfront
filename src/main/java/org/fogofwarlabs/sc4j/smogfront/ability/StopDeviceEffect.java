@@ -32,7 +32,7 @@ public final class StopDeviceEffect implements AbilityEffect {
      */
     @Override
     public @NotNull ActionVerdict check(@NotNull AbilityCast cast) {
-        Unit target = cast.getTarget().getUnit();
+        Unit target = cast.getTarget().findUnit();
 
         return target != null && cast.getGame().getSystem(DeviceSystem.KEY).canStop(target) ? ActionVerdict.ALLOWED : ActionVerdict.INVALID_TARGET;
     }
@@ -44,7 +44,7 @@ public final class StopDeviceEffect implements AbilityEffect {
      */
     @Override
     public void apply(@NotNull AbilityCast cast) {
-        Unit target = cast.getTarget().getUnit();
+        Unit target = cast.getTarget().findUnit();
 
         if (target != null) {
             cast.getGame().getSystem(DeviceSystem.KEY).stopFor(target, AbilityProperties.getValue(cast, AbilityProperties.DURATION));

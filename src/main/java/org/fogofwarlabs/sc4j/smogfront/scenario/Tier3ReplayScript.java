@@ -21,6 +21,7 @@ import org.fogofwarlabs.sc4j.engine.player.Player;
 import org.fogofwarlabs.sc4j.engine.production.ConstructionSystem;
 import org.fogofwarlabs.sc4j.engine.production.PlacementRules;
 import org.fogofwarlabs.sc4j.engine.production.ProductionSystem;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.simulation.TickInputs;
 import org.fogofwarlabs.sc4j.smogfront.ability.MinuteEnergySystem;
 import org.fogofwarlabs.sc4j.smogfront.ability.SmogfrontAbilitySystem;
@@ -281,7 +282,7 @@ final class Tier3ReplayScript implements TickInputs {
             return;
         }
 
-        OrderType attackMove = this.content.getOrders().getAttackMove();
+        OrderType attackMove = this.content.getOrders().getType(StandardOrder.ATTACK_MOVE);
         OrderTarget serenBase = OrderTarget.ofPoint(dome.getPositionX(), dome.getPositionY());
         OrderTarget faberBase = OrderTarget.ofPoint(crawler.getPositionX(), crawler.getPositionY());
 
@@ -395,8 +396,8 @@ final class Tier3ReplayScript implements TickInputs {
         SmogfrontAbilitySystem abilities = SmogfrontAbilitySystem.of(game);
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getOwner() == enemy &&
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findOwner() == enemy &&
                 IntegerMathUtils.isWithinDistance(caster.getPositionX(), caster.getPositionY(), unit.getPositionX(), unit.getPositionY(), reach) &&
                 abilities.isSelected(caster, ability, unit) && abilities.check(caster, ability, OrderTarget.ofUnit(unit)).isAllowed()) {
                 return unit;
@@ -480,7 +481,7 @@ final class Tier3ReplayScript implements TickInputs {
     }
 
     private void trainUnit(@NotNull Game game, @NotNull CommandSink sink, @NotNull Unit producer, @NotNull String type) {
-        Player owner = producer.getOwner();
+        Player owner = producer.findOwner();
         PlayerActions actions = game.getPlayerActions();
         UnitType unitType = this.getType(game, type);
 
@@ -499,7 +500,7 @@ final class Tier3ReplayScript implements TickInputs {
     }
 
     private @NotNull String describe(@NotNull Unit unit) {
-        return unit.getType().getId().getName() + "@" + unit.getPositionX() + "," + unit.getPositionY();
+        return unit.findType().getId().getName() + "@" + unit.getPositionX() + "," + unit.getPositionY();
     }
 
     private void note(@NotNull Game game, @NotNull String note) {
@@ -530,7 +531,7 @@ final class Tier3ReplayScript implements TickInputs {
 
     private void submit(@NotNull Game game, @NotNull CommandSink sink, @NotNull Unit unit,
                         @NotNull OrderType order, @NotNull OrderTarget target, boolean queued) {
-        Player owner = unit.getOwner();
+        Player owner = unit.findOwner();
 
         if (owner != null) {
             sink.submit(owner, this.command, this.command.create(game, unit, order, target, queued));
@@ -554,8 +555,8 @@ final class Tier3ReplayScript implements TickInputs {
     private @Nullable Unit findNext(@NotNull Game game, @NotNull Unit previous) {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
 
-        for (Unit unit = pool.getNextUsed(previous); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getType() == previous.getType() && unit.getOwner() == previous.getOwner()) {
+        for (Unit unit = pool.findNextUsed(previous); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findType() == previous.findType() && unit.findOwner() == previous.findOwner()) {
                 return unit;
             }
         }
@@ -567,8 +568,8 @@ final class Tier3ReplayScript implements TickInputs {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         UnitType unitType = this.getType(game, type);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
-            if (unit.getType() == unitType && unit.getOwner() == owner) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
+            if (unit.findType() == unitType && unit.findOwner() == owner) {
                 return unit;
             }
         }
@@ -582,10 +583,10 @@ final class Tier3ReplayScript implements TickInputs {
         Unit nearest = null;
         long nearestDistance = Long.MAX_VALUE;
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             long distance = IntegerMathUtils.getSquaredDistance(from.getPositionX(), from.getPositionY(), unit.getPositionX(), unit.getPositionY());
 
-            if (unit.getType() == unitType && distance < nearestDistance) {
+            if (unit.findType() == unitType && distance < nearestDistance) {
                 nearest         = unit;
                 nearestDistance = distance;
             }
@@ -598,7 +599,7 @@ final class Tier3ReplayScript implements TickInputs {
         EntityPool<Unit> pool = game.getPool(Unit.KIND);
         WreckSystem wrecks = game.getSystem(WreckSystem.KEY);
 
-        for (Unit unit = pool.getFirstUsed(); unit != null; unit = pool.getNextUsed(unit)) {
+        for (Unit unit = pool.findFirstUsed(); unit != null; unit = pool.findNextUsed(unit)) {
             if (wrecks.isWreck(unit)) {
                 return unit;
             }

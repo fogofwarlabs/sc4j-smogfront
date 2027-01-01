@@ -379,7 +379,7 @@ public final class SurfaceGlints implements WorldLayer, AutoCloseable {
             this.gameTime  = shownTime;
             this.sinceTick = 0;
         } else {
-            this.sinceTick = Math.min(this.sinceTick + Math.max(time.getMilliseconds(), 0), SmogfrontRules.TICK_MILLISECONDS);
+            this.sinceTick = Math.min(this.sinceTick + Math.max(time.getMillis(), 0), SmogfrontRules.TICK_MILLISECONDS);
         }
 
         this.time = (long) shownTime * SmogfrontRules.TICK_MILLISECONDS + this.sinceTick;

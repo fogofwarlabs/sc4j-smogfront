@@ -75,9 +75,9 @@ public final class ModeSwitchAction implements CommandAction {
      * @return {@code true} if the command card of the unit shows the action, {@code false} otherwise
      */
     public boolean isOffered(@NotNull Player player, @NotNull Unit unit) {
-        UnitType type = unit.getType();
+        UnitType type = unit.findType();
 
-        return unit.getOwner() == player && type != null && unit.isComplete() &&
+        return unit.findOwner() == player && type != null && unit.isComplete() &&
                ModeUtils.findTransformation(this.game, type, this.order) != null;
     }
 
@@ -117,7 +117,7 @@ public final class ModeSwitchAction implements CommandAction {
         Player player = issuer.requirePlayer();
 
         for (Unit unit : issuer.getSelection().getUnits()) {
-            if (unit.getOwner() != player || !this.check(player, unit).isAllowed()) {
+            if (unit.findOwner() != player || !this.check(player, unit).isAllowed()) {
                 continue;
             }
 
@@ -143,7 +143,7 @@ public final class ModeSwitchAction implements CommandAction {
         ActionVerdict refusal = null;
 
         for (Unit unit : issuer.getSelection().getUnits()) {
-            if (unit.getOwner() != player) {
+            if (unit.findOwner() != player) {
                 continue;
             }
 

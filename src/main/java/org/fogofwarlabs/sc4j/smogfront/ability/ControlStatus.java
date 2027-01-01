@@ -27,7 +27,7 @@ public final class ControlStatus implements StatusBehavior {
      */
     public static void control(@NotNull Game game, @NotNull Unit unit, @NotNull Player owner, int ticks) {
         StatusSystem statuses = game.getSystem(StatusSystem.KEY);
-        Player previous = unit.getOwner();
+        Player previous = unit.findOwner();
 
         if (previous == null) {
             return;

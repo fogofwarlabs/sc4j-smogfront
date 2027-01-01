@@ -12,6 +12,7 @@ import org.fogofwarlabs.sc4j.engine.production.Transformation;
 import org.fogofwarlabs.sc4j.engine.resource.ResourceKey;
 import org.fogofwarlabs.sc4j.engine.resource.pack.PackAssets;
 import org.fogofwarlabs.sc4j.engine.rules.StandardCommands;
+import org.fogofwarlabs.sc4j.engine.rules.StandardOrder;
 import org.fogofwarlabs.sc4j.engine.rules.StandardOrders;
 import org.fogofwarlabs.sc4j.engine.rules.requirement.declarative.DeclarativeRequirements;
 import org.fogofwarlabs.sc4j.smogfront.ability.AbilityProperties;
@@ -359,7 +360,8 @@ public final class SmogfrontContent implements Closeable {
         this.liftOrder       = content.require(OrderType.KIND, ContentId.of(content.getNamespace(), LIFT));
 
         this.modeOrders    = collectModeOrders(content);
-        this.abilityOrders = collectAbilityOrders(content, List.of(orders.getLoad(), orders.getUnload(), this.liftOrder));
+        this.abilityOrders = collectAbilityOrders(content, List.of(orders.getType(StandardOrder.LOAD), orders.getType(StandardOrder.UNLOAD),
+                                                                   this.liftOrder));
     }
 
     /**
@@ -525,7 +527,7 @@ public final class SmogfrontContent implements Closeable {
 
     /**
      * Returns the order types of the abilities of the unit types, in the order the unit types name them, then the transport orders
-     * ({@link StandardOrders#getLoad}, {@link StandardOrders#getUnload}, {@link #getLiftOrder}).
+     * ({@link StandardOrder#LOAD}, {@link StandardOrder#UNLOAD}, {@link #getLiftOrder}).
      *
      * @return the order types, unmodifiable
      */
